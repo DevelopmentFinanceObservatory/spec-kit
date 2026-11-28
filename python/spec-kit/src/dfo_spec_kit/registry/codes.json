@@ -1988,7 +1988,7 @@
     {
       "code": "frame_expired",
       "classification": "refusal",
-      "definition": "The frame a reference names was held and has aged out, and the server can still tell that it was.",
+      "definition": "The frame a reference names was held and has aged out, and the server can still tell that it was. On a share slot read, the slot's current card served the frame and the frame is past the share route's retention, so the share route refuses it. A dataset file read can renew the frame's rows while their stored bytes exist; a share client takes the newest version the slot serves.",
       "owning_contract": "mcp",
       "owner": "platform",
       "introduced_in": "v1",
@@ -1996,6 +1996,11 @@
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        },
+        {
+          "endpoint": "presentation.shares",
+          "channel": "problem_details",
+          "http_status": 410
         }
       ],
       "lifecycle": "active"
@@ -2042,6 +2047,22 @@
           "endpoint": "datasets.refresh",
           "channel": "problem_details",
           "http_status": 422
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "frame_not_served",
+      "classification": "refusal",
+      "definition": "A share slot read names a frame, a spec_id and content_version, that the slot's history never recorded for the card the slot holds now (its component id and revision). A frame recorded for a card that a replace took out of the slot answers this code.",
+      "owning_contract": "presentation",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "presentation.shares",
+          "channel": "problem_details",
+          "http_status": 404
         }
       ],
       "lifecycle": "active"
