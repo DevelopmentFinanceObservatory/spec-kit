@@ -172,5 +172,6 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of a period's data when retrieved, with that period. An empty list means
   a judgement was recorded and no drawn source marked a period partial;
   `null` and an absent member both mean no judgement was recorded. Four accepted and two rejected description vectors pin it.
+- `lead`, an optional member of a description: a string of 1 to 300 characters with no newline, or `null`. It is one plain sentence stating the drawn frame's latest reported figure, and is `null` or absent when the frame has no reported value, for a note and for a card with no measure. The schema checks length and type; the wording rules are in the README. Three accepted and three rejected description vectors pin it.
 
 [unreleased]: https://github.com/DevelopmentFinanceObservatory/spec-kit/commits/main/python

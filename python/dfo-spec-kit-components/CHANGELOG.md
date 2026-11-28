@@ -23,6 +23,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so a consumer comparing releases reads `2026.11.1` as the first that admits
   one. The payload fixtures carry the new `catalog_version`.
 - `catalog_version` moves from `2026.11.1` to `2026.11.2`, a minor change under `policies/component-spec.toml`. The envelope's `description` references `description.schema.json`, whose `freshness` object gained the optional `partial_periods`. Builds that name `2026.11.1` differ on whether they admit it, so `2026.11.2` is the first version that guarantees it. `provenance.freshness` stays closed. The payload fixtures carry the new `catalog_version` and `manifest.json` carries their refreshed digests. `tests/test_envelope_fixtures.py` validates the listed, empty and null forms.
+- `catalog_version` moves from `2026.11.2` to `2026.11.3`, a minor change under `policies/component-spec.toml`. The envelope's `description` references `description.schema.json`, which gained the optional top-level `lead`, a sentence of at most 300 characters or `null`. Builds that name `2026.11.2` differ on whether they admit it, so `2026.11.3` is the first version that guarantees it. The payload fixtures carry the new `catalog_version` and `manifest.json` carries their refreshed digests and the refreshed digest of `description.schema.json`.
 - An optional `description` on the envelope schema: the card revision's
   description, a `$ref` to
   `https://developmentfinance.org/descriptions/schema/v1/description.schema.json`
