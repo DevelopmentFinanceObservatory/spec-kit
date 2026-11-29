@@ -148,6 +148,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Refusal codes `compare_no_key_matched` and `sum_of_no_key_matched` gain an `mcp.tools` mapping on the `mcp_refusal` channel in `registries/codes.json` and its bundled mirror, beside their `datasets.analysis` mapping at 422, as `quotient_of_no_key_matched` has, so an MCP server can write them in a tool result.
 - `entities_unbound` is retired in `registries/codes.json` and its bundled
   mirror: a mint that binds no entity reads each unbound role as the total
   over its members, so nothing raises it. Its Datasets mappings stay, and the
