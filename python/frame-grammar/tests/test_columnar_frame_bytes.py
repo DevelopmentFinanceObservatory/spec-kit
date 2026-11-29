@@ -37,7 +37,7 @@ from dfo_frame_grammar.grammar import FrameError
 from tests.per_row_reference import reference_stream_bytes
 
 _ROLE_KEYS = ("provider", "recipient")
-_SLICE_SIZES = [1, 2, 7, frame_module._STREAM_SLICE_ROWS]
+_SLICE_SIZES = [1, 2, 7, frame_module.CANONICAL_SLICE_ROWS]
 
 
 def _outcome(
@@ -181,7 +181,7 @@ class TestValueCells:
 
     def test_seeded_bit_patterns_match_rfc8785(self) -> None:
         values = _seeded_values(int(os.environ.get("DFO_FRAME_FLOAT_SAMPLE", "100000")))
-        size = frame_module._STREAM_SLICE_ROWS
+        size = frame_module.CANONICAL_SLICE_ROWS
         for start in range(0, len(values), size):
             chunk = values[start : start + size]
             assert _value_bytes(chunk) == [rfc8785.dumps(value) for value in chunk]
@@ -314,7 +314,11 @@ class TestStringCells:
             return dumps(value)
 
         monkeypatch.setattr(frame_module.rfc8785, "dumps", counting)
-        list(frame_module._stream_rows(frame, None))
+        list(
+            frame_module._stream_rows(
+                frame, None, slice_rows=frame_module.CANONICAL_SLICE_ROWS
+            )
+        )
         # stat_var 2, provider 1, recipient 1,000, time_period 1, unit 1,
         # and one null each for measurementMethod and provenance. Values
         # take `repr`, and `status` is the constant `null`.
@@ -356,7 +360,7 @@ class TestShapes:
     def test_both_unit_layouts_across_chunks_and_slices(
         self, monkeypatch: pytest.MonkeyPatch, slice_rows: int
     ) -> None:
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         frame = _mixed_frame(40)
         assert _assert_matches_reference([frame]) is None
         for recipe_every in (1, 2):
@@ -381,7 +385,7 @@ class TestShapes:
         self, monkeypatch: pytest.MonkeyPatch, count: int
     ) -> None:
         # 50 rows hold more distinct recipients than a 7-row slice.
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", 7)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", 7)
         frame = _mixed_frame(count)
         assert _assert_matches_reference([frame]) is None
         assert (
@@ -392,7 +396,7 @@ class TestShapes:
     @pytest.mark.parametrize("delta", [-1, 0, 1])
     def test_row_counts_around_the_shipped_slice_size(self, delta: int) -> None:
         frame = _frame(
-            [_row(index) for index in range(frame_module._STREAM_SLICE_ROWS + delta)]
+            [_row(index) for index in range(frame_module.CANONICAL_SLICE_ROWS + delta)]
         )
         assert _assert_matches_reference([frame]) is None
 
@@ -418,7 +422,7 @@ def _duplicate(frame: Frame, row: int) -> Frame:
 
 
 class TestRefusals:
-    @pytest.mark.parametrize("slice_rows", [3, 7, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [3, 7, frame_module.CANONICAL_SLICE_ROWS])
     @pytest.mark.parametrize("row", [1, 6, 7, 8])
     @pytest.mark.parametrize(
         "fault", [_swap, _duplicate], ids=["disorder", "duplicate"]
@@ -430,7 +434,7 @@ class TestRefusals:
         row: int,
         fault: Callable[..., Frame],
     ) -> None:
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         frame = _mixed_frame(12)
         broken = (
             _swap(frame, row - 1, row) if fault is _swap else _duplicate(frame, row)
@@ -439,14 +443,14 @@ class TestRefusals:
         assert isinstance(error, FrameError)
         assert error.category == "row_key_not_increasing"
 
-    @pytest.mark.parametrize("slice_rows", [1, 4, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [1, 4, frame_module.CANONICAL_SLICE_ROWS])
     @pytest.mark.parametrize(
         "repeat_last", [False, True], ids=["disorder", "duplicate"]
     )
     def test_order_refusals_across_chunks(
         self, monkeypatch: pytest.MonkeyPatch, slice_rows: int, repeat_last: bool
     ) -> None:
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         frame = _mixed_frame(12)
         table = frame.table
         first = Frame(columns=frame.columns, table=table.slice(0, 6))

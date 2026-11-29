@@ -5,7 +5,7 @@ oracle for `dfo_frame_grammar.frame.stream_canonical_frame_bytes`.
 `to_pylist` reads, the `unit` cell in its JSON form, and serialises it with
 one `rfc8785.dumps`, comparing each row's `collation_sort_keys` tuple with
 the previous row's in Python. It slices and buffers chunks as the package
-does, reading `frame._STREAM_SLICE_ROWS` at call time, so the two stream the
+does, reading `frame.CANONICAL_SLICE_ROWS` at call time, so the two stream the
 same rows before any refusal.
 """
 
@@ -34,7 +34,7 @@ def reference_stream_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
     last_key: tuple | None = None
     pending: list[pa.Table] = []
     pending_rows = 0
-    slice_rows = frame_module._STREAM_SLICE_ROWS
+    slice_rows = frame_module.CANONICAL_SLICE_ROWS
 
     for frame in chunks:
         if columns is None:

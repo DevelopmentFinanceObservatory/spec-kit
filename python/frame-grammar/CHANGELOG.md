@@ -228,5 +228,11 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with Arrow comparisons over `collation_sort_keys`. Bytes, digests, refusals
   and the bytes yielded before a refusal are unchanged. Hashing a
   1,000,000-row frame takes 0.8 s, down from 5.0 s.
+- `CANONICAL_SLICE_ROWS`, exported from `dfo_frame_grammar.frame` and the
+  package root, is the most rows one piece of `stream_canonical_frame_bytes`
+  holds, whatever the chunk sizes, so a writer that gathers pieces holds at
+  most one slice beyond its own buffer. It moves from 8,192 to 16,384:
+  hashing a 1,000,000-row frame takes 0.52 s, against 0.55 s at 8,192 and
+  0.48 s with one slice spanning the frame, and its largest piece is 1.9 MiB.
 
 [unreleased]: https://github.com/DevelopmentFinanceObservatory/spec-kit/commits/main/python

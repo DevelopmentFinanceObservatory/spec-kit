@@ -36,6 +36,7 @@ from dfo_frame_grammar.columnar import (
 from dfo_frame_grammar.grammar import FrameError
 
 __all__ = [
+    "CANONICAL_SLICE_ROWS",
     "Frame",
     "canonical_frame_bytes",
     "canonical_frame_schema",
@@ -44,11 +45,16 @@ __all__ = [
     "widen_frame_table",
 ]
 
-# How many rows `stream_canonical_frame_bytes` keys and serialises at once,
-# across chunk boundaries. Bounds the Python-object peak to one slice and
-# pays the per-slice cost of `collation_sort_keys` and the Arrow kernels once
-# per this many rows, however small the chunks.
-_STREAM_SLICE_ROWS = 8192
+# The most rows one piece of `stream_canonical_frame_bytes` holds.
+#
+# Rows are keyed and serialised this many at a time across chunk boundaries,
+# whatever the chunk sizes, so one piece and the Python objects behind it never
+# cover more rows than this. `stream_canonical_frame_bytes` reads it from this
+# module when a stream starts. At this value, `frame_sha256` hashes a
+# 1,000,000-row frame within 10% of the time one slice spanning the whole frame
+# takes (0.52 s against 0.48 s), and the largest piece of that five-column frame
+# is 1.9 MiB.
+CANONICAL_SLICE_ROWS = 16_384
 
 # Under the "short" repr style, `repr` of a finite double prints the
 # shortest digits that round-trip, the digits ECMAScript's Number-to-String
@@ -472,7 +478,7 @@ def canonical_frame_bytes(frame: Frame) -> bytes:
     """Return the frame's canonical JCS document bytes.
 
     Built by `stream_canonical_frame_bytes` over the one frame, so no more
-    than `_STREAM_SLICE_ROWS` rows exist as Python objects at once and
+    than `CANONICAL_SLICE_ROWS` rows exist as Python objects at once and
     `Frame.rows` is never read.
 
     Raises:
@@ -492,13 +498,18 @@ def stream_canonical_frame_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
     the logical frame formed by concatenating ``chunks``' rows in order.
     `canonical_frame_bytes` is this function over a single chunk.
 
-    Rows are keyed and serialised in slices of `_STREAM_SLICE_ROWS` that
-    span chunk boundaries. Chunk tables are buffered until they hold a
-    full slice or the input ends, so at most one slice of rows exists as
-    Python objects at once, and the buffered Arrow tables hold fewer than
-    `_STREAM_SLICE_ROWS` rows plus one chunk. A chunk's rows can therefore
-    be yielded after later chunks have been read. Every row before a
-    refused one is still checked and yielded before the refusal.
+    Rows are keyed and serialised in slices of `CANONICAL_SLICE_ROWS`, read
+    when the stream starts, that span chunk boundaries. The pieces are the
+    document's prefix, one piece per slice holding that slice's rows, and
+    the closing ``]}``, plus a lone ``,`` before a `value` refusal. No piece
+    holds more than `CANONICAL_SLICE_ROWS` rows, whatever the chunk sizes: a
+    chunk larger than a slice yields several pieces. Chunk tables are
+    buffered until they hold a full slice or the input ends, so at most one
+    slice of rows exists as Python objects at once, and the buffered Arrow
+    tables hold fewer than `CANONICAL_SLICE_ROWS` rows plus one chunk. A
+    chunk's rows can therefore be yielded after later chunks have been read.
+    Every row before a refused one is still checked and yielded before the
+    refusal.
 
     Each chunk is a fully validated `Frame`, never a raw PyArrow record
     batch or row dict: every cell this function serialises has already
@@ -536,6 +547,7 @@ def stream_canonical_frame_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
     `Frame.from_table` or the `Frame` constructor can hold, raises
     `rfc8785.FloatDomainError` once the rows before it are yielded.
     """
+    slice_rows = CANONICAL_SLICE_ROWS
     columns: tuple[str, ...] | None = None
     last_key: pa.Table | None = None
     pending: list[pa.Table] = []
@@ -564,6 +576,7 @@ def stream_canonical_frame_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
                 yield from _stream_rows(
                     Frame(columns=columns, table=_concat_frame_tables(pending)),
                     last_key,
+                    slice_rows=slice_rows,
                 )
             raise FrameError(
                 "column_mismatch",
@@ -572,12 +585,14 @@ def stream_canonical_frame_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
             )
         pending.append(frame.table)
         pending_rows += frame.table.num_rows
-        if pending_rows < _STREAM_SLICE_ROWS:
+        if pending_rows < slice_rows:
             continue
         table = _concat_frame_tables(pending)
-        full_rows = pending_rows - pending_rows % _STREAM_SLICE_ROWS
+        full_rows = pending_rows - pending_rows % slice_rows
         last_key = yield from _stream_rows(
-            Frame(columns=columns, table=table.slice(0, full_rows)), last_key
+            Frame(columns=columns, table=table.slice(0, full_rows)),
+            last_key,
+            slice_rows=slice_rows,
         )
         pending = [table.slice(full_rows)]
         pending_rows -= full_rows
@@ -590,18 +605,20 @@ def stream_canonical_frame_bytes(chunks: Iterable[Frame]) -> Iterator[bytes]:
         )
     if pending_rows:
         yield from _stream_rows(
-            Frame(columns=columns, table=_concat_frame_tables(pending)), last_key
+            Frame(columns=columns, table=_concat_frame_tables(pending)),
+            last_key,
+            slice_rows=slice_rows,
         )
     yield b"]}"
 
 
 def _stream_rows(
-    frame: Frame, last_key: pa.Table | None
+    frame: Frame, last_key: pa.Table | None, *, slice_rows: int
 ) -> Generator[bytes, None, pa.Table | None]:
     """Yield the bytes of `frame`'s rows for `stream_canonical_frame_bytes`,
-    one piece per slice, each row preceded by a comma unless it is the
-    stream's first, and return the last row's key as a one-row table of
-    `collation_sort_keys`.
+    one piece per slice of `slice_rows` rows, each row preceded by a comma
+    unless it is the stream's first, and return the last row's key as a
+    one-row table of `collation_sort_keys`.
 
     Raises:
         FrameError: `row_key_not_increasing` when a row's key is not
@@ -612,8 +629,8 @@ def _stream_rows(
     """
     grain = _grain_columns(frame.columns)
     table = frame.table
-    for slice_start in range(0, table.num_rows, _STREAM_SLICE_ROWS):
-        row_slice = table.slice(slice_start, _STREAM_SLICE_ROWS)
+    for slice_start in range(0, table.num_rows, slice_rows):
+        row_slice = table.slice(slice_start, slice_rows)
         keys = collation_sort_keys(row_slice, grain)
         refusals = [_first_disorder(keys, last_key)]
         cells: list[pa.Array] = []
