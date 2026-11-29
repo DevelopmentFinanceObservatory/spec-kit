@@ -14,7 +14,7 @@ Usage:
 Beyond schema conformance, this checks what the schema cannot express: no
 object repeats a key, names are unique, both classifications and every
 feature and failure kind the schema names have a vector, an op-spec that
-carries a feature's member requires that feature, each stated
+carries a feature's member at any depth requires that feature, each stated
 `expected_canonical` is the JCS form of itself with the vector's verb and
 `identity_version`, and its `expected_op_spec_hash` is `ops_` plus the first
 32 lowercase hex characters of its SHA-256. It also checks that the packaged
@@ -64,6 +64,15 @@ def load_json(path: Path) -> Any:
     return json.loads(
         path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys
     )
+
+
+def _carries(value: Any, member: str) -> bool:
+    """Whether `value`, or any object nested in it, has the member `member`."""
+    if isinstance(value, dict):
+        return member in value or any(_carries(v, member) for v in value.values())
+    if isinstance(value, list):
+        return any(_carries(v, member) for v in value)
+    return False
 
 
 def _canonical_problems(vector: dict[str, Any], identity_version: str) -> list[str]:
@@ -135,7 +144,8 @@ def check_suite(suite: Any, schema: dict[str, Any]) -> list[str]:
         unstated = [
             feature
             for feature in features
-            if feature in vector["op_spec"] and feature not in vector["requires"]
+            if _carries(vector["op_spec"], feature)
+            and feature not in vector["requires"]
         ]
         if unstated:
             problems.append(
@@ -147,14 +157,19 @@ def check_suite(suite: Any, schema: dict[str, Any]) -> list[str]:
 
 
 def validate() -> list[str]:
-    schema = load_json(SCHEMA_PATH)
-    jsonschema.Draft202012Validator.check_schema(schema)
+    try:
+        schema = load_json(SCHEMA_PATH)
+        jsonschema.Draft202012Validator.check_schema(schema)
+    except (OSError, ValueError, jsonschema.exceptions.SchemaError) as exc:
+        return [f"{SCHEMA_PATH.name}: not a usable schema: {exc}"]
     try:
         suite = load_json(VECTORS_PATH)
-    except ValueError as exc:
-        return [f"{VECTORS_PATH.name}: not valid JSON: {exc}"]
+    except (OSError, ValueError) as exc:
+        return [f"{VECTORS_PATH.name}: not readable JSON: {exc}"]
     problems = check_suite(suite, schema)
-    if MIRROR_PATH.read_bytes() != VECTORS_PATH.read_bytes():
+    if not MIRROR_PATH.is_file():
+        problems.append(f"{MIRROR_PATH} is missing")
+    elif MIRROR_PATH.read_bytes() != VECTORS_PATH.read_bytes():
         problems.append(f"{MIRROR_PATH} is not a byte-identical copy of {VECTORS_PATH}")
     return problems
 

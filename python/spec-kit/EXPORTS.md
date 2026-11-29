@@ -480,7 +480,7 @@ reason = "the canonical definition a registry stores and a permalink carries; th
 # Place levels and the enrichment columns apis adds to a place or party role.
 
 [[export]]
-name = "KIND_COLUMNS"
+name = "KIND_COLUMN_TOKENS"
 module = "dfo_spec_kit.place_type"
 kind = "constant"
 stability = "provisional"

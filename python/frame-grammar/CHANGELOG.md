@@ -8,7 +8,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `RESERVED_COLUMNS` (exported from the package root), the frozenset of column names the grammar fixes: `stat_var`, `time_period`, `value`, `unit`, `status`, `reporting_organisation`, `measurementMethod` and `provenance`. Every other column of a frame is a role column. It was the private `_RESERVED_COLUMN_NAMES`.
+- `RESERVED_COLUMNS` (exported from the package root), the frozenset of column names the grammar fixes: `stat_var`, `time_period`, `value`, `unit`, `status`, `reporting_organisation`, `measurementMethod`, and `provenance`. Every other column of a frame is a role column. It was the private `_RESERVED_COLUMN_NAMES`.
 - Package scaffolding (uv, ruff, ty, pytest).
 - The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
   exported from the package root), between `provenance` and `status`: the

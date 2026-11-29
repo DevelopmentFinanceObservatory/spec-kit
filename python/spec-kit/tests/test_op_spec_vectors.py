@@ -44,15 +44,25 @@ def test_the_loader_returns_every_vector_in_file_order() -> None:
     assert names == [item["name"] for item in _RAW["vectors"]]
 
 
+def _carries(value: object, member: str) -> bool:
+    if isinstance(value, dict):
+        return member in value or any(_carries(v, member) for v in value.values())
+    if isinstance(value, list):
+        return any(_carries(v, member) for v in value)
+    return False
+
+
 def test_a_vector_requires_each_feature_its_op_spec_uses() -> None:
-    # A feature is the op-spec member of that name. A vector whose op-spec carries the
-    # member requires the feature; a fixed twin of a rolling vector requires it too.
+    # A feature is the op-spec member of that name, at any depth: a rolling threshold
+    # sits inside `predicates`. A vector whose op-spec carries the member requires the
+    # feature; a fixed twin of a rolling vector requires it too.
     vectors = load_op_spec_hash_vectors()
     features = {feature for vector in vectors for feature in vector.requires}
     for feature in features:
-        assert any(feature in vector.op_spec for vector in vectors), feature
+        assert any(_carries(vector.op_spec, feature) for vector in vectors), feature
     for vector in vectors:
-        assert features & vector.op_spec.keys() <= set(vector.requires), vector.name
+        used = {feature for feature in features if _carries(vector.op_spec, feature)}
+        assert used <= set(vector.requires), vector.name
 
 
 def test_each_classification_carries_its_own_expectation() -> None:
@@ -111,6 +121,16 @@ def _set(index: int, member: str, value: object) -> Callable[[dict[str, Any]], N
             lambda raw: raw["vectors"].append(copy.deepcopy(raw["vectors"][0])),
             id="repeated-name",
         ),
+        pytest.param(
+            _set(_POSITIVE, "expected_op_spec_hash", None), id="positive-null-hash"
+        ),
+        pytest.param(
+            _set(_NEGATIVE, "expected_failure_kind", None), id="negative-null-kind"
+        ),
+        pytest.param(_drop(_POSITIVE, "op_spec"), id="vector-no-op-spec"),
+        pytest.param(_drop(_POSITIVE, "name"), id="vector-no-name"),
+        pytest.param(_set(_NEGATIVE, "requires", None), id="vector-null-requires"),
+        pytest.param(lambda raw: raw.pop("vectors"), id="suite-no-vectors"),
     ],
 )
 def test_the_loader_refuses_a_malformed_suite(
@@ -120,3 +140,20 @@ def test_the_loader_refuses_a_malformed_suite(
     mutate(raw)
     with pytest.raises(ValueError):
         op_spec_vectors._vectors(raw)
+
+
+def test_a_refusal_names_the_vector_it_refuses() -> None:
+    raw = copy.deepcopy(_RAW)
+    vector = raw["vectors"][_NEGATIVE]
+    del vector["op_spec"]
+    with pytest.raises(ValueError, match=re.escape(repr(vector["name"]))):
+        op_spec_vectors._vectors(raw)
+
+
+def test_a_member_stated_as_null_reads_as_absent() -> None:
+    raw = copy.deepcopy(_RAW)
+    raw["vectors"][_POSITIVE]["expected_failure_kind"] = None
+    raw["vectors"][_NEGATIVE]["expected_op_spec_hash"] = None
+    vectors = op_spec_vectors._vectors(raw)
+    assert vectors[_POSITIVE].expected_failure_kind is None
+    assert vectors[_NEGATIVE].expected_op_spec_hash is None

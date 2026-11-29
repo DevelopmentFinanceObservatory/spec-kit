@@ -29,6 +29,8 @@ _CLASSIFICATIONS = frozenset(get_args(VectorClassification.__value__))
 # The members only a positive vector carries, and the one only a negative vector carries.
 _POSITIVE_ONLY = ("expected_op_spec_hash", "expected_canonical")
 _NEGATIVE_ONLY = "expected_failure_kind"
+_SUITE_MEMBERS = ("format_version", "identity_version", "vectors")
+_VECTOR_MEMBERS = ("name", "description", "classification", "requires", "op_spec")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,7 +64,9 @@ def load_op_spec_hash_vectors() -> tuple[OpSpecHashVector, ...]:
             `ops1`; a vector's classification is neither `positive` nor `negative`; a
             positive vector has no `expected_op_spec_hash` or carries an
             `expected_failure_kind`; a negative vector has no `expected_failure_kind` or
-            carries an expected hash or canonical text; or a vector name repeats.
+            carries an expected hash or canonical text; the file or a vector lacks a
+            required member; or a vector name repeats. A member stated as null counts
+            as absent, and each message names the vector.
     """
     raw = json.loads(
         resources.files("dfo_spec_kit.op_spec_vectors")
@@ -73,34 +77,40 @@ def load_op_spec_hash_vectors() -> tuple[OpSpecHashVector, ...]:
 
 
 def _vectors(raw: dict[str, Any]) -> tuple[OpSpecHashVector, ...]:
+    if missing := [member for member in _SUITE_MEMBERS if member not in raw]:
+        raise ValueError(f"the op-spec hash suite has no {', '.join(missing)}")
     if raw["format_version"] != FORMAT_VERSION:
         raise ValueError(f"unknown format_version {raw['format_version']!r}")
     if raw["identity_version"] != IDENTITY_VERSION:
         raise ValueError(f"unknown identity_version {raw['identity_version']!r}")
-    vectors = tuple(_vector(item) for item in raw["vectors"])
+    vectors = tuple(_vector(index, item) for index, item in enumerate(raw["vectors"]))
     names = [vector.name for vector in vectors]
     if len(set(names)) != len(names):
         raise ValueError("an op-spec hash vector name repeats")
     return vectors
 
 
-def _vector(item: dict[str, Any]) -> OpSpecHashVector:
-    name = item["name"]
+def _vector(index: int, item: dict[str, Any]) -> OpSpecHashVector:
+    # A member stated as null counts as absent.
+    present = {member for member, value in item.items() if value is not None}
+    label = f"vector {item['name']!r}" if "name" in present else f"vector {index}"
+    if missing := [member for member in _VECTOR_MEMBERS if member not in present]:
+        raise ValueError(f"{label} has no {', '.join(missing)}")
     classification = item["classification"]
     if classification not in _CLASSIFICATIONS:
-        raise ValueError(f"vector {name!r}: unknown classification {classification!r}")
+        raise ValueError(f"{label}: unknown classification {classification!r}")
     if classification == "positive":
-        if "expected_op_spec_hash" not in item:
-            raise ValueError(f"positive vector {name!r} has no expected_op_spec_hash")
-        if _NEGATIVE_ONLY in item:
-            raise ValueError(f"positive vector {name!r} carries {_NEGATIVE_ONLY}")
+        if "expected_op_spec_hash" not in present:
+            raise ValueError(f"positive {label} has no expected_op_spec_hash")
+        if _NEGATIVE_ONLY in present:
+            raise ValueError(f"positive {label} carries {_NEGATIVE_ONLY}")
     else:
-        if _NEGATIVE_ONLY not in item:
-            raise ValueError(f"negative vector {name!r} has no {_NEGATIVE_ONLY}")
-        if carried := [member for member in _POSITIVE_ONLY if member in item]:
-            raise ValueError(f"negative vector {name!r} carries {', '.join(carried)}")
+        if _NEGATIVE_ONLY not in present:
+            raise ValueError(f"negative {label} has no {_NEGATIVE_ONLY}")
+        if carried := [member for member in _POSITIVE_ONLY if member in present]:
+            raise ValueError(f"negative {label} carries {', '.join(carried)}")
     return OpSpecHashVector(
-        name=name,
+        name=item["name"],
         description=item["description"],
         classification=classification,
         requires=tuple(item["requires"]),

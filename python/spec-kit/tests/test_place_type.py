@@ -148,7 +148,7 @@ _PUBLIC_NAMES = (
     "WHOLE_CELL",
     "WHOLE_SIDE_POPULATIONS",
     "FLOW_ROLE_COLUMNS",
-    "KIND_COLUMNS",
+    "KIND_COLUMN_TOKENS",
     "PartyClass",
     "PartyKind",
     "PlaceLevel",
@@ -180,8 +180,8 @@ def test_typed_roles_and_column_names() -> None:
 
 @pytest.mark.parametrize("role", sorted(place_type.PARTY_ROLES))
 def test_each_kind_token_asks_for_the_party_column_it_names(role: str) -> None:
-    # A mint asked for token `t` fills `{role}_t`: the kind, class and whole columns.
-    columns = tuple(f"{role}_{token}" for token in place_type.KIND_COLUMNS)
+    # A mint asked for token `t` fills `{role}_t`: the kind, class, and whole columns.
+    columns = tuple(f"{role}_{token}" for token in place_type.KIND_COLUMN_TOKENS)
     assert columns == (
         place_type.kind_column(role),
         place_type.class_column(role),

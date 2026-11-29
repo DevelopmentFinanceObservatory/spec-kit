@@ -331,4 +331,4 @@ The suite uses real refs, typed and untyped. `PersonPerSquareKilometer`, `Kilogr
 
 ## Op-spec hash vectors
 
-`vectors/op-spec/hash-vectors.json` holds the `ops1` conformance suite for the op-spec hash in one file, validated against `schemas/vectors/op-spec-hash-vectors.schema.json` by `tools/validate_op_spec_vectors.py`. `vectors/op-spec/README.md` describes its fields, the `requires` features and the failure kinds.
+`vectors/op-spec/hash-vectors.json` holds the `ops1` conformance suite for the op-spec hash in one file, validated against `schemas/vectors/op-spec-hash-vectors.schema.json` by `tools/validate_op_spec_vectors.py`. `vectors/op-spec/README.md` describes its fields, the `requires` features, and the failure kinds.
