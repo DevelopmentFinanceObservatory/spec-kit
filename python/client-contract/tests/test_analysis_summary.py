@@ -175,6 +175,40 @@ def test_the_vectors_cover_every_kind_and_the_budget() -> None:
     ]
 
 
+# The member counting a two-sided result's cells, by summary kind.
+_CELL_COUNTS = {
+    "compare": "period_comparison_count",
+    "sum_of": "period_sum_count",
+    "paired": "cell_count",
+}
+
+
+def test_the_same_stat_var_count_reads_cells_not_lists() -> None:
+    """The vectors hold a two-sided result whose cells pair one StatVar with itself in
+    every cell, in none and in some, and a crossed pair whose StatVar lists are whole and
+    equal while no cell pairs one StatVar with itself, so a count read off the lists
+    fails a vector."""
+    states = set()
+    for vector in _VECTORS:
+        kind = summary_kind(vector["bounded"])
+        if kind not in _CELL_COUNTS:
+            continue
+        bounded = vector["bounded"][BOUNDED_MEMBER]
+        cells, same = bounded[_CELL_COUNTS[kind]], bounded["same_stat_var_cell_count"]
+        assert 0 <= same <= cells, vector["name"]
+        states.add("all" if same == cells else "none" if same == 0 else "some")
+    crossed = next(
+        vector["bounded"][BOUNDED_MEMBER]
+        for vector in _VECTORS
+        if vector["name"] == "paired-compare-crossed-stat-vars"
+    )
+
+    assert states == {"all", "none", "some"}
+    assert len(crossed["left_stat_vars"]) == crossed["left_stat_vars_count"]
+    assert crossed["left_stat_vars"] == crossed["right_stat_vars"]
+    assert (crossed["same_stat_var_cell_count"], crossed["cell_count"]) == (0, 4)
+
+
 def test_a_minimal_header_too_large_is_refused(
     fulls: dict[str, dict[str, Any]],
 ) -> None:

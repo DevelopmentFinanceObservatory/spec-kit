@@ -6,12 +6,12 @@ All notable changes to the `dfo-spec-kit-client-contract` Python package will be
 
 ### Changed
 
-- The `summary` of an analysis answer states its engine result bounded, under `summary.bounded` in place of `summary.result`, with the caps `list_cap` 20, `named_cap` 5 and `period_cap` 100. Every field it states is declared with a bound: per-row lists hold 20 entries, lists with one entry per period the first and the latest 99, a rank at most 100 blocks of up to 20 ranks, a keyed `share_of` up to 100 shares of each of 20 keys, and lists of what a result leaves out 5, each beside the count of the whole list. A summary past 4 MiB states its header with `detail_omitted` `summary_over_budget`, and a header past 4 MiB its minimal header, so no summary passes 4 MiB. The contract README states it.
+- The `summary` of an analysis answer states its engine result bounded, under `summary.bounded` in place of `summary.result`, with the caps `list_cap` 20, `named_cap` 5 and `period_cap` 100. Every field it states is declared with a bound: per-row lists hold 20 entries, lists with one entry per period the first and the latest 99, a rank at most 100 blocks of up to 20 ranks, a keyed `share_of` up to 100 shares of each of 20 keys, and lists of what a result leaves out 5, each beside the count of the whole list. A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole, the number of its cells whose two sides carry the same StatVar, and an un-keyed `sum_of` states `left_entities` and `right_entities` as `compare` does. A summary past 4 MiB states its header with `detail_omitted` `summary_over_budget`, and a header past 4 MiB its minimal header, so no summary passes 4 MiB. The contract README states it.
 - A client's stored recipe fetch sends each one-member dataset root as a Spec root, its `spec_id` and rendering without `content_version`, since DFO refuses a dataset root naming a version it does not store before it resolves the stored head.
 
 ### Added
 
-- `dfo_client_contract.analysis_summary`, the bounded summary rule: `bound_summary` turns a full verb summary into its bounded form, `SUMMARY_TABLE` declares each result field's rule, count and cap, and `rules/analysis-summary.json` holds 37 full-to-bounded vectors from the dfo-apis engine.
+- `dfo_client_contract.analysis_summary`, the bounded summary rule: `bound_summary` turns a full verb summary into its bounded form, `SUMMARY_TABLE` declares each result field's rule, count and cap, and `rules/analysis-summary.json` holds 42 full-to-bounded vectors from the dfo-apis engine.
 
 - `frame_not_served` in `actions.json` with action `check_id` and `frame_expired` with action `take_newest_version`, for the two refusals a share slot read gives when it names a frame (`spec_id` and `content_version`) the slot's current card never recorded (404) or one past the share route's retention (410).
 

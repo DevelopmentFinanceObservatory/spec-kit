@@ -53,6 +53,15 @@ The rules, each `FieldBound.rule`:
 - `stated`: a fact the bound states and the full result does not: a count, or an
   entry of a list the bound picks out.
 
+A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
+number of the result's cells whose left row and right row carry the same StatVar. A cell
+is one result row, a period of an un-keyed call or a (member, period) of a paired one, so
+the count reads against the result's cell count (`period_comparison_count`,
+`period_sum_count` or `cell_count`): every cell pairs one StatVar with itself when the two
+are equal, none when it is 0, and some otherwise. `left_stat_vars` and `right_stat_vars`
+cannot state it, cut or whole: two sides holding the same StatVars can pair them
+crosswise.
+
 Every list a rule cuts is stated with the length of the whole list under its `count`,
 so a list is cut exactly when it holds fewer entries than its count. A field the full
 result does not state is not stated, nor its count.
@@ -276,9 +285,11 @@ _GROWTH = (
     *_whole("entities_left_out"),
 )
 
+# What each side of a `compare` or `sum_of` measures and holds. `same_stat_var_cell_count`
+# counts the result's cells whose two sides carry one StatVar (see the module docstring).
 _SIDES = (
     *_heads("left_stat_vars", "right_stat_vars"),
-    *_whole("left_entities", "right_entities"),
+    *_whole("same_stat_var_cell_count", "left_entities", "right_entities"),
 )
 
 _COMPARE = (
@@ -295,7 +306,7 @@ _COMPARE = (
 
 _SUM_OF = (
     *_whole("stat_var"),
-    *_heads("left_stat_vars", "right_stat_vars"),
+    *_SIDES,
     *_whole("unit"),
     *_heads("facet_selections", "left_facet_selections", "right_facet_selections"),
     _WARNINGS,
