@@ -838,38 +838,58 @@ class TestFillEmptyEnrichment:
             assert raised.value.category == "schema_violation"
 
     def test_refuses_a_non_string_role_column_for_a_place_ref_column(self) -> None:
-        table = pa.table({"lender": [1, 2], "lender_label": ["", "Two"]})
+        table = pa.table(
+            {"financingProvider": [1, 2], "financingProvider_label": ["", "Two"]}
+        )
         with pytest.raises(FrameError) as raised:
-            fill_empty_enrichment(table, columns=["lender_label"])
+            fill_empty_enrichment(table, columns=["financingProvider_label"])
         assert raised.value.category == "schema_violation"
 
     @pytest.mark.parametrize(
         ("table", "column"),
         [
-            (pa.table({"lender_label": ["x"]}), "lender_label"),
-            (pa.table({"lender_name": ["x"]}), "lender_name"),
-            (pa.table({"lender": ["x"]}), "lender_type"),
+            (pa.table({"financingProvider_label": ["x"]}), "financingProvider_label"),
+            (pa.table({"financingProvider_name": ["x"]}), "financingProvider_name"),
+            (pa.table({"financingProvider": ["x"]}), "financingProvider_type"),
             (
                 pa.Table.from_arrays(
                     [pa.array(["x"]), pa.array(["T"]), pa.array(["U"])],
-                    names=["lender", "lender_type", "lender_type"],
+                    names=[
+                        "financingProvider",
+                        "financingProvider_type",
+                        "financingProvider_type",
+                    ],
                 ),
-                "lender_type",
+                "financingProvider_type",
             ),
             (
                 pa.Table.from_arrays(
                     [pa.array(["x"]), pa.array(["y"]), pa.array([""])],
-                    names=["lender", "lender", "lender_label"],
+                    names=[
+                        "financingProvider",
+                        "financingProvider",
+                        "financingProvider_label",
+                    ],
                 ),
-                "lender_label",
+                "financingProvider_label",
             ),
             (
-                pa.table({"lender": ["", "b"], "lender_iso3": [None, "B"]}),
-                "lender_iso3",
+                pa.table(
+                    {
+                        "financingProvider": ["", "b"],
+                        "financingProvider_iso3": [None, "B"],
+                    }
+                ),
+                "financingProvider_iso3",
             ),
             (
-                pa.table({"lender": [None, "b"], "lender_label": ["", "B"]}),
-                "lender_label",
+                pa.table(
+                    {
+                        "financingProvider": [None, "b"],
+                        "financingProvider_label": ["", "B"],
+                    }
+                ),
+                "financingProvider_label",
             ),
         ],
         ids=[
@@ -944,20 +964,26 @@ class TestFillEmptyEnrichment:
     def test_text_encodings(
         self, cells: pa.Array, result_type: pa.DataType, result: list[str]
     ) -> None:
-        table = pa.table({"lender": ["dcid:a", "dcid:b"], "lender_type": cells})
-        filled = fill_empty_enrichment(table, columns=["lender_type"])
-        assert filled.schema.field("lender_type").type == result_type
-        assert filled.column("lender_type").to_pylist() == result
+        table = pa.table(
+            {"financingProvider": ["dcid:a", "dcid:b"], "financingProvider_type": cells}
+        )
+        filled = fill_empty_enrichment(table, columns=["financingProvider_type"])
+        assert filled.schema.field("financingProvider_type").type == result_type
+        assert filled.column("financingProvider_type").to_pylist() == result
 
     def test_refuses_a_bare_str_as_columns(self) -> None:
-        table = pa.table({"lender": ["dcid:a"], "lender_type": [""]})
+        table = pa.table(
+            {"financingProvider": ["dcid:a"], "financingProvider_type": [""]}
+        )
         with pytest.raises(TypeError):
-            fill_empty_enrichment(table, columns="lender_type")
+            fill_empty_enrichment(table, columns="financingProvider_type")
 
     def test_an_empty_role_cell_on_a_row_with_a_ref_cell_is_left_alone(self) -> None:
-        table = pa.table({"lender": ["", "dcid:b"], "lender_label": ["A", ""]})
-        filled = fill_empty_enrichment(table, columns=["lender_label"])
-        assert filled.column("lender_label").to_pylist() == ["A", "dcid:b"]
+        table = pa.table(
+            {"financingProvider": ["", "dcid:b"], "financingProvider_label": ["A", ""]}
+        )
+        filled = fill_empty_enrichment(table, columns=["financingProvider_label"])
+        assert filled.column("financingProvider_label").to_pylist() == ["A", "dcid:b"]
 
     def test_the_suffixes_name_every_enrichment_column_spec_kit_names(self) -> None:
         role = "financingProvider"
@@ -970,22 +996,80 @@ class TestFillEmptyEnrichment:
         }
         assert named == set(place_type.enrichment_columns(role))
 
-    def test_reads_a_place_ref_row_by_row_across_chunk_boundaries(self) -> None:
-        table = pa.Table.from_batches(
-            [
-                pa.record_batch(
-                    {
-                        "lender": ["dcid:a"],
-                        "lender_label": pa.array([None], pa.string()),
-                    }
+    @pytest.mark.parametrize(
+        "role_chunks",
+        [[["dcid:a"], ["dcid:b", "dcid:c"]], [["dcid:a", "dcid:b"], ["dcid:c"]]],
+        ids=["aligned", "misaligned"],
+    )
+    def test_reads_a_place_ref_row_by_row_and_keeps_the_chunks(
+        self, role_chunks: list[list[str]]
+    ) -> None:
+        table = pa.table(
+            {
+                "financingProvider": pa.chunked_array(role_chunks),
+                "financingProvider_label": pa.chunked_array(
+                    [pa.array([None], pa.string()), pa.array(["", "C"])]
                 ),
-                pa.record_batch(
-                    {"lender": ["dcid:b", "dcid:c"], "lender_label": ["", "C"]}
-                ),
-            ]
+            }
         )
-        filled = fill_empty_enrichment(table, columns=["lender_label"])
-        assert filled.column("lender_label").to_pylist() == ["dcid:a", "dcid:b", "C"]
+        filled = fill_empty_enrichment(table, columns=["financingProvider_label"])
+        column = filled.column("financingProvider_label")
+        assert column.to_pylist() == ["dcid:a", "dcid:b", "C"]
+        assert [len(chunk) for chunk in column.chunks] == [1, 2]
+
+    def test_a_category_fill_keeps_the_chunks(self) -> None:
+        table = pa.table(
+            {"financingProvider_type": pa.chunked_array([["Country", ""], [None]])}
+        )
+        filled = fill_empty_enrichment(table, columns=["financingProvider_type"])
+        column = filled.column("financingProvider_type")
+        assert column.to_pylist() == ["Country", "untyped", "untyped"]
+        assert [len(chunk) for chunk in column.chunks] == [2, 1]
+
+    @pytest.mark.parametrize(
+        ("role", "role_cells", "place_roles", "fills"),
+        [
+            ("measurementMethod", [None, "m"], None, ["untyped", "M"]),
+            ("financingProvider", ["dcid:a", "b"], None, ["dcid:a", "M"]),
+            ("lender", ["dcid:a", "b"], ("lender",), ["dcid:a", "M"]),
+        ],
+        ids=["facet-label-untyped", "place-label-ref", "named-place-role-ref"],
+    )
+    def test_only_a_place_role_label_reads_its_ref(
+        self,
+        role: str,
+        role_cells: list[str | None],
+        place_roles: tuple[str, ...] | None,
+        fills: list[str],
+    ) -> None:
+        # A null facet cell beside an empty facet label is no refusal: the facet
+        # is no place, so its label reads `untyped`.
+        name = f"{role}_label"
+        table = pa.table({role: pa.array(role_cells, pa.string()), name: [None, "M"]})
+        if place_roles is None:
+            filled = fill_empty_enrichment(table, columns=[name])
+        else:
+            filled = fill_empty_enrichment(
+                table, columns=[name], place_roles=place_roles
+            )
+        assert filled.column(name).to_pylist() == fills
+
+    @pytest.mark.parametrize(
+        "columns",
+        [["x_type", "x_type_label"], ["x_type_label", "x_type"]],
+        ids=["role-first", "label-first"],
+    )
+    def test_a_ref_fill_reads_the_role_cells_passed_in(
+        self, columns: list[str]
+    ) -> None:
+        # `x_type` is both a role and the type column of `x`; filling it first must
+        # not hand its `untyped` fill to the label as a ref.
+        table = pa.table(
+            {"x": ["p", "q"], "x_type": ["", "b"], "x_type_label": ["", "B"]}
+        )
+        with pytest.raises(FrameError) as raised:
+            fill_empty_enrichment(table, columns=columns, place_roles=("x_type",))
+        assert raised.value.category == "schema_violation"
 
     def test_a_filled_table_builds_a_frame(self) -> None:
         names = ["observationAbout_type", "observationAbout_label"]

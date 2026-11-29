@@ -15,8 +15,12 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `<role>_party_class` read `dfo_spec_kit.place_type.UNTYPED`,
   `<role>_party_whole` reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL`
   (`false`), since that column holds `true` and `false` and nothing else,
-  and `<role>_label`, `<role>_iso2` and `<role>_iso3` read the row's
-  `<role>` cell, refusing a row to fill whose role cell is empty. A string
+  and, for a role in `place_roles` (by default `TYPED_ROLES`),
+  `<role>_label`, `<role>_iso2` and `<role>_iso3` read the row's `<role>`
+  cell, refusing a row to fill whose role cell is empty; for a facet such
+  as `measurementMethod` they read `untyped`. Role cells are read from the
+  table passed in, so any order of `columns` gives one result, and a filled
+  column keeps its chunks. A string
   or large string column with no empty cell comes back as the same Arrow
   array; a dictionary, string view or null-typed column always comes back
   as a string column. A column of a type other than text or null, or a
