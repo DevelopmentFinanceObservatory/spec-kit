@@ -103,29 +103,31 @@ WHOLE_CELL = "true"
 # cells. A token names the cell for every party role the frame declares; the column it fills is
 # `{role}_party_kind` and so on (`kind_column`, `class_column`, `whole_column`).
 KIND_COLUMNS: tuple[str, ...] = ("party_kind", "party_class", "party_whole")
+_KIND_TOKEN, _CLASS_TOKEN, _WHOLE_TOKEN = KIND_COLUMNS
+_TYPE_TOKEN = "type"
 
-_ENRICHMENT_SUFFIXES = ("_type", "_party_kind", "_party_class", "_party_whole")
+_ENRICHMENT_SUFFIXES = tuple(f"_{token}" for token in (_TYPE_TOKEN, *KIND_COLUMNS))
 
 
 def type_column(role: str) -> str:
     """The enrichment column naming each `role` place's types: `observationAbout_type`."""
-    return f"{role}_type"
+    return f"{role}_{_TYPE_TOKEN}"
 
 
 def kind_column(role: str) -> str:
     """The enrichment column naming each `role` party's kind: `financingRecipient_party_kind`."""
-    return f"{role}_party_kind"
+    return f"{role}_{_KIND_TOKEN}"
 
 
 def class_column(role: str) -> str:
     """The enrichment column naming each `role` party's class: `financingProvider_party_class`."""
-    return f"{role}_party_class"
+    return f"{role}_{_CLASS_TOKEN}"
 
 
 def whole_column(role: str) -> str:
     """The enrichment column marking each `role` total that holds a whole population:
     `financingProvider_party_whole`."""
-    return f"{role}_party_whole"
+    return f"{role}_{_WHOLE_TOKEN}"
 
 
 def enrichment_columns(role: str) -> tuple[str, str, str, str]:

@@ -178,5 +178,13 @@ def test_typed_roles_and_column_names() -> None:
     assert {"Country", "EurostatNUTS1", "City"} <= place_type.PLACE_LEVELS
 
 
-def test_kind_columns_are_the_mint_tokens_of_the_party_cells() -> None:
-    assert place_type.KIND_COLUMNS == ("party_kind", "party_class", "party_whole")
+@pytest.mark.parametrize("role", sorted(place_type.PARTY_ROLES))
+def test_each_kind_token_asks_for_the_party_column_it_names(role: str) -> None:
+    # A mint asked for token `t` fills `{role}_t`: the kind, class and whole columns.
+    columns = tuple(f"{role}_{token}" for token in place_type.KIND_COLUMNS)
+    assert columns == (
+        place_type.kind_column(role),
+        place_type.class_column(role),
+        place_type.whole_column(role),
+    )
+    assert all(enrichment_role(c, roles=[role]) == role for c in columns)
