@@ -32,6 +32,9 @@ from dfo_frame_grammar.frame import (
 )
 from dfo_frame_grammar.grammar import FrameError
 
+_NFC_ROLE = "Caf\u00e9"  # codespell:ignore
+_NFD_ROLE = "Cafe\u0301"
+
 _UNIT_REQUEST_TYPE = pa.struct(
     [
         ("currency", pa.string()),
@@ -1052,13 +1055,13 @@ class TestFillEmptyEnrichment:
 
     @pytest.mark.parametrize(
         ("place_roles", "refused"),
-        [(("Caf\u00e9",), True), (("Cafe\u0301",), True), ((), False)],  # codespell:ignore
+        [((_NFC_ROLE,), True), ((_NFD_ROLE,), True), ((), False)],
         ids=["place-role-refuses", "place-role-nfd-refuses", "other-role-untyped"],
     )
     def test_place_roles_decide_a_row_whose_role_cell_is_empty(
         self, place_roles: tuple[str, ...], refused: bool
     ) -> None:
-        role, name = "Caf\u00e9", "Caf\u00e9_label"  # codespell:ignore
+        role, name = _NFC_ROLE, f"{_NFC_ROLE}_label"
         table = pa.table({role: [None, "dcid:b"], name: ["", ""]})
         if refused:
             with pytest.raises(FrameError) as raised:
