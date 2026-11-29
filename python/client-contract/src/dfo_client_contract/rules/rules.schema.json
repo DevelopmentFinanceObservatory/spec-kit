@@ -2121,6 +2121,13 @@
                         "latest": {
                           "type": "boolean"
                         },
+                        "kind": {
+                          "description": "What the share publishes: `card`, the default, holds exactly one card, and `canvas` holds one or more.",
+                          "enum": [
+                            "card",
+                            "canvas"
+                          ]
+                        },
                         "cards": {
                           "type": "array",
                           "minItems": 1,
@@ -2292,7 +2299,9 @@
                           "enum": [
                             "write_token_required",
                             "write_token_invalid",
-                            "share_not_replaceable"
+                            "share_not_replaceable",
+                            "request_invalid",
+                            "not_found"
                           ]
                         }
                       }

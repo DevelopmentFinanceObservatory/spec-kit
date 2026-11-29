@@ -275,6 +275,10 @@ def _slots(cards: list[str], held: list[str | None]) -> list[str | None]:
     return [cards[i] if i < len(cards) else None for i in range(count)]
 
 
+def _card_count_fits(kind: str, cards: list[str]) -> bool:
+    return len(cards) == 1 if kind == "card" else len(cards) >= 1
+
+
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
     token = step.get("write_token")
     if token is None:
@@ -299,20 +303,30 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for step in steps:
         op = step["op"]
         if op == "share":
+            kind = step.get("kind", "card")
+            if not _card_count_fits(kind, step["cards"]):
+                outcomes.append({"error": "request_invalid"})
+                continue
             share = shares[step["share"]] = {
+                "kind": kind,
                 "latest": step["latest"],
                 "has_token": not step.get("tokenless", False),
                 "slots": _slots(step["cards"], []),
             }
             outcomes.append({"share": _state(share)})
             continue
-        share = shares[step["share"]]
+        share = shares.get(step["share"])
+        if share is None:
+            outcomes.append({"error": "not_found"})
+            continue
         try:
             if op in ("replace", "unshare"):
                 _check_token(share, step)
             if op == "replace":
                 if not share["latest"]:
                     raise RuleError("share_not_replaceable")
+                if not _card_count_fits(share["kind"], step["cards"]):
+                    raise RuleError("request_invalid")
                 share["slots"] = _slots(step["cards"], share["slots"])
             if op == "unshare":
                 del shares[step["share"]]

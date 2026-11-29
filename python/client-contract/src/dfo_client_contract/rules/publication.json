@@ -9,6 +9,7 @@
         {
           "op": "share",
           "share": "tile",
+          "kind": "canvas",
           "latest": true,
           "cards": [
             "cmp_a",
@@ -65,6 +66,7 @@
         {
           "op": "share",
           "share": "tile",
+          "kind": "canvas",
           "latest": true,
           "cards": [
             "cmp_a",
@@ -145,6 +147,88 @@
               {
                 "slot": 3,
                 "card": "cmp_e"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "card-share-with-two-cards-refused",
+      "description": "A card share holds exactly one card, so creating one with two is refused and creates nothing.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "tile",
+          "kind": "card",
+          "latest": true,
+          "cards": [
+            "cmp_a",
+            "cmp_b"
+          ]
+        },
+        {
+          "op": "read",
+          "share": "tile"
+        }
+      ],
+      "outcomes": [
+        {
+          "error": "request_invalid"
+        },
+        {
+          "error": "not_found"
+        }
+      ]
+    },
+    {
+      "name": "card-replace-with-two-cards-refused",
+      "description": "Replacing a card share's one card with two is refused, and the share keeps its card.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "tile",
+          "latest": true,
+          "cards": [
+            "cmp_a"
+          ]
+        },
+        {
+          "op": "replace",
+          "share": "tile",
+          "cards": [
+            "cmp_b",
+            "cmp_c"
+          ],
+          "write_token": "held"
+        },
+        {
+          "op": "read",
+          "share": "tile"
+        }
+      ],
+      "outcomes": [
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              }
+            ]
+          }
+        },
+        {
+          "error": "request_invalid"
+        },
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
               }
             ]
           }
