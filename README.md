@@ -43,7 +43,7 @@ python/       the six packages
 registries/   codes.json (warning and refusal codes) and units.json (unit refs)
 schemas/      JSON Schema for the registries and the vector suites
 tools/        validators for the registries, vector suites, and client contract
-vectors/      cross-language conformance vectors for identity and units
+vectors/      cross-language conformance vectors for identity, units and op-spec hashes
 ```
 
 ## Getting started

@@ -99,6 +99,11 @@ PRIVATE_CLASS: PartyClass = "private"
 # `false`.
 WHOLE_CELL = "true"
 
+# The `options.columns` tokens that ask a mint to add a flow party role's kind, class and whole
+# cells. A token names the cell for every party role the frame declares; the column it fills is
+# `{role}_party_kind` and so on (`kind_column`, `class_column`, `whole_column`).
+KIND_COLUMNS: tuple[str, ...] = ("party_kind", "party_class", "party_whole")
+
 _ENRICHMENT_SUFFIXES = ("_type", "_party_kind", "_party_class", "_party_whole")
 
 

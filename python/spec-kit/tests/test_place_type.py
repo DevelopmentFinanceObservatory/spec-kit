@@ -148,6 +148,7 @@ _PUBLIC_NAMES = (
     "WHOLE_CELL",
     "WHOLE_SIDE_POPULATIONS",
     "FLOW_ROLE_COLUMNS",
+    "KIND_COLUMNS",
     "PartyClass",
     "PartyKind",
     "PlaceLevel",
@@ -175,3 +176,7 @@ def test_typed_roles_and_column_names() -> None:
     )
     assert place_type.type_column("observationAbout") == "observationAbout_type"
     assert {"Country", "EurostatNUTS1", "City"} <= place_type.PLACE_LEVELS
+
+
+def test_kind_columns_are_the_mint_tokens_of_the_party_cells() -> None:
+    assert place_type.KIND_COLUMNS == ("party_kind", "party_class", "party_whole")

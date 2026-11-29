@@ -89,6 +89,7 @@ modules = [
   "dfo_spec_kit.currency",
   "dfo_spec_kit.identity",
   "dfo_spec_kit.models",
+  "dfo_spec_kit.op_spec_vectors",
   "dfo_spec_kit.place_type",
   "dfo_spec_kit.registry",
   "dfo_spec_kit.units",
@@ -479,6 +480,13 @@ reason = "the canonical definition a registry stores and a permalink carries; th
 # Place levels and the enrichment columns apis adds to a place or party role.
 
 [[export]]
+name = "KIND_COLUMNS"
+module = "dfo_spec_kit.place_type"
+kind = "constant"
+stability = "provisional"
+reason = "two independent consumers"
+
+[[export]]
 name = "PARTY_KINDS"
 module = "dfo_spec_kit.place_type"
 kind = "constant"
@@ -632,6 +640,22 @@ kind = "function"
 stability = "provisional"
 reason = "two independent consumers"
 
+# --- dfo_spec_kit.op_spec_vectors --------------------------------------
+# The op-spec hash conformance vectors; see vectors/op-spec/README.md.
+
+[[export]]
+name = "OpSpecHashVector"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "model"
+stability = "provisional"
+reason = "bundled-data"
+
+[[export]]
+name = "load_op_spec_hash_vectors"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "function"
+stability = "provisional"
+reason = "bundled-data"
 ```
 
 ## Excluded models
