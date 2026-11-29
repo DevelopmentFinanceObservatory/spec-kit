@@ -20,6 +20,7 @@ from dfo_frame_grammar._unit_codec import (
 from dfo_frame_grammar.columnar import (
     _any,
     _is_text_type,
+    _normalize_schema_names,
     _sort_and_check,
     array_kernel,
     map_units,
@@ -28,27 +29,6 @@ from dfo_frame_grammar.frame import Frame, canonical_frame_schema
 from dfo_frame_grammar.grammar import FrameError
 
 __all__ = ["build_frame_from_arrow", "read_frame_csv"]
-
-
-def _normalize_schema_names(table: pa.Table) -> dict[str, str]:
-    """Return NFC-normalised source names, refusing collisions."""
-    raw_by_norm: dict[str, str] = {}
-    for raw_name in table.schema.names:
-        norm = (
-            raw_name
-            if unicodedata.is_normalized("NFC", raw_name)
-            else unicodedata.normalize("NFC", raw_name)
-        )
-        if norm in raw_by_norm and raw_by_norm[norm] != raw_name:
-            raise FrameError(
-                "schema_violation",
-                f"column names {raw_name!r} and {raw_by_norm[norm]!r} "
-                "collide after NFC normalisation",
-            )
-        if norm in raw_by_norm:
-            raise FrameError("schema_violation", f"duplicate column name {raw_name!r}")
-        raw_by_norm[norm] = raw_name
-    return raw_by_norm
 
 
 def _combined(array: pa.ChunkedArray) -> pa.Array:

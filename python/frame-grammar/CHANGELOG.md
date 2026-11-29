@@ -9,25 +9,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Package scaffolding (uv, ruff, ty, pytest).
-- `fill_empty_enrichment(table, columns=...)`, exported from the package
-  root with `ENRICHMENT_SUFFIXES`, fills the null or empty cells of a
-  frame-layout file's enrichment columns: `<role>_type`, `<role>_party_kind`
-  and `<role>_party_class` read `dfo_spec_kit.place_type.UNTYPED`,
-  `<role>_party_whole` reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL`
-  (`false`), since that column holds `true` and `false` and nothing else,
-  and, for a role in `place_roles` (by default `TYPED_ROLES`),
-  `<role>_label`, `<role>_iso2` and `<role>_iso3` read the row's `<role>`
-  cell, refusing a row to fill whose role cell is empty; for a facet such
-  as `measurementMethod` they read `untyped`. Role cells are read from the
-  table passed in, so any order of `columns` gives one result, and a filled
-  column keeps its chunks. A string
-  or large string column with no empty cell comes back as the same Arrow
-  array; a dictionary, string view or null-typed column always comes back
-  as a string column. A column of a type other than text or null, or a
-  column name the table repeats, raises `FrameError` `schema_violation`, and
-  a bare `str` as `columns` raises `TypeError`. The type, kind, class and
-  whole suffixes come from `dfo_spec_kit.place_type`. Frame bytes and
-  `FRAME_GRAMMAR_VERSION` are unchanged.
+- `fill_empty_enrichment(table, *, columns, place_roles=TYPED_ROLES)`, exported from the package root with `ENRICHMENT_SUFFIXES`, fills the null or empty cells of a frame-layout file's enrichment columns so `build_frame_from_arrow` can take them as role keys. `<role>_type`, `<role>_party_kind`, and `<role>_party_class` read `dfo_spec_kit.place_type.UNTYPED`, and `<role>_party_whole` reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL` (`false`), since that column holds `true` and `false` and nothing else. `<role>_label`, `<role>_iso2`, and `<role>_iso3` read the row's `<role>` cell wherever it holds a value, for any role; where it is empty too, a role in `place_roles` refuses and any other role, a null facet, reads `untyped`. Role cells are read from the table passed in, so any order of `columns` gives one result, names resolve NFC-normalised, and a filled column keeps its chunks. A string or large string column with no empty cell comes back as the same Arrow array, and a dictionary, string view, or null-typed column always comes back as a string column. A column of a type other than text or null, or column names that repeat after NFC normalisation, raise `FrameError` `schema_violation`, and a bare `str` as `columns` or `place_roles` raises `TypeError`. The type, kind, class, and whole suffixes come from `dfo_spec_kit.place_type`. Frame bytes and `FRAME_GRAMMAR_VERSION` are unchanged. A consumer that moves from its own fill, which wrote `untyped` into every empty enrichment cell, sees an empty `_party_whole` cell read `false` and an empty `_label`, `_iso2`, or `_iso3` cell read the role cell, so a frame built from a file with such cells gets a new `content_version`.
 - The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
   exported from the package root), between `provenance` and `status`: the
   member provenance that reported a row of a declared dataset that groups

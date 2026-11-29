@@ -1027,32 +1027,74 @@ class TestFillEmptyEnrichment:
         assert [len(chunk) for chunk in column.chunks] == [2, 1]
 
     @pytest.mark.parametrize(
-        ("role", "role_cells", "place_roles", "fills"),
+        ("role", "role_cells", "label_cells", "fills"),
         [
-            ("measurementMethod", [None, "m"], None, ["untyped", "M"]),
-            ("financingProvider", ["dcid:a", "b"], None, ["dcid:a", "M"]),
-            ("lender", ["dcid:a", "b"], ("lender",), ["dcid:a", "M"]),
+            ("lender", ["dcid:a", "dcid:b"], [None, ""], ["dcid:a", "dcid:b"]),
+            ("measurementMethod", [None, "m"], [None, "M"], ["untyped", "M"]),
+            ("financingProvider", ["dcid:a", "b"], [None, "M"], ["dcid:a", "M"]),
         ],
-        ids=["facet-label-untyped", "place-label-ref", "named-place-role-ref"],
+        ids=["two-lenders-stay-apart", "null-facet-untyped", "place-label-ref"],
     )
-    def test_only_a_place_role_label_reads_its_ref(
+    def test_an_empty_ref_cell_reads_its_role_cell_for_any_role(
         self,
         role: str,
         role_cells: list[str | None],
-        place_roles: tuple[str, ...] | None,
+        label_cells: list[str | None],
         fills: list[str],
     ) -> None:
-        # A null facet cell beside an empty facet label is no refusal: the facet
-        # is no place, so its label reads `untyped`.
         name = f"{role}_label"
-        table = pa.table({role: pa.array(role_cells, pa.string()), name: [None, "M"]})
-        if place_roles is None:
-            filled = fill_empty_enrichment(table, columns=[name])
-        else:
-            filled = fill_empty_enrichment(
-                table, columns=[name], place_roles=place_roles
-            )
+        table = pa.table(
+            {
+                role: pa.array(role_cells, pa.string()),
+                name: pa.array(label_cells, pa.string()),
+            }
+        )
+        filled = fill_empty_enrichment(table, columns=[name])
         assert filled.column(name).to_pylist() == fills
+
+    @pytest.mark.parametrize(
+        ("place_roles", "refused"),
+        [(("lender",), True), ((), False)],
+        ids=["place-role-refuses", "other-role-untyped"],
+    )
+    def test_place_roles_decide_a_row_whose_role_cell_is_empty(
+        self, place_roles: tuple[str, ...], refused: bool
+    ) -> None:
+        table = pa.table({"lender": [None, "dcid:b"], "lender_iso3": ["", ""]})
+        if refused:
+            with pytest.raises(FrameError) as raised:
+                fill_empty_enrichment(
+                    table, columns=["lender_iso3"], place_roles=place_roles
+                )
+            assert raised.value.category == "schema_violation"
+            return
+        filled = fill_empty_enrichment(
+            table, columns=["lender_iso3"], place_roles=place_roles
+        )
+        assert filled.column("lender_iso3").to_pylist() == ["untyped", "dcid:b"]
+
+    def test_refuses_a_bare_str_as_place_roles(self) -> None:
+        table = pa.table({"lender": ["dcid:a"], "lender_label": [""]})
+        with pytest.raises(TypeError):
+            fill_empty_enrichment(table, columns=["lender_label"], place_roles="lender")
+
+    @pytest.mark.parametrize(
+        ("table_role", "asked_role"),
+        [("Cafe\u0301", "Caf\u00e9"), ("Caf\u00e9", "Cafe\u0301")],  # codespell:ignore
+        ids=["table-nfd", "asked-nfd"],
+    )
+    def test_resolves_names_nfc_normalised(
+        self, table_role: str, asked_role: str
+    ) -> None:
+        table = pa.table(
+            {
+                table_role: ["dcid:a"],
+                f"{table_role}_type": pa.array([None], pa.string()),
+            }
+        )
+        filled = fill_empty_enrichment(table, columns=[f"{asked_role}_type"])
+        assert filled.schema.names == table.schema.names
+        assert filled.column(f"{table_role}_type").to_pylist() == ["untyped"]
 
     @pytest.mark.parametrize(
         "columns",

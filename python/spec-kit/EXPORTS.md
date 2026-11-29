@@ -539,7 +539,7 @@ name = "NOT_WHOLE_CELL"
 module = "dfo_spec_kit.place_type"
 kind = "constant"
 stability = "provisional"
-reason = "two independent consumers"
+reason = "curated; one consumer, dfo_frame_grammar.fill_empty_enrichment, until dfo-apis's whole_cell and data-mcp's frame fill import it in place of their own false"
 
 [[export]]
 name = "WHOLE_CELL"
