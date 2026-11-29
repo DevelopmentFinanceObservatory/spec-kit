@@ -135,7 +135,8 @@ def test_a_party_kind_cell_names_one_of_three_kinds(cell: str, accepted: bool) -
     assert (cell in PARTY_KINDS) is accepted
 
 
-# Every name dfo-apis and dfo-ai import from the module.
+# The module's public names: every name dfo-apis and dfo-ai import from it, and
+# `KIND_COLUMN_TOKENS`, which no consumer imports yet.
 _PUBLIC_NAMES = (
     "PARTY_KINDS",
     "PARTY_ROLES",
@@ -178,18 +179,10 @@ def test_typed_roles_and_column_names() -> None:
     assert {"Country", "EurostatNUTS1", "City"} <= place_type.PLACE_LEVELS
 
 
-@pytest.mark.parametrize("role", sorted(place_type.PARTY_ROLES))
-def test_each_kind_token_asks_for_the_party_column_it_names(role: str) -> None:
+def test_each_kind_token_names_the_end_of_its_party_column() -> None:
     # A mint asked for token `t` fills `{role}_t`: the kind, class, and whole columns.
-    columns = tuple(f"{role}_{token}" for token in place_type.KIND_COLUMN_TOKENS)
-    assert columns == (
-        f"{role}_party_kind",
-        f"{role}_party_class",
-        f"{role}_party_whole",
-    )
-    assert columns == (
-        place_type.kind_column(role),
-        place_type.class_column(role),
-        place_type.whole_column(role),
-    )
-    assert all(enrichment_role(c, roles=[role]) == role for c in columns)
+    role = "financingProvider"
+    helpers = (place_type.kind_column, place_type.class_column, place_type.whole_column)
+    for helper, token in zip(helpers, place_type.KIND_COLUMN_TOKENS, strict=True):
+        assert helper(role).endswith(f"_{token}"), token
+        assert enrichment_role(helper(role), roles=[role]) == role

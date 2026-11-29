@@ -12,16 +12,19 @@ Usage:
     uv run tools/validate_op_spec_vectors.py
 
 Beyond schema conformance, this checks what the schema cannot express: no
-object repeats a key, names are unique, both classifications and every
-feature and failure kind the schema names have a vector, an op-spec that
-carries a feature's member at any depth requires that feature, each stated
-`expected_canonical` is the JCS form of itself with the vector's verb and
-`identity_version`, and its `expected_op_spec_hash` is `ops_` plus the first
-32 lowercase hex characters of its SHA-256. It also checks that the packaged
-mirror under `python/spec-kit` is byte-identical. It does not import
-`dfo_spec_kit` and does not canonicalise an op-spec, so it never checks an
-`expected_canonical` against its `op_spec`; an op-spec implementation's own
-tests run the vectors.
+object repeats a key and no number is `NaN`, `Infinity` or `-Infinity`;
+names are unique; both classifications and every feature and failure kind
+the schema names have a vector; an op-spec that uses a feature at one of the
+grammar's paths for it (a top-level `on` or `rolling`, or
+`predicates[*].rolling`) requires that feature; each stated
+`expected_canonical` is UTF-8 text in JCS form whose `verb`, `frame_ref`,
+and `identity_version` match the vector's; and its `expected_op_spec_hash`
+is `ops_` plus the first 32 lowercase hex characters of its SHA-256. It also
+checks that the packaged mirror under `python/spec-kit` is byte-identical.
+It does not import `dfo_spec_kit` and does not canonicalise an op-spec, so
+beyond `verb` and `frame_ref` it never checks an `expected_canonical`
+against its `op_spec`; an op-spec implementation's own tests run the
+vectors.
 """
 
 from __future__ import annotations
@@ -60,31 +63,46 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return dict(pairs)
 
 
-def load_json(path: Path) -> Any:
+def _refuse_constant(constant: str) -> Any:
+    raise ValueError(f"non-JSON number {constant}")
+
+
+def _parse(text: str) -> Any:
+    """`text` as JSON, refusing a repeated key and `NaN`, `Infinity` or
+    `-Infinity`, which JSON does not define."""
     return json.loads(
-        path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys
+        text, object_pairs_hook=_reject_duplicate_keys, parse_constant=_refuse_constant
     )
 
 
-def _carries(value: Any, member: str) -> bool:
-    """Whether `value`, or any object nested in it, has the member `member`."""
-    if isinstance(value, dict):
-        return member in value or any(_carries(v, member) for v in value.values())
-    if isinstance(value, list):
-        return any(_carries(v, member) for v in value)
-    return False
+def load_json(path: Path) -> Any:
+    return _parse(path.read_text(encoding="utf-8"))
+
+
+def _carries(op_spec: dict[str, Any], feature: str) -> bool:
+    """Whether `op_spec` uses `feature` at one of the grammar's paths for it: a
+    top-level `on` or `rolling`, or the `rolling` of a threshold in
+    `predicates`."""
+    if feature in op_spec:
+        return True
+    predicates = op_spec.get("predicates")
+    return (
+        feature == "rolling"
+        and isinstance(predicates, list)
+        and any(isinstance(p, dict) and "rolling" in p for p in predicates)
+    )
 
 
 def _canonical_problems(vector: dict[str, Any], identity_version: str) -> list[str]:
     name, canonical = vector["name"], vector["expected_canonical"]
     try:
-        preimage = json.loads(canonical, object_pairs_hook=_reject_duplicate_keys)
+        preimage = _parse(canonical)
     except ValueError as exc:
         return [f"{name}: expected_canonical is not JSON: {exc}"]
     problems = []
     try:
         jcs = rfc8785.dumps(preimage).decode("utf-8")
-    except rfc8785.CanonicalizationError as exc:
+    except (rfc8785.CanonicalizationError, UnicodeEncodeError) as exc:
         problems.append(f"{name}: expected_canonical has no JCS form: {exc}")
     else:
         if jcs != canonical:
@@ -93,9 +111,13 @@ def _canonical_problems(vector: dict[str, Any], identity_version: str) -> list[s
         return [*problems, f"{name}: expected_canonical is not a JSON object"]
     if preimage.get("identity_version") != identity_version:
         problems.append(f"{name}: expected_canonical names another identity_version")
-    if preimage.get("verb") != vector["op_spec"]["verb"]:
-        problems.append(f"{name}: expected_canonical names another verb")
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    for member in ("verb", "frame_ref"):
+        if preimage.get(member) != vector["op_spec"].get(member):
+            problems.append(f"{name}: expected_canonical names another {member}")
+    try:
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    except UnicodeEncodeError as exc:
+        return [*problems, f"{name}: expected_canonical is not UTF-8 text: {exc}"]
     if (
         vector["expected_op_spec_hash"]
         != f"{_HASH_PREFIX}{digest[:_DIGEST_HEX_LENGTH]}"

@@ -3,23 +3,24 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
 from dfo_spec_kit import op_spec_vectors
-from dfo_spec_kit.op_spec_vectors import load_op_spec_hash_vectors
+from dfo_spec_kit.op_spec_vectors import (
+    FailureKind,
+    OpSpecFeature,
+    load_op_spec_hash_vectors,
+)
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _CANONICAL = _REPO_ROOT / "vectors" / "op-spec" / "hash-vectors.json"
-_MIRROR = (
-    _REPO_ROOT / "python/spec-kit/src/dfo_spec_kit/op_spec_vectors/hash-vectors.json"
-)
+_SCHEMA = _REPO_ROOT / "schemas" / "vectors" / "op-spec-hash-vectors.schema.json"
 _RAW = json.loads(_CANONICAL.read_text(encoding="utf-8"))
 
 
@@ -35,27 +36,27 @@ _POSITIVE = _first("positive")
 _NEGATIVE = _first("negative")
 
 
-def test_the_packaged_file_mirrors_the_canonical_one() -> None:
-    assert _MIRROR.read_bytes() == _CANONICAL.read_bytes()
-
-
 def test_the_loader_returns_every_vector_in_file_order() -> None:
     names = [vector.name for vector in load_op_spec_hash_vectors()]
     assert names == [item["name"] for item in _RAW["vectors"]]
 
 
-def _carries(value: object, member: str) -> bool:
-    if isinstance(value, Mapping):
-        return member in value or any(_carries(v, member) for v in value.values())
-    if isinstance(value, list):
-        return any(_carries(v, member) for v in value)
-    return False
+def _carries(op_spec: Mapping[str, Any], feature: str) -> bool:
+    # The grammar's paths for a feature: a top-level `on` or `rolling`, and the
+    # `rolling` of a threshold in `predicates`.
+    if feature in op_spec:
+        return True
+    predicates = op_spec.get("predicates")
+    return (
+        feature == "rolling"
+        and isinstance(predicates, list)
+        and any(isinstance(p, Mapping) and "rolling" in p for p in predicates)
+    )
 
 
 def test_a_vector_requires_each_feature_its_op_spec_uses() -> None:
-    # A feature is the op-spec member of that name, at any depth: a rolling threshold
-    # sits inside `predicates`. A vector whose op-spec carries the member requires the
-    # feature; a fixed twin of a rolling vector requires it too.
+    # A vector whose op-spec carries a feature at one of its paths requires it; a
+    # fixed twin of a rolling vector requires `rolling` too.
     vectors = load_op_spec_hash_vectors()
     features = {feature for vector in vectors for feature in vector.requires}
     for feature in features:
@@ -65,27 +66,20 @@ def test_a_vector_requires_each_feature_its_op_spec_uses() -> None:
         assert used <= set(vector.requires), vector.name
 
 
-def test_each_classification_carries_its_own_expectation() -> None:
-    for vector in load_op_spec_hash_vectors():
-        if vector.classification == "positive":
-            assert vector.expected_op_spec_hash is not None
-            assert re.fullmatch(r"ops_[0-9a-f]{32}", vector.expected_op_spec_hash)
-            assert vector.expected_failure_kind is None
-        else:
-            assert vector.expected_failure_kind
-            assert vector.expected_op_spec_hash is None
-            assert vector.expected_canonical is None
-
-
-def test_a_stated_canonical_text_mints_the_expected_hash() -> None:
-    stated = [
-        v for v in load_op_spec_hash_vectors() if v.expected_canonical is not None
-    ]
-    assert stated
-    for vector in stated:
-        assert vector.expected_canonical is not None
-        digest = hashlib.sha256(vector.expected_canonical.encode()).hexdigest()
-        assert vector.expected_op_spec_hash == f"ops_{digest[:32]}", vector.name
+def test_the_loader_closes_the_sets_the_schema_closes() -> None:
+    schema = json.loads(_SCHEMA.read_text(encoding="utf-8"))
+    vector = schema["$defs"]["vector"]
+    negative = next(
+        b
+        for b in vector["oneOf"]
+        if b["properties"]["classification"] == {"const": "negative"}
+    )
+    assert set(get_args(OpSpecFeature.__value__)) == set(
+        vector["properties"]["requires"]["items"]["enum"]
+    )
+    assert set(get_args(FailureKind.__value__)) == set(
+        negative["properties"]["expected_failure_kind"]["enum"]
+    )
 
 
 def _drop(index: int, member: str) -> Callable[[dict[str, Any]], None]:
@@ -136,6 +130,14 @@ def _set(index: int, member: str, value: object) -> Callable[[dict[str, Any]], N
         pytest.param(_set(_POSITIVE, "requires", "on"), id="requires-a-string"),
         pytest.param(_set(_POSITIVE, "requires", [1]), id="requires-not-strings"),
         pytest.param(_set(_POSITIVE, "op_spec", []), id="op-spec-not-an-object"),
+        pytest.param(lambda raw: raw.update(format_version=True), id="version-bool"),
+        pytest.param(lambda raw: raw.update(format_version="1"), id="version-string"),
+        pytest.param(_set(_POSITIVE, "classification", ["positive"]), id="class-list"),
+        pytest.param(_set(_POSITIVE, "name", 7), id="name-not-a-string"),
+        pytest.param(_set(_POSITIVE, "expected_op_spec_hash", 7), id="hash-number"),
+        pytest.param(_set(_NEGATIVE, "expected_failure_kind", "refused"), id="kind"),
+        pytest.param(_set(_POSITIVE, "requires", ["window"]), id="unknown-feature"),
+        pytest.param(_set(_POSITIVE, "requires", ["on", "on"]), id="feature-twice"),
     ],
 )
 def test_the_loader_refuses_a_malformed_suite(
@@ -176,3 +178,22 @@ def test_a_vector_is_hashable_and_its_op_spec_read_only() -> None:
     assert len(set(vectors)) == len(vectors)
     with pytest.raises(TypeError):
         vectors[0].op_spec["verb"] = "rank"
+
+
+def test_the_loader_refuses_a_non_json_number(monkeypatch: pytest.MonkeyPatch) -> None:
+    text = _CANONICAL.read_text(encoding="utf-8").replace(
+        '"format_version": 1', '"format_version": NaN', 1
+    )
+
+    assert "NaN" in text
+
+    class _File:
+        def joinpath(self, _name: str) -> _File:
+            return self
+
+        def read_text(self, *, encoding: str) -> str:
+            return text
+
+    monkeypatch.setattr(op_spec_vectors.resources, "files", lambda _package: _File())
+    with pytest.raises(ValueError):
+        load_op_spec_hash_vectors()

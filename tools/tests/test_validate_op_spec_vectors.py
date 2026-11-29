@@ -87,6 +87,17 @@ def test_committed_suite_is_valid() -> None:
         pytest.param(_vector(_POSITIVE, requires=["window"]), id="unknown-feature"),
         pytest.param(_vector(_ON, requires=[]), id="feature-used-not-required"),
         pytest.param(
+            _vector(_CANONICAL, expected_canonical='{"verb":NaN}'),
+            id="canonical-holds-nan",
+        ),
+        pytest.param(
+            lambda s: s["vectors"][_CANONICAL].update(
+                expected_canonical=s["vectors"][_CANONICAL]["expected_canonical"][:-1]
+                + ',"z":"\ud800"}'
+            ),
+            id="canonical-lone-surrogate",
+        ),
+        pytest.param(
             _vector(_NESTED_ROLLING, requires=[]),
             id="nested-feature-used-not-required",
         ),
@@ -121,7 +132,7 @@ def _rehashed(canonical: str) -> dict[str, str]:
     }
 
 
-def _restated(**members: str) -> str:
+def _restated(**members: object) -> str:
     preimage = json.loads(_SUITE["vectors"][_CANONICAL]["expected_canonical"])
     return rfc8785.dumps({**preimage, **members}).decode("utf-8")
 
@@ -135,6 +146,15 @@ def _restated(**members: str) -> str:
         ),
         pytest.param(_restated(identity_version="ops2"), id="canonical-identity"),
         pytest.param(_restated(verb="sum_of"), id="canonical-verb"),
+        pytest.param(
+            _restated(
+                frame_ref={
+                    "spec_id": "spec_" + "0" * 32,
+                    "content_version": "cv_" + "0" * 32,
+                }
+            ),
+            id="canonical-frame-ref",
+        ),
         pytest.param(
             _SUITE["vectors"][_CANONICAL]["expected_canonical"][:-1]
             + ',"z":1180591620717411303424}',
@@ -166,3 +186,16 @@ def test_reports_a_schema_that_is_not_a_schema(
     schema.write_text('{"type": 5}', encoding="utf-8")
     monkeypatch.setattr(validate_op_spec_vectors, "SCHEMA_PATH", schema)
     assert len(validate_op_spec_vectors.validate()) == 1
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_the_suite_file_and_canonical_texts_refuse_non_json_numbers(
+    constant: str, tmp_path: Path
+) -> None:
+    # `load_json` reads the suite file and `_parse` each canonical text.
+    suite = tmp_path / "hash-vectors.json"
+    suite.write_text(f'{{"format_version": {constant}}}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        validate_op_spec_vectors.load_json(suite)
+    with pytest.raises(ValueError):
+        validate_op_spec_vectors._parse(f'{{"z":{constant}}}')
