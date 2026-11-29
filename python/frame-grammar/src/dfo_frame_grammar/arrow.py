@@ -18,11 +18,11 @@ from dfo_frame_grammar._unit_codec import (
     _unit_type,
 )
 from dfo_frame_grammar.columnar import (
+    _any,
     _is_text_type,
     _sort_and_check,
     array_kernel,
     map_units,
-    scalar_kernel,
 )
 from dfo_frame_grammar.frame import Frame, canonical_frame_schema
 from dfo_frame_grammar.grammar import FrameError
@@ -53,10 +53,6 @@ def _normalize_schema_names(table: pa.Table) -> dict[str, str]:
 
 def _combined(array: pa.ChunkedArray) -> pa.Array:
     return array.combine_chunks()
-
-
-def _any(value: pa.Array | pa.ChunkedArray) -> bool:
-    return bool(scalar_kernel("any", value).as_py())
 
 
 def _normalise_text(

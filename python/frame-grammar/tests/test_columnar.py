@@ -9,6 +9,7 @@ import random
 
 import pyarrow as pa
 import pytest
+from dfo_spec_kit import place_type
 
 from dfo_frame_grammar import arrow as arrow_module
 from dfo_frame_grammar import columnar, grammar
@@ -848,8 +849,38 @@ class TestFillEmptyEnrichment:
             (pa.table({"lender_label": ["x"]}), "lender_label"),
             (pa.table({"lender_name": ["x"]}), "lender_name"),
             (pa.table({"lender": ["x"]}), "lender_type"),
+            (
+                pa.Table.from_arrays(
+                    [pa.array(["x"]), pa.array(["T"]), pa.array(["U"])],
+                    names=["lender", "lender_type", "lender_type"],
+                ),
+                "lender_type",
+            ),
+            (
+                pa.Table.from_arrays(
+                    [pa.array(["x"]), pa.array(["y"]), pa.array([""])],
+                    names=["lender", "lender", "lender_label"],
+                ),
+                "lender_label",
+            ),
+            (
+                pa.table({"lender": ["", "b"], "lender_iso3": [None, "B"]}),
+                "lender_iso3",
+            ),
+            (
+                pa.table({"lender": [None, "b"], "lender_label": ["", "B"]}),
+                "lender_label",
+            ),
         ],
-        ids=["role-column-absent", "no-enrichment-suffix", "column-absent"],
+        ids=[
+            "role-column-absent",
+            "no-enrichment-suffix",
+            "column-absent",
+            "column-repeated",
+            "role-column-repeated",
+            "ref-fill-from-empty-role-cell",
+            "ref-fill-from-null-role-cell",
+        ],
     )
     def test_refuses_a_column_it_cannot_read(
         self, table: pa.Table, column: str
@@ -869,22 +900,75 @@ class TestFillEmptyEnrichment:
         assert column.type == pa.string()
         assert column.to_pylist() == ["untyped"] * 3
         empty = pa.table({"observationAbout_type": pa.nulls(0)})
-        assert fill_empty_enrichment(empty, columns=["observationAbout_type"]) is empty
+        filled = fill_empty_enrichment(empty, columns=["observationAbout_type"])
+        assert filled.schema == pa.schema([("observationAbout_type", pa.string())])
+        assert filled.num_rows == 0
 
     @pytest.mark.parametrize(
-        ("cells", "result_type"),
+        ("cells", "result_type", "result"),
         [
-            (pa.array(["Country", ""], pa.large_string()), pa.large_string()),
-            (pa.array(["Country", ""]).dictionary_encode(), pa.string()),
-            (pa.array(["Country", ""], pa.string_view()), pa.string()),
+            (
+                pa.array(["Country", ""], pa.large_string()),
+                pa.large_string(),
+                ["Country", "untyped"],
+            ),
+            (
+                pa.array(["Country", ""]).dictionary_encode(),
+                pa.string(),
+                ["Country", "untyped"],
+            ),
+            (
+                pa.array(["Country", ""], pa.string_view()),
+                pa.string(),
+                ["Country", "untyped"],
+            ),
+            (
+                pa.array(["Country", "City"]).dictionary_encode(),
+                pa.string(),
+                ["Country", "City"],
+            ),
+            (
+                pa.array(["Country", "City"], pa.string_view()),
+                pa.string(),
+                ["Country", "City"],
+            ),
         ],
-        ids=["large_string", "dictionary", "string_view"],
+        ids=[
+            "large_string",
+            "dictionary",
+            "string_view",
+            "dictionary-no-empty-cell",
+            "string_view-no-empty-cell",
+        ],
     )
-    def test_text_encodings(self, cells: pa.Array, result_type: pa.DataType) -> None:
+    def test_text_encodings(
+        self, cells: pa.Array, result_type: pa.DataType, result: list[str]
+    ) -> None:
         table = pa.table({"lender": ["dcid:a", "dcid:b"], "lender_type": cells})
         filled = fill_empty_enrichment(table, columns=["lender_type"])
-        assert filled.column("lender_type").type == result_type
-        assert filled.column("lender_type").to_pylist() == ["Country", "untyped"]
+        assert filled.schema.field("lender_type").type == result_type
+        assert filled.column("lender_type").to_pylist() == result
+
+    def test_refuses_a_bare_str_as_columns(self) -> None:
+        table = pa.table({"lender": ["dcid:a"], "lender_type": [""]})
+        with pytest.raises(TypeError):
+            fill_empty_enrichment(table, columns="lender_type")
+
+    def test_an_empty_role_cell_on_a_row_with_a_ref_cell_is_left_alone(self) -> None:
+        table = pa.table({"lender": ["", "dcid:b"], "lender_label": ["A", ""]})
+        filled = fill_empty_enrichment(table, columns=["lender_label"])
+        assert filled.column("lender_label").to_pylist() == ["A", "dcid:b"]
+
+    def test_the_suffixes_name_every_enrichment_column_spec_kit_names(self) -> None:
+        role = "financingProvider"
+        named = {
+            f"{role}{suffix}"
+            for suffix in (
+                *grammar.ENRICHMENT_CATEGORY_SUFFIXES,
+                grammar.ENRICHMENT_WHOLE_SUFFIX,
+            )
+        }
+        assert named == set(place_type.enrichment_columns(role))
 
     def test_reads_a_place_ref_row_by_row_across_chunk_boundaries(self) -> None:
         table = pa.Table.from_batches(

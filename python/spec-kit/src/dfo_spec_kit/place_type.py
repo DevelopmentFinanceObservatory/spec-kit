@@ -95,6 +95,10 @@ TOTAL_KIND: PartyKind = "total"
 PartyClass = Literal["official", "private", "residual"]
 PRIVATE_CLASS: PartyClass = "private"
 
+# The `{role}_party_whole` cell of every row that is not a whole total, and the fill for an
+# empty one: the column holds `WHOLE_CELL` or this and nothing else.
+NOT_WHOLE_CELL = "false"
+
 # The `{role}_party_whole` cell of a total holding a whole population; every other row's is
 # `false`.
 WHOLE_CELL = "true"

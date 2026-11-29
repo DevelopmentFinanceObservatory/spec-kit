@@ -29,6 +29,12 @@ from typing import Literal, cast, get_args
 
 from dfo_spec_kit.currency import is_currency_code
 from dfo_spec_kit.identity import canonicalize
+from dfo_spec_kit.place_type import (
+    class_column,
+    kind_column,
+    type_column,
+    whole_column,
+)
 
 STAT_VAR_COLUMN = "stat_var"
 TIME_PERIOD_COLUMN = "time_period"
@@ -268,27 +274,20 @@ def derive_columns(
     )
 
 
-# The fill for an empty enrichment cell that names a category: a place type,
-# or a party's kind or class the writer holds no value for.
-UNTYPED = "untyped"
-
-# The fill for an empty `<role>_party_whole` cell. The column is two-valued:
-# `true` where the party's marker proves the total whole for every dataset
-# and year the cell describes, and `false` everywhere else.
-NOT_WHOLE = "false"
-
 # The enrichment columns of a role, each named `<role><suffix>`. A
 # frame-layout writer leaves a cell empty where it holds no value for the
 # place, and a role cell may not be empty, so a reader fills it
-# (`columnar.fill_empty_enrichment`). A category cell reads `UNTYPED`, a
-# whole cell reads `NOT_WHOLE`, and a place-ref cell reads the place's own
-# ref, so a column that identifies places keeps two places apart.
-ENRICHMENT_CATEGORY_SUFFIXES: tuple[str, ...] = (
-    "_type",
-    "_party_kind",
-    "_party_class",
+# (`columnar.fill_empty_enrichment`). A category cell reads
+# `dfo_spec_kit.place_type.UNTYPED`, a whole cell reads
+# `dfo_spec_kit.place_type.NOT_WHOLE_CELL`, and a place-ref cell reads the
+# place's own ref, so a column that identifies places keeps two places apart.
+# `dfo_spec_kit.place_type` names the type, kind, class and whole columns:
+# each helper there returns `<role><suffix>`, so the empty role gives the
+# suffix alone.
+ENRICHMENT_CATEGORY_SUFFIXES: tuple[str, ...] = tuple(
+    column("") for column in (type_column, kind_column, class_column)
 )
-ENRICHMENT_WHOLE_SUFFIX = "_party_whole"
+ENRICHMENT_WHOLE_SUFFIX = whole_column("")
 ENRICHMENT_REF_SUFFIXES: tuple[str, ...] = ("_label", "_iso2", "_iso3")
 ENRICHMENT_SUFFIXES: tuple[str, ...] = (
     *ENRICHMENT_CATEGORY_SUFFIXES,

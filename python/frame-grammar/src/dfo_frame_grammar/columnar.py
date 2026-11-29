@@ -16,6 +16,7 @@ from typing import cast
 import pyarrow as pa
 import pyarrow.compute as pc
 from dfo_spec_kit.identity import canonicalize
+from dfo_spec_kit.place_type import NOT_WHOLE_CELL, UNTYPED
 
 from dfo_frame_grammar import grammar
 from dfo_frame_grammar._unit_codec import (
@@ -98,10 +99,16 @@ def _enrichment_parts(column: str) -> tuple[str, str]:
 
 
 def _text_column(table: pa.Table, name: str) -> pa.ChunkedArray:
-    """The column `name` of `table`, refused unless it holds text or only
+    """The one column `name` of `table`, refused unless it holds text or only
     nulls."""
-    if name not in table.schema.names:
-        raise FrameError("schema_violation", f"table has no column {name!r}")
+    count = table.schema.names.count(name)
+    if count != 1:
+        raise FrameError(
+            "schema_violation",
+            f"table has no column {name!r}"
+            if count == 0
+            else f"table has {count} columns named {name!r}",
+        )
     values = table.column(name)
     if not (_is_text_type(values.type) or pa.types.is_null(values.type)):
         raise FrameError(
@@ -122,32 +129,49 @@ def _empty(values: pa.Array | pa.ChunkedArray) -> pa.Array | pa.ChunkedArray:
     return result
 
 
+def _any(values: pa.Array | pa.ChunkedArray) -> bool:
+    return bool(scalar_kernel("any", values).as_py())
+
+
 def fill_empty_enrichment(table: pa.Table, *, columns: Iterable[str]) -> pa.Table:
     """`table` with each null or empty cell of the enrichment `columns`
     filled, so that `build_frame_from_arrow` can take them as role keys.
 
     Each column is named `<role><suffix>` (`grammar.ENRICHMENT_SUFFIXES`).
     An empty `<role>_type`, `<role>_party_kind` or `<role>_party_class`
-    cell reads `grammar.UNTYPED`, and an empty `<role>_party_whole` cell
-    reads `grammar.NOT_WHOLE` (`false`). An empty `<role>_label`,
-    `<role>_iso2` or `<role>_iso3` cell reads the same row's `<role>`
-    cell, the place's own ref.
+    cell reads `dfo_spec_kit.place_type.UNTYPED`, and an empty
+    `<role>_party_whole` cell reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL`
+    (`false`), since that column holds `true` and `false` and nothing else.
+
+    An empty `<role>_label`, `<role>_iso2` or `<role>_iso3` cell reads the
+    same row's `<role>` cell, the place's own ref, as the graph names a node
+    with no display name by its dcid. An ISO column takes the ref, not
+    `UNTYPED`, because it identifies places: two places with no ISO code,
+    such as an aggregate and a region, stay two groups in a step over the
+    column. A role cell that is itself null or empty on a row to fill gives
+    no ref, and is refused.
 
     Each column is filled on its own and keeps its position and field
-    name. A column with no null or empty cell comes back as the same Arrow
-    array, and a table with none comes back as `table` itself. A filled
-    string or large string column keeps its type. A filled dictionary,
-    string view or null-typed column comes back as a string column.
+    name. A string or large string column keeps its type, and one with no
+    null or empty cell comes back as the same Arrow array; a table whose
+    columns are all such comes back as `table` itself. A dictionary,
+    string view or null-typed column always comes back as a string column,
+    whether or not it held an empty cell.
 
     A column of any other type is refused, as `build_frame_from_arrow`
     refuses it as a role column, whether or not it holds an empty cell.
 
     Raises:
-        FrameError: `schema_violation` for a column `table` lacks, a name
-            with no enrichment suffix, a place-ref column whose role column
-            `table` lacks, or a column or role column that holds neither
-            text nor only nulls.
+        TypeError: `columns` is a bare `str`, which would read as its
+            characters.
+        FrameError: `schema_violation` for a column `table` lacks or holds
+            more than once, a name with no enrichment suffix, a place-ref
+            column whose role column `table` lacks or holds more than once,
+            a column or role column that holds neither text nor only nulls,
+            or a place-ref cell to fill whose role cell is null or empty.
     """
+    if isinstance(columns, str):
+        raise TypeError("columns must be an iterable of column names, not a str")
     for name in dict.fromkeys(columns):
         role, suffix = _enrichment_parts(name)
         values = _text_column(table, name)
@@ -156,25 +180,40 @@ def fill_empty_enrichment(table: pa.Table, *, columns: Iterable[str]) -> pa.Tabl
             if suffix in grammar.ENRICHMENT_REF_SUFFIXES
             else None
         )
-        if not (
+        recast = not (
             pa.types.is_string(values.type) or pa.types.is_large_string(values.type)
-        ):
+        )
+        if recast:
             values = values.cast(pa.string())
-        if not scalar_kernel("any", _empty(values)).as_py():
+        if not _any(_empty(values)):
+            if recast:
+                table = _set_column(table, name, values)
             continue
         cells = _combined(values)
+        empty = _empty(cells)
         if ref is not None:
-            fill: pa.Array | pa.Scalar = _combined(ref).cast(cells.type)
+            refs = _combined(ref).cast(cells.type)
+            if _any(call_kernel("and_kleene", empty, _empty(refs))):
+                raise FrameError(
+                    "schema_violation",
+                    f"column {name!r} has an empty cell on a row whose "
+                    f"{role!r} cell is empty, so no ref fills it",
+                )
+            fill: pa.Array | pa.Scalar = refs
         elif suffix == grammar.ENRICHMENT_WHOLE_SUFFIX:
-            fill = pa.scalar(grammar.NOT_WHOLE, cells.type)
+            fill = pa.scalar(NOT_WHOLE_CELL, cells.type)
         else:
-            fill = pa.scalar(grammar.UNTYPED, cells.type)
-        filled = array_kernel("if_else", _empty(cells), fill, cells)
-        index = table.schema.get_field_index(name)
-        table = table.set_column(
-            index, table.schema.field(index).with_type(cells.type), filled
-        )
+            fill = pa.scalar(UNTYPED, cells.type)
+        table = _set_column(table, name, array_kernel("if_else", empty, fill, cells))
     return table
+
+
+def _set_column(
+    table: pa.Table, name: str, values: pa.Array | pa.ChunkedArray
+) -> pa.Table:
+    index = table.schema.get_field_index(name)
+    field = table.schema.field(index).with_type(values.type)
+    return table.set_column(index, field, values)
 
 
 @dataclass(frozen=True, slots=True)

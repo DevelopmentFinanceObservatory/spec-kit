@@ -10,16 +10,20 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Package scaffolding (uv, ruff, ty, pytest).
 - `fill_empty_enrichment(table, columns=...)`, exported from the package
-  root with `UNTYPED`, `NOT_WHOLE` and `ENRICHMENT_SUFFIXES`, fills the null
-  or empty cells of a frame-layout file's enrichment columns: `<role>_type`,
-  `<role>_party_kind` and `<role>_party_class` read `untyped`,
-  `<role>_party_whole` reads `false`, since that column holds only `true`
-  and `false`, and `<role>_label`, `<role>_iso2` and `<role>_iso3` read the
-  row's `<role>` cell. A column with no empty cell comes back as the same
-  Arrow array. A column of a type other than text or null raises
-  `FrameError` `schema_violation`, the refusal `build_frame_from_arrow`
-  gives it as a role column. Frame bytes and `FRAME_GRAMMAR_VERSION` are
-  unchanged.
+  root with `ENRICHMENT_SUFFIXES`, fills the null or empty cells of a
+  frame-layout file's enrichment columns: `<role>_type`, `<role>_party_kind`
+  and `<role>_party_class` read `dfo_spec_kit.place_type.UNTYPED`,
+  `<role>_party_whole` reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL`
+  (`false`), since that column holds `true` and `false` and nothing else,
+  and `<role>_label`, `<role>_iso2` and `<role>_iso3` read the row's
+  `<role>` cell, refusing a row to fill whose role cell is empty. A string
+  or large string column with no empty cell comes back as the same Arrow
+  array; a dictionary, string view or null-typed column always comes back
+  as a string column. A column of a type other than text or null, or a
+  column name the table repeats, raises `FrameError` `schema_violation`, and
+  a bare `str` as `columns` raises `TypeError`. The type, kind, class and
+  whole suffixes come from `dfo_spec_kit.place_type`. Frame bytes and
+  `FRAME_GRAMMAR_VERSION` are unchanged.
 - The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
   exported from the package root), between `provenance` and `status`: the
   member provenance that reported a row of a declared dataset that groups
