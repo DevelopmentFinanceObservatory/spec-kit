@@ -17,7 +17,7 @@ from typing import cast
 import pyarrow as pa
 import pyarrow.compute as pc
 from dfo_spec_kit.identity import canonicalize
-from dfo_spec_kit.place_type import NOT_WHOLE_CELL, TYPED_ROLES, UNTYPED
+from dfo_spec_kit.place_type import NOT_WHOLE_CELL, TYPED_ROLES, UNTYPED, WHOLE_CELL
 
 from dfo_frame_grammar import grammar
 from dfo_frame_grammar._unit_codec import (
@@ -167,8 +167,12 @@ def fill_empty_enrichment(
     `<role>_iso2` or `<role>_iso3` cell reads `dfo_spec_kit.place_type.UNTYPED`,
     and an empty `<role>_party_whole` cell reads
     `dfo_spec_kit.place_type.NOT_WHOLE_CELL` (`false`), since that column
-    holds `true` and `false` and nothing else. An ISO column holds codes, and
-    a place with no code has none to give it.
+    holds `true` and `false` and nothing else; a non-empty whole cell holding
+    anything else is refused. An ISO column holds codes, and a place with no
+    code has none to give it, so the empty cells of several places share one
+    `UNTYPED` group: a group-by over the ISO column merges them. dfo-apis
+    refuses such a group-by with `role_ambiguous`, so the label column, which
+    keeps the places apart, is the one to group by.
 
     An empty `<role>_label` cell reads the same row's `<role>` cell wherever
     that cell holds a value, for any role: a place's own ref, as the graph
@@ -203,7 +207,8 @@ def fill_empty_enrichment(
             names that repeat after NFC normalisation, a name with no
             enrichment suffix, a label column whose role column `table` lacks,
             a column or role column that holds neither text nor only nulls,
-            or a label cell to fill whose place role cell is null or empty.
+            a label cell to fill whose place role cell is null or empty, or a
+            `_party_whole` cell other than `true`, `false` or an empty one.
     """
     if isinstance(columns, str):
         raise TypeError("columns must be an iterable of column names, not a str")
@@ -215,11 +220,6 @@ def fill_empty_enrichment(
     for name in dict.fromkeys(unicodedata.normalize("NFC", c) for c in columns):
         role, suffix = _enrichment_parts(name)
         values = _text_column(source, raw_by_norm, name, what="enrichment column")
-        ref = (
-            _text_column(source, raw_by_norm, role, what="role column")
-            if suffix == grammar.ENRICHMENT_LABEL_SUFFIX
-            else None
-        )
         recast = not (
             pa.types.is_string(values.type) or pa.types.is_large_string(values.type)
         )
@@ -227,6 +227,8 @@ def fill_empty_enrichment(
             values = values.cast(pa.string())
         empties = [_empty(chunk) for chunk in values.chunks]
         raw_name = raw_by_norm[name]
+        if suffix == grammar.ENRICHMENT_WHOLE_SUFFIX:
+            _refuse_other_whole_cells(name, values, empties)
         if not any(_any(empty) for empty in empties):
             if recast:
                 table = _set_column(table, raw_name, values)
@@ -235,6 +237,12 @@ def fill_empty_enrichment(
             constant = pa.scalar(NOT_WHOLE_CELL, values.type)
         else:
             constant = pa.scalar(UNTYPED, values.type)
+        # A label reads its role column only once it has a cell to fill.
+        ref = (
+            _text_column(source, raw_by_norm, role, what="role column")
+            if suffix == grammar.ENRICHMENT_LABEL_SUFFIX
+            else None
+        )
         filled = []
         offset = 0
         for chunk, empty in zip(values.chunks, empties, strict=True):
@@ -257,6 +265,22 @@ def fill_empty_enrichment(
             offset += len(chunk)
         table = _set_column(table, raw_name, pa.chunked_array(filled, type=values.type))
     return table
+
+
+def _refuse_other_whole_cells(
+    name: str, values: pa.ChunkedArray, empties: list[pa.Array | pa.ChunkedArray]
+) -> None:
+    """Refuse a `_party_whole` cell that is neither empty, `WHOLE_CELL` nor
+    `NOT_WHOLE_CELL`."""
+    allowed = pa.array([WHOLE_CELL, NOT_WHOLE_CELL], values.type)
+    for chunk, empty in zip(values.chunks, empties, strict=True):
+        known = call_kernel("is_in", chunk, value_set=allowed)
+        if _any(call_kernel("invert", call_kernel("or_kleene", empty, known))):
+            raise FrameError(
+                "schema_violation",
+                f"enrichment column {name!r} holds a cell other than "
+                f"{WHOLE_CELL!r}, {NOT_WHOLE_CELL!r} or an empty one",
+            )
 
 
 def _set_column(

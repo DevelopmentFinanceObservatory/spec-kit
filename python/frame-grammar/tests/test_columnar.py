@@ -802,10 +802,30 @@ class TestFillEmptyEnrichment:
         self, suffix: str, fills: list[str]
     ) -> None:
         name = f"observationAbout{suffix}"
-        table = _enrichment_table(name, pa.array(["kept", None, ""], pa.string()))
+        kept = "true" if suffix == grammar.ENRICHMENT_WHOLE_SUFFIX else "kept"
+        table = _enrichment_table(name, pa.array([kept, None, ""], pa.string()))
         filled = fill_empty_enrichment(table, columns=[name])
-        assert filled.column(name).to_pylist() == ["kept", *fills]
+        assert filled.column(name).to_pylist() == [kept, *fills]
         assert filled.schema.names == table.schema.names
+
+    @pytest.mark.parametrize(
+        "cells",
+        [["true", "yes"], ["false", "True"], ["untyped", None]],
+        ids=["other-word", "other-case", "untyped-beside-an-empty-cell"],
+    )
+    def test_refuses_a_whole_cell_neither_true_nor_false(
+        self, cells: list[str | None]
+    ) -> None:
+        table = pa.table(
+            {"lender": ["a", "b"], "lender_party_whole": pa.array(cells, pa.string())}
+        )
+        with pytest.raises(FrameError) as raised:
+            fill_empty_enrichment(table, columns=["lender_party_whole"])
+        assert raised.value.category == "schema_violation"
+
+    def test_a_full_label_column_needs_no_role_column(self) -> None:
+        table = pa.table({"lender_label": ["A", "B"]})
+        assert fill_empty_enrichment(table, columns=["lender_label"]) is table
 
     def test_a_column_with_no_empty_cell_keeps_its_buffers(self) -> None:
         table = pa.table(
@@ -849,7 +869,7 @@ class TestFillEmptyEnrichment:
     @pytest.mark.parametrize(
         ("table", "column"),
         [
-            (pa.table({"financingProvider_label": ["x"]}), "financingProvider_label"),
+            (pa.table({"financingProvider_label": [""]}), "financingProvider_label"),
             (pa.table({"financingProvider_name": ["x"]}), "financingProvider_name"),
             (pa.table({"financingProvider": ["x"]}), "financingProvider_type"),
             (

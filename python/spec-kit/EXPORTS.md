@@ -539,7 +539,7 @@ name = "NOT_WHOLE_CELL"
 module = "dfo_spec_kit.place_type"
 kind = "constant"
 stability = "provisional"
-reason = "curated; one consumer, dfo_frame_grammar.fill_empty_enrichment"
+reason = "two independent consumers"
 
 [[export]]
 name = "WHOLE_CELL"
