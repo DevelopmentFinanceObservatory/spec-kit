@@ -236,6 +236,446 @@
       ]
     },
     {
+      "name": "canvas-share-with-no-cards",
+      "description": "A canvas share may hold no cards, and a later replacement fills its slots.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "board",
+          "kind": "canvas",
+          "latest": true,
+          "cards": []
+        },
+        {
+          "op": "replace",
+          "share": "board",
+          "cards": [
+            "cmp_a"
+          ],
+          "write_token": "held"
+        }
+      ],
+      "outcomes": [
+        {
+          "share": {
+            "latest": true,
+            "slots": []
+          }
+        },
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "canvas-with-25-cards-refused",
+      "description": "A canvas share holds at most 24 cards, so creating or replacing one with 25 is refused and changes nothing.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "board",
+          "kind": "canvas",
+          "latest": true,
+          "cards": [
+            "cmp_1",
+            "cmp_2",
+            "cmp_3",
+            "cmp_4",
+            "cmp_5",
+            "cmp_6",
+            "cmp_7",
+            "cmp_8",
+            "cmp_9",
+            "cmp_10",
+            "cmp_11",
+            "cmp_12",
+            "cmp_13",
+            "cmp_14",
+            "cmp_15",
+            "cmp_16",
+            "cmp_17",
+            "cmp_18",
+            "cmp_19",
+            "cmp_20",
+            "cmp_21",
+            "cmp_22",
+            "cmp_23",
+            "cmp_24",
+            "cmp_25"
+          ]
+        },
+        {
+          "op": "read",
+          "share": "board"
+        },
+        {
+          "op": "share",
+          "share": "board",
+          "kind": "canvas",
+          "latest": true,
+          "cards": [
+            "cmp_1",
+            "cmp_2",
+            "cmp_3",
+            "cmp_4",
+            "cmp_5",
+            "cmp_6",
+            "cmp_7",
+            "cmp_8",
+            "cmp_9",
+            "cmp_10",
+            "cmp_11",
+            "cmp_12",
+            "cmp_13",
+            "cmp_14",
+            "cmp_15",
+            "cmp_16",
+            "cmp_17",
+            "cmp_18",
+            "cmp_19",
+            "cmp_20",
+            "cmp_21",
+            "cmp_22",
+            "cmp_23",
+            "cmp_24"
+          ]
+        },
+        {
+          "op": "replace",
+          "share": "board",
+          "cards": [
+            "cmp_1",
+            "cmp_2",
+            "cmp_3",
+            "cmp_4",
+            "cmp_5",
+            "cmp_6",
+            "cmp_7",
+            "cmp_8",
+            "cmp_9",
+            "cmp_10",
+            "cmp_11",
+            "cmp_12",
+            "cmp_13",
+            "cmp_14",
+            "cmp_15",
+            "cmp_16",
+            "cmp_17",
+            "cmp_18",
+            "cmp_19",
+            "cmp_20",
+            "cmp_21",
+            "cmp_22",
+            "cmp_23",
+            "cmp_24",
+            "cmp_25"
+          ],
+          "write_token": "held"
+        },
+        {
+          "op": "read",
+          "share": "board"
+        }
+      ],
+      "outcomes": [
+        {
+          "error": "request_invalid"
+        },
+        {
+          "error": "not_found"
+        },
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_1"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_2"
+              },
+              {
+                "slot": 3,
+                "card": "cmp_3"
+              },
+              {
+                "slot": 4,
+                "card": "cmp_4"
+              },
+              {
+                "slot": 5,
+                "card": "cmp_5"
+              },
+              {
+                "slot": 6,
+                "card": "cmp_6"
+              },
+              {
+                "slot": 7,
+                "card": "cmp_7"
+              },
+              {
+                "slot": 8,
+                "card": "cmp_8"
+              },
+              {
+                "slot": 9,
+                "card": "cmp_9"
+              },
+              {
+                "slot": 10,
+                "card": "cmp_10"
+              },
+              {
+                "slot": 11,
+                "card": "cmp_11"
+              },
+              {
+                "slot": 12,
+                "card": "cmp_12"
+              },
+              {
+                "slot": 13,
+                "card": "cmp_13"
+              },
+              {
+                "slot": 14,
+                "card": "cmp_14"
+              },
+              {
+                "slot": 15,
+                "card": "cmp_15"
+              },
+              {
+                "slot": 16,
+                "card": "cmp_16"
+              },
+              {
+                "slot": 17,
+                "card": "cmp_17"
+              },
+              {
+                "slot": 18,
+                "card": "cmp_18"
+              },
+              {
+                "slot": 19,
+                "card": "cmp_19"
+              },
+              {
+                "slot": 20,
+                "card": "cmp_20"
+              },
+              {
+                "slot": 21,
+                "card": "cmp_21"
+              },
+              {
+                "slot": 22,
+                "card": "cmp_22"
+              },
+              {
+                "slot": 23,
+                "card": "cmp_23"
+              },
+              {
+                "slot": 24,
+                "card": "cmp_24"
+              }
+            ]
+          }
+        },
+        {
+          "error": "request_invalid"
+        },
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_1"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_2"
+              },
+              {
+                "slot": 3,
+                "card": "cmp_3"
+              },
+              {
+                "slot": 4,
+                "card": "cmp_4"
+              },
+              {
+                "slot": 5,
+                "card": "cmp_5"
+              },
+              {
+                "slot": 6,
+                "card": "cmp_6"
+              },
+              {
+                "slot": 7,
+                "card": "cmp_7"
+              },
+              {
+                "slot": 8,
+                "card": "cmp_8"
+              },
+              {
+                "slot": 9,
+                "card": "cmp_9"
+              },
+              {
+                "slot": 10,
+                "card": "cmp_10"
+              },
+              {
+                "slot": 11,
+                "card": "cmp_11"
+              },
+              {
+                "slot": 12,
+                "card": "cmp_12"
+              },
+              {
+                "slot": 13,
+                "card": "cmp_13"
+              },
+              {
+                "slot": 14,
+                "card": "cmp_14"
+              },
+              {
+                "slot": 15,
+                "card": "cmp_15"
+              },
+              {
+                "slot": 16,
+                "card": "cmp_16"
+              },
+              {
+                "slot": 17,
+                "card": "cmp_17"
+              },
+              {
+                "slot": 18,
+                "card": "cmp_18"
+              },
+              {
+                "slot": 19,
+                "card": "cmp_19"
+              },
+              {
+                "slot": 20,
+                "card": "cmp_20"
+              },
+              {
+                "slot": 21,
+                "card": "cmp_21"
+              },
+              {
+                "slot": 22,
+                "card": "cmp_22"
+              },
+              {
+                "slot": 23,
+                "card": "cmp_23"
+              },
+              {
+                "slot": 24,
+                "card": "cmp_24"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "snapshot-card-replace-with-two-cards-refused",
+      "description": "A replacement is checked for its token, then for a live share, then for its card count, so a snapshot card share replaced with two cards refuses `share_not_replaceable`.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "figure",
+          "latest": false,
+          "cards": [
+            "cmp_a"
+          ]
+        },
+        {
+          "op": "replace",
+          "share": "figure",
+          "cards": [
+            "cmp_b",
+            "cmp_c"
+          ],
+          "write_token": "held"
+        }
+      ],
+      "outcomes": [
+        {
+          "share": {
+            "latest": false,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              }
+            ]
+          }
+        },
+        {
+          "error": "share_not_replaceable"
+        }
+      ]
+    },
+    {
+      "name": "tokenless-share-keeps-its-count",
+      "description": "A share created with no write token, as the import stores a legacy guest share, keeps the cards it holds, even several in a card share.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "guest",
+          "latest": true,
+          "cards": [
+            "cmp_a",
+            "cmp_b"
+          ],
+          "tokenless": true
+        }
+      ],
+      "outcomes": [
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "snapshot-replace-refused",
       "description": "A snapshot cannot be replaced, even with its write token, so a cited URL draws the same figure for good.",
       "steps": [
@@ -442,7 +882,7 @@
     },
     {
       "name": "unshare-snapshot",
-      "description": "A snapshot can be taken down with its write token.",
+      "description": "A snapshot can be taken down with its write token, and a share taken down is gone, so a later step on it is refused with `not_found` before any token check.",
       "steps": [
         {
           "op": "share",
@@ -456,6 +896,14 @@
           "op": "unshare",
           "share": "figure",
           "write_token": "held"
+        },
+        {
+          "op": "unshare",
+          "share": "figure"
+        },
+        {
+          "op": "read",
+          "share": "figure"
         }
       ],
       "outcomes": [
@@ -472,6 +920,12 @@
         },
         {
           "removed": true
+        },
+        {
+          "error": "not_found"
+        },
+        {
+          "error": "not_found"
         }
       ]
     },

@@ -2122,7 +2122,7 @@
                           "type": "boolean"
                         },
                         "kind": {
-                          "description": "What the share publishes: `card`, the default, holds exactly one card, and `canvas` holds one or more.",
+                          "description": "What the share publishes: `card`, the default, holds exactly one card, and `canvas` holds 0 to 24.",
                           "enum": [
                             "card",
                             "canvas"
@@ -2130,7 +2130,6 @@
                         },
                         "cards": {
                           "type": "array",
-                          "minItems": 1,
                           "items": {
                             "type": "string",
                             "pattern": "^cmp_[0-9a-z]+$"
@@ -2139,6 +2138,23 @@
                         "tokenless": {
                           "description": "The share holds no write token, as a guest's share migrates.",
                           "const": true
+                        }
+                      },
+                      "if": {
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "canvas"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "cards": {
+                            "minItems": 1
+                          }
                         }
                       }
                     },
@@ -2160,7 +2176,6 @@
                         },
                         "cards": {
                           "type": "array",
-                          "minItems": 1,
                           "items": {
                             "type": "string",
                             "pattern": "^cmp_[0-9a-z]+$"
@@ -2245,7 +2260,6 @@
                             },
                             "slots": {
                               "type": "array",
-                              "minItems": 1,
                               "items": {
                                 "type": "object",
                                 "additionalProperties": false,

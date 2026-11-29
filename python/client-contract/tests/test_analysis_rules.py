@@ -275,8 +275,13 @@ def _slots(cards: list[str], held: list[str | None]) -> list[str | None]:
     return [cards[i] if i < len(cards) else None for i in range(count)]
 
 
+_CANVAS_MAX_CARDS = 24
+
+
 def _card_count_fits(kind: str, cards: list[str]) -> bool:
-    return len(cards) == 1 if kind == "card" else len(cards) >= 1
+    if kind == "card":
+        return len(cards) == 1
+    return len(cards) <= _CANVAS_MAX_CARDS
 
 
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
@@ -304,13 +309,14 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
         op = step["op"]
         if op == "share":
             kind = step.get("kind", "card")
-            if not _card_count_fits(kind, step["cards"]):
+            tokenless = step.get("tokenless", False)
+            if not tokenless and not _card_count_fits(kind, step["cards"]):
                 outcomes.append({"error": "request_invalid"})
                 continue
             share = shares[step["share"]] = {
                 "kind": kind,
                 "latest": step["latest"],
-                "has_token": not step.get("tokenless", False),
+                "has_token": not tokenless,
                 "slots": _slots(step["cards"], []),
             }
             outcomes.append({"share": _state(share)})
