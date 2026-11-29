@@ -57,8 +57,8 @@ A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole:
 number of the result's cells whose left row and right row carry the same StatVar. A cell
 is one result row, a period of an un-keyed call or a (member, period) of a paired one, so
 the count reads against the result's cell count (`period_comparison_count`,
-`period_sum_count` or `cell_count`): every cell pairs one StatVar with itself when the two
-are equal, none when it is 0, and some otherwise. `left_stat_vars` and `right_stat_vars`
+`period_sum_count` or `cell_count`): every cell pairs one StatVar with itself when the count
+equals the cell count, none when it is 0, and some otherwise. `left_stat_vars` and `right_stat_vars`
 cannot state it, cut or whole: two sides holding the same StatVars can pair them
 crosswise.
 
