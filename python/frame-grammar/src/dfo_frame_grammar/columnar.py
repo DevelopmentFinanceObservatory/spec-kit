@@ -9,7 +9,7 @@ frame construction does.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -31,6 +31,7 @@ __all__ = [
     "call_kernel",
     "collation_keys",
     "collation_sort_keys",
+    "fill_empty_enrichment",
     "map_units",
     "scalar_kernel",
     "unit_cells",
@@ -69,6 +70,111 @@ def scalar_kernel(name: str, *args: object, **kwargs: object) -> pa.Scalar:
 
 def _combined(values: pa.Array | pa.ChunkedArray) -> pa.Array:
     return values.combine_chunks() if isinstance(values, pa.ChunkedArray) else values
+
+
+def _is_text_type(data_type: pa.DataType) -> bool:
+    """Whether a column of `data_type` holds text, the type a role column
+    takes: string, large string, string view, or a dictionary of them."""
+    if pa.types.is_dictionary(data_type):
+        return _is_text_type(data_type.value_type)
+    return (
+        pa.types.is_string(data_type)
+        or pa.types.is_large_string(data_type)
+        or pa.types.is_string_view(data_type)
+    )
+
+
+def _enrichment_parts(column: str) -> tuple[str, str]:
+    """The role and the suffix of the enrichment column `column`."""
+    for suffix in grammar.ENRICHMENT_SUFFIXES:
+        role = column.removesuffix(suffix)
+        if role and role != column:
+            return role, suffix
+    raise FrameError(
+        "schema_violation",
+        f"column {column!r} ends in none of the enrichment suffixes "
+        f"{grammar.ENRICHMENT_SUFFIXES!r}",
+    )
+
+
+def _text_column(table: pa.Table, name: str) -> pa.ChunkedArray:
+    """The column `name` of `table`, refused unless it holds text or only
+    nulls."""
+    if name not in table.schema.names:
+        raise FrameError("schema_violation", f"table has no column {name!r}")
+    values = table.column(name)
+    if not (_is_text_type(values.type) or pa.types.is_null(values.type)):
+        raise FrameError(
+            "schema_violation",
+            f"role {name!r} must be a string, got arrow type {values.type!r}",
+        )
+    return values
+
+
+def _empty(values: pa.Array | pa.ChunkedArray) -> pa.Array | pa.ChunkedArray:
+    """Whether each cell of the text `values` is null or the empty string."""
+    result = call_kernel(
+        "or_kleene",
+        call_kernel("is_null", values),
+        call_kernel("equal", values, pa.scalar("", values.type)),
+    )
+    assert isinstance(result, pa.Array | pa.ChunkedArray)
+    return result
+
+
+def fill_empty_enrichment(table: pa.Table, *, columns: Iterable[str]) -> pa.Table:
+    """`table` with each null or empty cell of the enrichment `columns`
+    filled, so that `build_frame_from_arrow` can take them as role keys.
+
+    Each column is named `<role><suffix>` (`grammar.ENRICHMENT_SUFFIXES`).
+    An empty `<role>_type`, `<role>_party_kind` or `<role>_party_class`
+    cell reads `grammar.UNTYPED`, and an empty `<role>_party_whole` cell
+    reads `grammar.NOT_WHOLE` (`false`). An empty `<role>_label`,
+    `<role>_iso2` or `<role>_iso3` cell reads the same row's `<role>`
+    cell, the place's own ref.
+
+    Each column is filled on its own and keeps its position and field
+    name. A column with no null or empty cell comes back as the same Arrow
+    array, and a table with none comes back as `table` itself. A filled
+    string or large string column keeps its type. A filled dictionary,
+    string view or null-typed column comes back as a string column.
+
+    A column of any other type is refused, as `build_frame_from_arrow`
+    refuses it as a role column, whether or not it holds an empty cell.
+
+    Raises:
+        FrameError: `schema_violation` for a column `table` lacks, a name
+            with no enrichment suffix, a place-ref column whose role column
+            `table` lacks, or a column or role column that holds neither
+            text nor only nulls.
+    """
+    for name in dict.fromkeys(columns):
+        role, suffix = _enrichment_parts(name)
+        values = _text_column(table, name)
+        ref = (
+            _text_column(table, role)
+            if suffix in grammar.ENRICHMENT_REF_SUFFIXES
+            else None
+        )
+        if not (
+            pa.types.is_string(values.type) or pa.types.is_large_string(values.type)
+        ):
+            values = values.cast(pa.string())
+        if not scalar_kernel("any", _empty(values)).as_py():
+            continue
+        cells = _combined(values)
+        if ref is not None:
+            fill: pa.Array | pa.Scalar = _combined(ref).cast(cells.type)
+        elif suffix == grammar.ENRICHMENT_WHOLE_SUFFIX:
+            fill = pa.scalar(grammar.NOT_WHOLE, cells.type)
+        else:
+            fill = pa.scalar(grammar.UNTYPED, cells.type)
+        filled = array_kernel("if_else", _empty(cells), fill, cells)
+        index = table.schema.get_field_index(name)
+        table = table.set_column(
+            index, table.schema.field(index).with_type(cells.type), filled
+        )
+    return table
 
 
 @dataclass(frozen=True, slots=True)

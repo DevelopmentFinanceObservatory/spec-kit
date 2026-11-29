@@ -268,6 +268,35 @@ def derive_columns(
     )
 
 
+# The fill for an empty enrichment cell that names a category: a place type,
+# or a party's kind or class the writer holds no value for.
+UNTYPED = "untyped"
+
+# The fill for an empty `<role>_party_whole` cell. The column is two-valued:
+# `true` where the party's marker proves the total whole for every dataset
+# and year the cell describes, and `false` everywhere else.
+NOT_WHOLE = "false"
+
+# The enrichment columns of a role, each named `<role><suffix>`. A
+# frame-layout writer leaves a cell empty where it holds no value for the
+# place, and a role cell may not be empty, so a reader fills it
+# (`columnar.fill_empty_enrichment`). A category cell reads `UNTYPED`, a
+# whole cell reads `NOT_WHOLE`, and a place-ref cell reads the place's own
+# ref, so a column that identifies places keeps two places apart.
+ENRICHMENT_CATEGORY_SUFFIXES: tuple[str, ...] = (
+    "_type",
+    "_party_kind",
+    "_party_class",
+)
+ENRICHMENT_WHOLE_SUFFIX = "_party_whole"
+ENRICHMENT_REF_SUFFIXES: tuple[str, ...] = ("_label", "_iso2", "_iso3")
+ENRICHMENT_SUFFIXES: tuple[str, ...] = (
+    *ENRICHMENT_CATEGORY_SUFFIXES,
+    ENRICHMENT_WHOLE_SUFFIX,
+    *ENRICHMENT_REF_SUFFIXES,
+)
+
+
 def _is_derived_columns(columns: Sequence[str]) -> bool:
     """Whether `columns` is a column order `derive_columns` gives for the
     role columns it holds, with or without `reporting_organisation`."""

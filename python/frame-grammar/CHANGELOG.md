@@ -9,6 +9,17 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Package scaffolding (uv, ruff, ty, pytest).
+- `fill_empty_enrichment(table, columns=...)`, exported from the package
+  root with `UNTYPED`, `NOT_WHOLE` and `ENRICHMENT_SUFFIXES`, fills the null
+  or empty cells of a frame-layout file's enrichment columns: `<role>_type`,
+  `<role>_party_kind` and `<role>_party_class` read `untyped`,
+  `<role>_party_whole` reads `false`, since that column holds only `true`
+  and `false`, and `<role>_label`, `<role>_iso2` and `<role>_iso3` read the
+  row's `<role>` cell. A column with no empty cell comes back as the same
+  Arrow array. A column of a type other than text or null raises
+  `FrameError` `schema_violation`, the refusal `build_frame_from_arrow`
+  gives it as a role column. Frame bytes and `FRAME_GRAMMAR_VERSION` are
+  unchanged.
 - The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
   exported from the package root), between `provenance` and `status`: the
   member provenance that reported a row of a declared dataset that groups

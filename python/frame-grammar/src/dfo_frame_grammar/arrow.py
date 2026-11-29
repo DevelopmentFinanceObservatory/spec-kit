@@ -18,6 +18,7 @@ from dfo_frame_grammar._unit_codec import (
     _unit_type,
 )
 from dfo_frame_grammar.columnar import (
+    _is_text_type,
     _sort_and_check,
     array_kernel,
     map_units,
@@ -52,16 +53,6 @@ def _normalize_schema_names(table: pa.Table) -> dict[str, str]:
 
 def _combined(array: pa.ChunkedArray) -> pa.Array:
     return array.combine_chunks()
-
-
-def _is_text_type(data_type: pa.DataType) -> bool:
-    if pa.types.is_dictionary(data_type):
-        return _is_text_type(data_type.value_type)
-    return (
-        pa.types.is_string(data_type)
-        or pa.types.is_large_string(data_type)
-        or pa.types.is_string_view(data_type)
-    )
 
 
 def _any(value: pa.Array | pa.ChunkedArray) -> bool:

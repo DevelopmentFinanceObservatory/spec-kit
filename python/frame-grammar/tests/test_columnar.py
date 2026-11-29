@@ -17,6 +17,7 @@ from dfo_frame_grammar.columnar import (
     array_kernel,
     collation_keys,
     collation_sort_keys,
+    fill_empty_enrichment,
     map_units,
     unit_cells,
     unit_codes,
@@ -755,3 +756,165 @@ class TestCollationSortKeys:
     def test_refuses_a_type_without_a_grammar_collation(self) -> None:
         with pytest.raises(TypeError):
             collation_keys(pa.array([1.0]))
+
+
+_PLACES = pa.array(["country/FRA", "country/DEU", "country/GHA"], pa.string())
+
+
+def _enrichment_table(name: str, cells: pa.Array) -> pa.Table:
+    return pa.table(
+        {
+            "stat_var": ["dcid:Count_Person"] * 3,
+            "observationAbout": _PLACES,
+            name: cells,
+            "time_period": ["2020"] * 3,
+            "value": [1, 2, 3],
+        }
+    )
+
+
+def _buffer_addresses(column: pa.ChunkedArray) -> list[int | None]:
+    return [
+        None if buffer is None else buffer.address
+        for chunk in column.chunks
+        for buffer in chunk.buffers()
+    ]
+
+
+class TestFillEmptyEnrichment:
+    @pytest.mark.parametrize(
+        ("suffix", "fills"),
+        [
+            *(
+                (suffix, ["untyped"] * 2)
+                for suffix in grammar.ENRICHMENT_CATEGORY_SUFFIXES
+            ),
+            ("_party_whole", ["false", "false"]),
+            *(
+                (suffix, ["country/DEU", "country/GHA"])
+                for suffix in grammar.ENRICHMENT_REF_SUFFIXES
+            ),
+        ],
+    )
+    def test_fills_null_and_empty_cells_by_suffix(
+        self, suffix: str, fills: list[str]
+    ) -> None:
+        name = f"observationAbout{suffix}"
+        table = _enrichment_table(name, pa.array(["kept", None, ""], pa.string()))
+        filled = fill_empty_enrichment(table, columns=[name])
+        assert filled.column(name).to_pylist() == ["kept", *fills]
+        assert filled.schema.names == table.schema.names
+
+    def test_a_column_with_no_empty_cell_keeps_its_buffers(self) -> None:
+        table = pa.table(
+            {
+                "observationAbout": _PLACES,
+                "observationAbout_type": ["Country"] * 3,
+                "observationAbout_label": ["France", "", "Ghana"],
+            }
+        )
+        untouched = fill_empty_enrichment(table, columns=["observationAbout_type"])
+        assert untouched is table
+        filled = fill_empty_enrichment(
+            table, columns=["observationAbout_type", "observationAbout_label"]
+        )
+        assert _buffer_addresses(filled.column("observationAbout_type")) == (
+            _buffer_addresses(table.column("observationAbout_type"))
+        )
+        assert filled.column("observationAbout_label").to_pylist() == [
+            "France",
+            "country/DEU",
+            "Ghana",
+        ]
+
+    @pytest.mark.parametrize("name", ["observationAbout_type", "observationAbout_iso3"])
+    def test_refuses_a_non_string_column_with_or_without_an_empty_cell(
+        self, name: str
+    ) -> None:
+        for cells in (pa.array([1, 2, 3]), pa.array([1, None, 3])):
+            with pytest.raises(FrameError) as raised:
+                fill_empty_enrichment(_enrichment_table(name, cells), columns=[name])
+            assert raised.value.category == "schema_violation"
+
+    def test_refuses_a_non_string_role_column_for_a_place_ref_column(self) -> None:
+        table = pa.table({"lender": [1, 2], "lender_label": ["", "Two"]})
+        with pytest.raises(FrameError) as raised:
+            fill_empty_enrichment(table, columns=["lender_label"])
+        assert raised.value.category == "schema_violation"
+
+    @pytest.mark.parametrize(
+        ("table", "column"),
+        [
+            (pa.table({"lender_label": ["x"]}), "lender_label"),
+            (pa.table({"lender_name": ["x"]}), "lender_name"),
+            (pa.table({"lender": ["x"]}), "lender_type"),
+        ],
+        ids=["role-column-absent", "no-enrichment-suffix", "column-absent"],
+    )
+    def test_refuses_a_column_it_cannot_read(
+        self, table: pa.Table, column: str
+    ) -> None:
+        with pytest.raises(FrameError) as raised:
+            fill_empty_enrichment(table, columns=[column])
+        assert raised.value.category == "schema_violation"
+
+    def test_null_typed_column_reads_its_fill_and_a_zero_row_one_stays(
+        self,
+    ) -> None:
+        filled = fill_empty_enrichment(
+            _enrichment_table("observationAbout_party_kind", pa.nulls(3)),
+            columns=["observationAbout_party_kind"],
+        )
+        column = filled.column("observationAbout_party_kind")
+        assert column.type == pa.string()
+        assert column.to_pylist() == ["untyped"] * 3
+        empty = pa.table({"observationAbout_type": pa.nulls(0)})
+        assert fill_empty_enrichment(empty, columns=["observationAbout_type"]) is empty
+
+    @pytest.mark.parametrize(
+        ("cells", "result_type"),
+        [
+            (pa.array(["Country", ""], pa.large_string()), pa.large_string()),
+            (pa.array(["Country", ""]).dictionary_encode(), pa.string()),
+            (pa.array(["Country", ""], pa.string_view()), pa.string()),
+        ],
+        ids=["large_string", "dictionary", "string_view"],
+    )
+    def test_text_encodings(self, cells: pa.Array, result_type: pa.DataType) -> None:
+        table = pa.table({"lender": ["dcid:a", "dcid:b"], "lender_type": cells})
+        filled = fill_empty_enrichment(table, columns=["lender_type"])
+        assert filled.column("lender_type").type == result_type
+        assert filled.column("lender_type").to_pylist() == ["Country", "untyped"]
+
+    def test_reads_a_place_ref_row_by_row_across_chunk_boundaries(self) -> None:
+        table = pa.Table.from_batches(
+            [
+                pa.record_batch(
+                    {
+                        "lender": ["dcid:a"],
+                        "lender_label": pa.array([None], pa.string()),
+                    }
+                ),
+                pa.record_batch(
+                    {"lender": ["dcid:b", "dcid:c"], "lender_label": ["", "C"]}
+                ),
+            ]
+        )
+        filled = fill_empty_enrichment(table, columns=["lender_label"])
+        assert filled.column("lender_label").to_pylist() == ["dcid:a", "dcid:b", "C"]
+
+    def test_a_filled_table_builds_a_frame(self) -> None:
+        names = ["observationAbout_type", "observationAbout_label"]
+        table = _enrichment_table(names[0], pa.array(["Country", None, ""]))
+        table = table.append_column(names[1], pa.array(["France", "", None]))
+        with pytest.raises(FrameError):
+            build_frame_from_arrow(table, role_keys=["observationAbout", *names])
+        frame = build_frame_from_arrow(
+            fill_empty_enrichment(table, columns=names),
+            role_keys=["observationAbout", *names],
+        )
+        assert sorted(frame.table.column(names[1]).to_pylist()) == [
+            "France",
+            "country/DEU",
+            "country/GHA",
+        ]
