@@ -480,13 +480,6 @@ reason = "the canonical definition a registry stores and a permalink carries; th
 # Place levels and the enrichment columns apis adds to a place or party role.
 
 [[export]]
-name = "KIND_COLUMN_TOKENS"
-module = "dfo_spec_kit.place_type"
-kind = "constant"
-stability = "provisional"
-reason = "curated; the mint's options.columns tokens for the party cells, with no consumer yet: dfo-apis and dfo-ai each keep a copy until they import it"
-
-[[export]]
 name = "PARTY_KINDS"
 module = "dfo_spec_kit.place_type"
 kind = "constant"

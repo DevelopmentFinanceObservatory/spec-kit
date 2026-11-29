@@ -135,8 +135,7 @@ def test_a_party_kind_cell_names_one_of_three_kinds(cell: str, accepted: bool) -
     assert (cell in PARTY_KINDS) is accepted
 
 
-# The module's public names: every name dfo-apis and dfo-ai import from it, and
-# `KIND_COLUMN_TOKENS`, which no consumer imports yet.
+# Every name dfo-apis and dfo-ai import from the module.
 _PUBLIC_NAMES = (
     "PARTY_KINDS",
     "PARTY_ROLES",
@@ -149,7 +148,6 @@ _PUBLIC_NAMES = (
     "WHOLE_CELL",
     "WHOLE_SIDE_POPULATIONS",
     "FLOW_ROLE_COLUMNS",
-    "KIND_COLUMN_TOKENS",
     "PartyClass",
     "PartyKind",
     "PlaceLevel",
