@@ -28,6 +28,7 @@ RULES = (
     "operation-outputs",
     "rolling-composition",
     "publication",
+    "analysis-summary",
 )
 
 

@@ -58,6 +58,9 @@
     },
     {
       "$ref": "#/$defs/file_selector"
+    },
+    {
+      "$ref": "#/$defs/analysis_summary"
     }
   ],
   "$defs": {
@@ -2517,6 +2520,177 @@
               }
             }
           }
+        }
+      }
+    },
+    "analysis_summary": {
+      "$ref": "#/$defs/suite",
+      "additionalProperties": false,
+      "properties": {
+        "format_version": true,
+        "rule": {
+          "const": "analysis-summary"
+        },
+        "vectors": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "description",
+              "full",
+              "bounded"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "$ref": "#/$defs/one_line"
+              },
+              "full": {
+                "description": "The full summary, its engine result under `result`. A long value may be an `$expand` object, which the replay builds: `days`, the `count` ISO dates from `start`; `day_counts`, each of those dates paired with `value`; `share_grid`, every share of `keys` keys over `days` days, key by key, the numerator `(key * numerator.key + day * numerator.day) % numerator.modulus + numerator.offset` over the constant `denominator`; and `text`, `prefix` then `repeat` `count` times.",
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/summary"
+                  }
+                ],
+                "required": [
+                  "result"
+                ],
+                "properties": {
+                  "result": {
+                    "type": "object"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "bounded"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "detail_omitted"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "bounded": {
+                "description": "The bounded summary with the three caps: the result under `bounded`; past the byte ceiling, every other member with the result's `warnings` and `detail_omitted`; and past it again, the minimal header, `exclusion_counts` in place of `exclusions`.",
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/summary"
+                  }
+                ],
+                "required": [
+                  "list_cap",
+                  "named_cap",
+                  "period_cap"
+                ],
+                "properties": {
+                  "list_cap": {
+                    "const": 20
+                  },
+                  "named_cap": {
+                    "const": 5
+                  },
+                  "period_cap": {
+                    "const": 100
+                  },
+                  "bounded": {
+                    "type": "object"
+                  },
+                  "detail_omitted": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code"
+                    ],
+                    "properties": {
+                      "code": {
+                        "const": "summary_over_budget"
+                      }
+                    }
+                  },
+                  "exclusion_counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "reason",
+                        "side",
+                        "rows"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "side": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "rows": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  },
+                  "warning_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "role_key_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "not": {
+                  "required": [
+                    "result"
+                  ]
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "bounded"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "detail_omitted",
+                      "warnings"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "description": "A verb call's summary as the analysis route states it: its verb, its parameters and the facts beside its engine result.",
+      "type": "object",
+      "required": [
+        "verb"
+      ],
+      "properties": {
+        "verb": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "object"
         }
       }
     }
