@@ -6,7 +6,7 @@ All notable changes to the `dfo-spec-kit-client-contract` Python package will be
 
 ### Changed
 
-- The `summary` of an analysis answer is bounded by default: each per-row list holds at most 20 entries with a count beside it, each named list at most 5 entries plus a count, and `summary.list_cap` states the bound. An answer stored before the bound carries no `list_cap`. The contract README states it.
+- The `summary` of an analysis answer is bounded when it carries `summary.list_cap`, which states the bound: each per-row list holds at most 20 entries with a count beside it, a rank's `entity_ranks` up to 20 in each block, a keyed `share_of`'s `period_shares` every share of up to 20 keys, and each named list its first 5 entries plus a count. An answer stored before the bound carries no `list_cap` and holds its full lists. The contract README states it.
 - A client's stored recipe fetch sends each one-member dataset root as a Spec root, its `spec_id` and rendering without `content_version`, since DFO refuses a dataset root naming a version it does not store before it resolves the stored head.
 
 ### Added
