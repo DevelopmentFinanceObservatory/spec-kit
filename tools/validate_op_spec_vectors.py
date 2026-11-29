@@ -82,8 +82,13 @@ def _canonical_problems(vector: dict[str, Any], identity_version: str) -> list[s
     except ValueError as exc:
         return [f"{name}: expected_canonical is not JSON: {exc}"]
     problems = []
-    if rfc8785.dumps(preimage).decode("utf-8") != canonical:
-        problems.append(f"{name}: expected_canonical is not in JCS form")
+    try:
+        jcs = rfc8785.dumps(preimage).decode("utf-8")
+    except rfc8785.CanonicalizationError as exc:
+        problems.append(f"{name}: expected_canonical has no JCS form: {exc}")
+    else:
+        if jcs != canonical:
+            problems.append(f"{name}: expected_canonical is not in JCS form")
     if not isinstance(preimage, dict):
         return [*problems, f"{name}: expected_canonical is not a JSON object"]
     if preimage.get("identity_version") != identity_version:

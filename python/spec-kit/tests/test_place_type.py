@@ -183,6 +183,11 @@ def test_each_kind_token_asks_for_the_party_column_it_names(role: str) -> None:
     # A mint asked for token `t` fills `{role}_t`: the kind, class, and whole columns.
     columns = tuple(f"{role}_{token}" for token in place_type.KIND_COLUMN_TOKENS)
     assert columns == (
+        f"{role}_party_kind",
+        f"{role}_party_class",
+        f"{role}_party_whole",
+    )
+    assert columns == (
         place_type.kind_column(role),
         place_type.class_column(role),
         place_type.whole_column(role),

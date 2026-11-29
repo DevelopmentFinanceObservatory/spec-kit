@@ -135,6 +135,11 @@ def _restated(**members: str) -> str:
         ),
         pytest.param(_restated(identity_version="ops2"), id="canonical-identity"),
         pytest.param(_restated(verb="sum_of"), id="canonical-verb"),
+        pytest.param(
+            _SUITE["vectors"][_CANONICAL]["expected_canonical"][:-1]
+            + ',"z":1180591620717411303424}',
+            id="canonical-outside-jcs-domain",
+        ),
     ],
 )
 def test_refuses_a_canonical_text_whose_hash_matches(canonical: str) -> None:

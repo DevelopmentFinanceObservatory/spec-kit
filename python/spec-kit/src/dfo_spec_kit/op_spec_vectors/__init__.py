@@ -10,15 +10,21 @@ implementation lists the features it supports and treats a vector that requires 
 as out of scope; a test that lists those vectors by name fails when the suite grows a vector
 the implementation neither supports nor lists. The features are `on`, the member pairing of
 the `compare` and `sum_of` verbs, and `rolling`, the rolling window bounds and the
-populations they follow.
+populations they follow. A vector whose op-spec carries a feature's member at any depth
+requires that feature. The fixed-window twins of the rolling vectors (`growth-fixed-window`,
+`rank-fixed-window`, and `filter-fixed-predicates`) require `rolling` too, though their
+op-specs carry no `rolling` member: they pin that a fixed window keeps its hash beside the
+rolling forms, so an implementation that skips `rolling` skips them with it.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from importlib import resources
-from typing import Any, Literal, get_args
+from types import MappingProxyType
+from typing import Any, Literal, cast, get_args
 
 FORMAT_VERSION = 1
 IDENTITY_VERSION = "ops1"
@@ -37,7 +43,10 @@ _VECTOR_MEMBERS = ("name", "description", "classification", "requires", "op_spec
 class OpSpecHashVector:
     """One golden op-spec hash vector.
 
-    `op_spec` is the op-spec document as a consumer's validator reads it.
+    `op_spec` is the op-spec document as a consumer's validator reads it, behind a
+    read-only mapping (`MappingProxyType`) that hashing leaves out, so a vector is
+    hashable and its fields cannot be reassigned. The proxy is shallow: the nested values
+    are the parsed JSON, so a consumer that edits one copies it first.
     `expected_op_spec_hash` is the hash a positive vector mints, `None` on a negative one.
     `expected_canonical` is the canonical JCS text a positive vector's hash is taken over,
     where the vector states it, else `None`. `expected_failure_kind` is the failure kind a
@@ -50,7 +59,7 @@ class OpSpecHashVector:
     description: str
     classification: VectorClassification
     requires: tuple[str, ...]
-    op_spec: dict[str, Any]
+    op_spec: Mapping[str, Any] = field(hash=False)
     expected_op_spec_hash: str | None
     expected_canonical: str | None
     expected_failure_kind: str | None
@@ -65,7 +74,9 @@ def load_op_spec_hash_vectors() -> tuple[OpSpecHashVector, ...]:
             positive vector has no `expected_op_spec_hash` or carries an
             `expected_failure_kind`; a negative vector has no `expected_failure_kind` or
             carries an expected hash or canonical text; the file or a vector lacks a
-            required member; or a vector name repeats. A member stated as null counts
+            required member; a vector is not an object, its `requires` is not a list of
+            strings, or its `op_spec` is not an object; or a vector name repeats, named in
+            the message. A member stated as null counts
             as absent, and each message names the vector.
     """
     raw = json.loads(
@@ -83,19 +94,29 @@ def _vectors(raw: dict[str, Any]) -> tuple[OpSpecHashVector, ...]:
         raise ValueError(f"unknown format_version {raw['format_version']!r}")
     if raw["identity_version"] != IDENTITY_VERSION:
         raise ValueError(f"unknown identity_version {raw['identity_version']!r}")
+    if not isinstance(raw["vectors"], list):
+        raise ValueError("the op-spec hash suite's vectors is not a list")
     vectors = tuple(_vector(index, item) for index, item in enumerate(raw["vectors"]))
     names = [vector.name for vector in vectors]
-    if len(set(names)) != len(names):
-        raise ValueError("an op-spec hash vector name repeats")
+    if repeated := sorted({name for name in names if names.count(name) > 1}):
+        raise ValueError(f"op-spec hash vector names repeat: {', '.join(repeated)}")
     return vectors
 
 
-def _vector(index: int, item: dict[str, Any]) -> OpSpecHashVector:
+def _vector(index: int, raw_item: object) -> OpSpecHashVector:
+    if not isinstance(raw_item, dict):
+        raise ValueError(f"vector {index} is not an object")
+    item = cast("dict[str, Any]", raw_item)
     # A member stated as null counts as absent.
     present = {member for member, value in item.items() if value is not None}
     label = f"vector {item['name']!r}" if "name" in present else f"vector {index}"
     if missing := [member for member in _VECTOR_MEMBERS if member not in present]:
         raise ValueError(f"{label} has no {', '.join(missing)}")
+    requires = item["requires"]
+    if not isinstance(requires, list) or not all(isinstance(f, str) for f in requires):
+        raise ValueError(f"{label}: requires is not a list of strings")
+    if not isinstance(item["op_spec"], dict):
+        raise ValueError(f"{label}: op_spec is not an object")
     classification = item["classification"]
     if classification not in _CLASSIFICATIONS:
         raise ValueError(f"{label}: unknown classification {classification!r}")
@@ -113,8 +134,8 @@ def _vector(index: int, item: dict[str, Any]) -> OpSpecHashVector:
         name=item["name"],
         description=item["description"],
         classification=classification,
-        requires=tuple(item["requires"]),
-        op_spec=item["op_spec"],
+        requires=tuple(requires),
+        op_spec=MappingProxyType(item["op_spec"]),
         expected_op_spec_hash=item.get("expected_op_spec_hash"),
         expected_canonical=item.get("expected_canonical"),
         expected_failure_kind=item.get(_NEGATIVE_ONLY),

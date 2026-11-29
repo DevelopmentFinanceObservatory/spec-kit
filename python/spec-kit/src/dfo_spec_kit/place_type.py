@@ -102,8 +102,10 @@ WHOLE_CELL = "true"
 # The `options.columns` tokens that ask a mint to add a flow party role's kind, class, and
 # whole cells. A token names the cell for every party role the frame declares; the column it fills is
 # `{role}_party_kind` and so on (`kind_column`, `class_column`, `whole_column`).
-KIND_COLUMN_TOKENS: tuple[str, ...] = ("party_kind", "party_class", "party_whole")
-_KIND_TOKEN, _CLASS_TOKEN, _WHOLE_TOKEN = KIND_COLUMN_TOKENS
+_KIND_TOKEN = "party_kind"
+_CLASS_TOKEN = "party_class"
+_WHOLE_TOKEN = "party_whole"
+KIND_COLUMN_TOKENS: tuple[str, ...] = (_KIND_TOKEN, _CLASS_TOKEN, _WHOLE_TOKEN)
 _TYPE_TOKEN = "type"
 
 _ENRICHMENT_SUFFIXES = tuple(

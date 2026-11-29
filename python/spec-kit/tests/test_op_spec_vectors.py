@@ -6,7 +6,7 @@ import copy
 import hashlib
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ def test_the_loader_returns_every_vector_in_file_order() -> None:
 
 
 def _carries(value: object, member: str) -> bool:
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return member in value or any(_carries(v, member) for v in value.values())
     if isinstance(value, list):
         return any(_carries(v, member) for v in value)
@@ -131,6 +131,11 @@ def _set(index: int, member: str, value: object) -> Callable[[dict[str, Any]], N
         pytest.param(_drop(_POSITIVE, "name"), id="vector-no-name"),
         pytest.param(_set(_NEGATIVE, "requires", None), id="vector-null-requires"),
         pytest.param(lambda raw: raw.pop("vectors"), id="suite-no-vectors"),
+        pytest.param(lambda raw: raw.update(vectors={}), id="vectors-not-a-list"),
+        pytest.param(lambda raw: raw["vectors"].append([]), id="vector-not-an-object"),
+        pytest.param(_set(_POSITIVE, "requires", "on"), id="requires-a-string"),
+        pytest.param(_set(_POSITIVE, "requires", [1]), id="requires-not-strings"),
+        pytest.param(_set(_POSITIVE, "op_spec", []), id="op-spec-not-an-object"),
     ],
 )
 def test_the_loader_refuses_a_malformed_suite(
@@ -157,3 +162,17 @@ def test_a_member_stated_as_null_reads_as_absent() -> None:
     vectors = op_spec_vectors._vectors(raw)
     assert vectors[_POSITIVE].expected_failure_kind is None
     assert vectors[_NEGATIVE].expected_op_spec_hash is None
+
+
+def test_the_repeated_names_are_named() -> None:
+    raw = copy.deepcopy(_RAW)
+    raw["vectors"].append(copy.deepcopy(raw["vectors"][0]))
+    with pytest.raises(ValueError, match=re.escape(raw["vectors"][0]["name"])):
+        op_spec_vectors._vectors(raw)
+
+
+def test_a_vector_is_hashable_and_its_op_spec_read_only() -> None:
+    vectors = load_op_spec_hash_vectors()
+    assert len(set(vectors)) == len(vectors)
+    with pytest.raises(TypeError):
+        vectors[0].op_spec["verb"] = "rank"
