@@ -277,10 +277,10 @@ def derive_columns(
 # The enrichment columns of a role, each named `<role><suffix>`. A
 # frame-layout writer leaves a cell empty where it holds no value for the
 # place, and a role cell may not be empty, so a reader fills it
-# (`columnar.fill_empty_enrichment`). A category cell reads
-# `dfo_spec_kit.place_type.UNTYPED`, a whole cell reads
-# `dfo_spec_kit.place_type.NOT_WHOLE_CELL`, and a place-ref cell reads the
-# place's own ref, so a column that identifies places keeps two places apart.
+# (`columnar.fill_empty_enrichment`). A category cell and an ISO code cell
+# read `dfo_spec_kit.place_type.UNTYPED`; a whole cell reads
+# `dfo_spec_kit.place_type.NOT_WHOLE_CELL`; and a label cell reads the
+# role's own cell, so a label column keeps two members apart.
 # `dfo_spec_kit.place_type` names the type, kind, class and whole columns:
 # each helper there returns `<role><suffix>`, so the empty role gives the
 # suffix alone.
@@ -288,11 +288,13 @@ ENRICHMENT_CATEGORY_SUFFIXES: tuple[str, ...] = tuple(
     column("") for column in (type_column, kind_column, class_column)
 )
 ENRICHMENT_WHOLE_SUFFIX = whole_column("")
-ENRICHMENT_REF_SUFFIXES: tuple[str, ...] = ("_label", "_iso2", "_iso3")
+ENRICHMENT_CODE_SUFFIXES: tuple[str, ...] = ("_iso2", "_iso3")
+ENRICHMENT_LABEL_SUFFIX = "_label"
 ENRICHMENT_SUFFIXES: tuple[str, ...] = (
     *ENRICHMENT_CATEGORY_SUFFIXES,
     ENRICHMENT_WHOLE_SUFFIX,
-    *ENRICHMENT_REF_SUFFIXES,
+    *ENRICHMENT_CODE_SUFFIXES,
+    ENRICHMENT_LABEL_SUFFIX,
 )
 
 

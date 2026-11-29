@@ -19,6 +19,7 @@ from dfo_frame_grammar._unit_codec import (
 )
 from dfo_frame_grammar.columnar import (
     _any,
+    _combined,
     _is_text_type,
     _normalize_schema_names,
     _sort_and_check,
@@ -29,10 +30,6 @@ from dfo_frame_grammar.frame import Frame, canonical_frame_schema
 from dfo_frame_grammar.grammar import FrameError
 
 __all__ = ["build_frame_from_arrow", "read_frame_csv"]
-
-
-def _combined(array: pa.ChunkedArray) -> pa.Array:
-    return array.combine_chunks()
 
 
 def _normalise_text(

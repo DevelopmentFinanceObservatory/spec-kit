@@ -791,10 +791,8 @@ class TestFillEmptyEnrichment:
                 for suffix in grammar.ENRICHMENT_CATEGORY_SUFFIXES
             ),
             ("_party_whole", ["false", "false"]),
-            *(
-                (suffix, ["country/DEU", "country/GHA"])
-                for suffix in grammar.ENRICHMENT_REF_SUFFIXES
-            ),
+            *((suffix, ["untyped"] * 2) for suffix in grammar.ENRICHMENT_CODE_SUFFIXES),
+            (grammar.ENRICHMENT_LABEL_SUFFIX, ["country/DEU", "country/GHA"]),
         ],
     )
     def test_fills_null_and_empty_cells_by_suffix(
@@ -877,10 +875,10 @@ class TestFillEmptyEnrichment:
                 pa.table(
                     {
                         "financingProvider": ["", "b"],
-                        "financingProvider_iso3": [None, "B"],
+                        "financingProvider_label": [None, "B"],
                     }
                 ),
-                "financingProvider_iso3",
+                "financingProvider_label",
             ),
             (
                 pa.table(
@@ -1054,24 +1052,21 @@ class TestFillEmptyEnrichment:
 
     @pytest.mark.parametrize(
         ("place_roles", "refused"),
-        [(("lender",), True), ((), False)],
-        ids=["place-role-refuses", "other-role-untyped"],
+        [(("Caf\u00e9",), True), (("Cafe\u0301",), True), ((), False)],  # codespell:ignore
+        ids=["place-role-refuses", "place-role-nfd-refuses", "other-role-untyped"],
     )
     def test_place_roles_decide_a_row_whose_role_cell_is_empty(
         self, place_roles: tuple[str, ...], refused: bool
     ) -> None:
-        table = pa.table({"lender": [None, "dcid:b"], "lender_iso3": ["", ""]})
+        role, name = "Caf\u00e9", "Caf\u00e9_label"  # codespell:ignore
+        table = pa.table({role: [None, "dcid:b"], name: ["", ""]})
         if refused:
             with pytest.raises(FrameError) as raised:
-                fill_empty_enrichment(
-                    table, columns=["lender_iso3"], place_roles=place_roles
-                )
+                fill_empty_enrichment(table, columns=[name], place_roles=place_roles)
             assert raised.value.category == "schema_violation"
             return
-        filled = fill_empty_enrichment(
-            table, columns=["lender_iso3"], place_roles=place_roles
-        )
-        assert filled.column("lender_iso3").to_pylist() == ["untyped", "dcid:b"]
+        filled = fill_empty_enrichment(table, columns=[name], place_roles=place_roles)
+        assert filled.column(name).to_pylist() == ["untyped", "dcid:b"]
 
     def test_refuses_a_bare_str_as_place_roles(self) -> None:
         table = pa.table({"lender": ["dcid:a"], "lender_label": [""]})

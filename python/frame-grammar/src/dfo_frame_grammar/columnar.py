@@ -163,19 +163,20 @@ def fill_empty_enrichment(
     filled, so that `build_frame_from_arrow` can take them as role keys.
 
     Each column is named `<role><suffix>` (`grammar.ENRICHMENT_SUFFIXES`).
-    An empty `<role>_type`, `<role>_party_kind` or `<role>_party_class`
-    cell reads `dfo_spec_kit.place_type.UNTYPED`, and an empty
-    `<role>_party_whole` cell reads `dfo_spec_kit.place_type.NOT_WHOLE_CELL`
-    (`false`), since that column holds `true` and `false` and nothing else.
+    An empty `<role>_type`, `<role>_party_kind`, `<role>_party_class`,
+    `<role>_iso2` or `<role>_iso3` cell reads `dfo_spec_kit.place_type.UNTYPED`,
+    and an empty `<role>_party_whole` cell reads
+    `dfo_spec_kit.place_type.NOT_WHOLE_CELL` (`false`), since that column
+    holds `true` and `false` and nothing else. An ISO column holds codes, and
+    a place with no code has none to give it.
 
-    An empty `<role>_label`, `<role>_iso2` or `<role>_iso3` cell reads the
-    same row's `<role>` cell wherever that cell holds a value, for any role:
-    a place's own ref, as the graph names a node with no display name by its
-    dcid, or a lender's own code. A ref column takes the role cell because it
-    identifies its members: two places with no ISO code, such as an
-    aggregate and a region, or two lenders with no label, stay two groups in
-    a step over the column. Where the role cell is null or empty too,
-    `place_roles` decides (by default `dfo_spec_kit.place_type.TYPED_ROLES`):
+    An empty `<role>_label` cell reads the same row's `<role>` cell wherever
+    that cell holds a value, for any role: a place's own ref, as the graph
+    names a node with no display name by its dcid, or a lender's own code. A
+    label takes the role cell because it names its members: two lenders, or
+    two places, with no label stay two groups in a step over the column.
+    Where the role cell is null or empty too, `place_roles` decides (by
+    default `dfo_spec_kit.place_type.TYPED_ROLES`, NFC-normalised on entry):
     the row of a role in it is refused, since every place has a ref, and the
     row of any other role, a null facet such as `measurementMethod`, reads
     `UNTYPED`.
@@ -200,14 +201,15 @@ def fill_empty_enrichment(
             read as its characters.
         FrameError: `schema_violation` for a column `table` lacks, column
             names that repeat after NFC normalisation, a name with no
-            enrichment suffix, a ref column whose role column `table` lacks,
+            enrichment suffix, a label column whose role column `table` lacks,
             a column or role column that holds neither text nor only nulls,
-            or a ref cell to fill whose place role cell is null or empty.
+            or a label cell to fill whose place role cell is null or empty.
     """
     if isinstance(columns, str):
         raise TypeError("columns must be an iterable of column names, not a str")
     if isinstance(place_roles, str):
         raise TypeError("place_roles must be a collection of role names, not a str")
+    place_roles = frozenset(unicodedata.normalize("NFC", r) for r in place_roles)
     source = table
     raw_by_norm = _normalize_schema_names(source)
     for name in dict.fromkeys(unicodedata.normalize("NFC", c) for c in columns):
@@ -215,7 +217,7 @@ def fill_empty_enrichment(
         values = _text_column(source, raw_by_norm, name, what="enrichment column")
         ref = (
             _text_column(source, raw_by_norm, role, what="role column")
-            if suffix in grammar.ENRICHMENT_REF_SUFFIXES
+            if suffix == grammar.ENRICHMENT_LABEL_SUFFIX
             else None
         )
         recast = not (
