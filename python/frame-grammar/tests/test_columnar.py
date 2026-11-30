@@ -809,18 +809,18 @@ def _chunked(values: pa.Array, rng: random.Random) -> pa.ChunkedArray:
 def _random_grain_table(seed: int) -> tuple[pa.Table, list[str]]:
     """A table whose grain mixes varied, constant, all-null and near-constant
     string columns with a unit column, split into chunks at random. Odd
-    seeds repeat one row's grain."""
+    seeds of two or more rows copy every grain cell of one row onto another."""
     rng = random.Random(seed)
     size = rng.choice([0, 1, 2, 3, *range(5, 40)])
     varied = [[rng.choice(_SORT_CELLS) for _ in range(size)] for _ in range(3)]
-    if seed % 2 and size >= 2:
-        source, target = rng.sample(range(size), 2)
-        for cells in varied:
-            cells[target] = cells[source]
     # One differing cell, last, so only a whole-table check sees it.
     near_constant = ["x"] * (size - 1) + [rng.choice([None, "y", "w"])]
     unit_choices = _SORT_UNITS if rng.random() < 0.5 else ["USDollar"]
     units = [rng.choice(unit_choices) for _ in range(size)]
+    if seed % 2 and size >= 2:
+        source, target = rng.sample(range(size), 2)
+        for cells in [*varied, near_constant, units]:
+            cells[target] = cells[source]
     unit = (
         pa.concat_arrays([unit_cell_array(cell, 1) for cell in units])
         if size

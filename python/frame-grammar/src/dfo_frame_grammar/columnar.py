@@ -386,8 +386,12 @@ def _varying_keys(table: pa.Table, columns: Sequence[str]) -> list[pa.Array]:
 
 
 def _sort_and_check(table: pa.Table, *, columns: Sequence[str]) -> pa.Table:
-    """`table` sorted by `collation_sort_keys` over its grain, the order
-    `grammar.row_sort_key` gives, for both frame builders.
+    """`table` sorted by the `collation_keys` of each grain column that
+    varies, the order `grammar.row_sort_key` gives, for both frame builders.
+
+    Tables under two rows return unchanged without checking column types:
+    the callers (`Frame.build`, `build_frame_from_arrow`) pass collatable
+    grain columns.
 
     The duplicate check takes each sorted key array in turn and frees it
     before the next, and runs before the rows are taken, so no two sorted
@@ -420,7 +424,7 @@ def _sort_and_check(table: pa.Table, *, columns: Sequence[str]) -> pa.Table:
     else:
         # Some adjacent pair agreed on every key column.
         _refuse_duplicate()
-    del keys, duplicate
+    del keys, duplicate, key, equal
     return table.take(indices)
 
 
