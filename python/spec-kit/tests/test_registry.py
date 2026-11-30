@@ -158,6 +158,7 @@ def test_flow_role_axes_place_every_role_on_one_axis() -> None:
         "creditor": "origin",
         "source": "origin",
         "financingProvider": "origin",
+        "financingExtender": "origin",
         "recipient": "destination",
         "debtor": "destination",
         "target": "destination",
