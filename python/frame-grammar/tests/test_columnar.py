@@ -759,9 +759,8 @@ class TestCollationSortKeys:
 
 
 def _sort_and_check_all_keys(table: pa.Table, *, columns: list[str]) -> pa.Table:
-    """The frame builders' sort before constant grain columns left the sort
-    and the sorted keys were taken one column at a time: every grain
-    column's keys, sorted and checked together."""
+    """Sorts by every grain column's collation keys together and refuses an
+    adjacent pair equal on all of them; the oracle for `_sort_and_check`."""
     keys = collation_sort_keys(table, columnar._grain_columns(columns))
     indices = array_kernel(
         "sort_indices",
@@ -861,6 +860,33 @@ class TestSortAndCheck:
             assert str(excinfo.value) == str(refusal)
             return
         assert columnar._sort_and_check(table, columns=columns).equals(expected)
+
+    def test_constant_grain_column_keys_never_reach_the_sort(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        sorted_keys: list[pa.Table] = []
+
+        def spy(name: str, *args: object, **kwargs: object) -> pa.Array:
+            if name == "sort_indices":
+                sorted_keys.append(args[0])
+            return array_kernel(name, *args, **kwargs)
+
+        monkeypatch.setattr(columnar, "array_kernel", spy)
+        table = pa.table(
+            {
+                "stat_var": ["dcid:X"] * 3,
+                "provider": ["b", "a", "c"],
+                "value": [1.0, 2.0, 3.0],
+            }
+        )
+        columnar._sort_and_check(table, columns=list(table.column_names))
+        (keys,) = sorted_keys
+        assert keys.column_names == ["__collate_0_rank", "__collate_0_payload"]
+
+    def test_null_keys_are_not_constant(self) -> None:
+        assert not columnar._is_constant(pa.array([None, None], pa.int64()))
+        assert not columnar._is_constant(pa.array([1, None], pa.int64()))
+        assert columnar._is_constant(pa.array([1, 1], pa.int64()))
 
     def test_every_grain_column_constant_refuses_two_rows(self) -> None:
         table = pa.table({"stat_var": ["dcid:X", "dcid:X"], "value": [1.0, 2.0]})

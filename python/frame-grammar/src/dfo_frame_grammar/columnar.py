@@ -360,7 +360,9 @@ def _grain_columns(columns: Sequence[str]) -> list[str]:
 
 
 def _is_constant(values: pa.Array) -> bool:
-    """Whether every element of `values`, which holds no nulls, is equal."""
+    """Whether every element of `values` is equal and none is null."""
+    if values.null_count:
+        return False
     if len(values) < 2:
         return True
     least, greatest = scalar_kernel("min_max", values).values()
@@ -398,7 +400,7 @@ def _sort_and_check(table: pa.Table, *, columns: Sequence[str]) -> pa.Table:
     )
     duplicate: pa.Array | None = None
     for name in keys.column_names:
-        value = _combined(keys.column(name).take(indices))
+        value = _combined(keys.column(name)).take(indices)
         equal = array_kernel("equal", value.slice(1), value.slice(0, len(value) - 1))
         del value
         duplicate = (
