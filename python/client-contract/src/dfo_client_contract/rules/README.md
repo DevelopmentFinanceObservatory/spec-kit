@@ -88,12 +88,12 @@ The key leaves out a rendering's party totals cut, `without_party_totals` or `pa
 
 ## Reading order (`reading-order`)
 
-A client presents a dataset's columns and rows in reading order, in every table it returns. `reading_columns` in `reading-order.json` lists nine slots in order: the time period, the provider, the recipient, the subject, the purpose, the value, the unit, the flow type and the provenance. Each slot names the long layout's label column, then the frame layout's code column, and the flow type slot names the CRS pair, then the DAC2a aid type pair. The first name of a slot that the dataset holds fills the slot, and a slot whose names it holds none of stays empty.
+A client presents a dataset's columns and rows in reading order, in every table it returns. `reading_columns` in `reading-order.json` lists nine slots in order: the time period, the provider, the recipient, the subject, the purpose, the value, the unit, the flow type and the provenance. Each slot names the long layout's label column, then the frame layout's code column, and the provider slot names the provider pair, then the extender pair (`financingExtender`, the IATI extending agency, which a frame holds in place of `financingProvider`), and the flow type slot names the CRS pair, then the DAC2a aid type pair. The first name of a slot that the dataset holds fills the slot, and a slot whose names it holds none of stays empty.
 
 | Slot        | Long layout                                      | Frame layout                                           |
 | ----------- | ------------------------------------------------ | ------------------------------------------------------ |
 | Time period | `time_period`                                    | `time_period`                                          |
-| Provider    | `financingProvider_label`                        | `financingProvider`                                    |
+| Provider    | `financingProvider_label`, else `financingExtender_label` | `financingProvider`, else `financingExtender`  |
 | Recipient   | `financingRecipient_label`                       | `financingRecipient`                                   |
 | Subject     | `observationAbout_label`                         | `observationAbout`                                     |
 | Purpose     | `crsPurpose_label`                               | `stat_var_crsPurpose`                                  |

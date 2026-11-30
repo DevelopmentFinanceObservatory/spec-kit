@@ -106,6 +106,7 @@ def test_places_of_a_type_whose_places_nest_do_not_sit_at_one_level() -> None:
         ("financingProvider_party_class", "financingProvider"),
         ("financingProvider_party_whole", "financingProvider"),
         ("financingProvider_type", "financingProvider"),
+        ("financingExtender_party_kind", "financingExtender"),
         ("financingRecipient", None),
         ("flow_kind", None),
         ("financingRecipient_label", None),
@@ -114,7 +115,12 @@ def test_places_of_a_type_whose_places_nest_do_not_sit_at_one_level() -> None:
 def test_an_enrichment_column_names_the_role_it_describes(
     column: str, role: str | None
 ) -> None:
-    roles = ("observationAbout", "financingProvider", "financingRecipient")
+    roles = (
+        "observationAbout",
+        "financingProvider",
+        "financingExtender",
+        "financingRecipient",
+    )
     assert enrichment_role(column, roles=roles) == role
     if role is not None:
         assert column in enrichment_columns(role)
@@ -169,6 +175,7 @@ def test_a_name_the_consumers_import_exists(name: str) -> None:
 
 def test_typed_roles_and_column_names() -> None:
     assert place_type.TYPED_ROLES == (
+        "financingExtender",
         "financingProvider",
         "financingRecipient",
         "observationAbout",
