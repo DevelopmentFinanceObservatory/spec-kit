@@ -183,7 +183,7 @@
     },
     {
       "name": "card-replace-with-two-cards-refused",
-      "description": "Replacing a card share's one card with two is refused, and the share keeps its card.",
+      "description": "A share created with one card and no `kind` is a card share and keeps that kind, so replacing its card with two is refused, and the share keeps its card.",
       "steps": [
         {
           "op": "share",
@@ -229,6 +229,67 @@
               {
                 "slot": 1,
                 "card": "cmp_a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "share-without-kind-with-several-cards-is-canvas",
+      "description": "A share created with no `kind` is a card share when it holds one card and a canvas share when it holds more, so a creation with two cards is a canvas, and a replacement with three is accepted.",
+      "steps": [
+        {
+          "op": "share",
+          "share": "board",
+          "latest": true,
+          "cards": [
+            "cmp_a",
+            "cmp_b"
+          ]
+        },
+        {
+          "op": "replace",
+          "share": "board",
+          "cards": [
+            "cmp_c",
+            "cmp_d",
+            "cmp_e"
+          ],
+          "write_token": "held"
+        }
+      ],
+      "outcomes": [
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_b"
+              }
+            ]
+          }
+        },
+        {
+          "share": {
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_c"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_d"
+              },
+              {
+                "slot": 3,
+                "card": "cmp_e"
               }
             ]
           }
@@ -682,8 +743,8 @@
       ]
     },
     {
-      "name": "tokenless-share-keeps-its-count",
-      "description": "A share created with no write token, as the import stores a legacy guest share, keeps the cards it holds, even several in a card share.",
+      "name": "tokenless-share-with-two-cards-is-canvas",
+      "description": "A share created with no write token, as the import stores a legacy guest share, takes its kind by the same rule as any creation, so one with two cards is a canvas share and holds both.",
       "steps": [
         {
           "op": "share",

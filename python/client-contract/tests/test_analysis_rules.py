@@ -283,6 +283,11 @@ def _card_count_fits(kind: str, cards: list[str]) -> bool:
     return kind != "card" or len(cards) == 1
 
 
+def _kind(step: dict[str, Any]) -> str:
+    # A creation without a kind is a card share for one card and a canvas for more.
+    return step.get("kind", "canvas" if len(step["cards"]) > 1 else "card")
+
+
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
     token = step.get("write_token")
     if token is None:
@@ -312,7 +317,7 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
             outcomes.append({"error": "request_invalid"})
             continue
         if op == "share":
-            kind = step.get("kind", "card")
+            kind = _kind(step)
             if not tokenless and not _card_count_fits(kind, step["cards"]):
                 outcomes.append({"error": "request_invalid"})
                 continue
