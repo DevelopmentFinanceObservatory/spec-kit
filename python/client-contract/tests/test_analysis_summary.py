@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import json
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
 import jsonschema
 import pytest
 
-from dfo_client_contract import rule, rules_schema
+from dfo_client_contract import bounded_summary_schema, rule
 from dfo_client_contract.analysis_summary import (
     BOUNDED_MEMBER,
     CAP_STAMPS,
@@ -94,10 +95,8 @@ _IDS = [vector["name"] for vector in _VECTORS]
 _FITTED = _SUITE["fitted"]
 _REFUSED = _SUITE["refused"]
 
-# The schema's bounded summary, its three envelopes.
-_ENVELOPE_SCHEMA = jsonschema.Draft202012Validator(
-    {"$ref": "#/$defs/bounded_summary", "$defs": rules_schema()["$defs"]}
-)
+# The schema's bounded summary, its three envelopes, as the contract exports it.
+_ENVELOPE_SCHEMA = jsonschema.Draft202012Validator(bounded_summary_schema())
 
 
 @pytest.fixture(scope="module")
@@ -159,6 +158,7 @@ def test_a_bounded_vector_is_within_its_caps(vector: dict[str, Any]) -> None:
     assert {name: bounded[name] for name in CAP_STAMPS} == CAP_STAMPS
     assert "result" not in bounded
     assert check_wire_summary(bounded) == envelope_kind(bounded) != "full"
+    assert _ENVELOPE_SCHEMA.is_valid(bounded)
     assert fit_summary(bounded) == bounded
     if DETAIL_OMITTED_MEMBER in bounded:
         assert BOUNDED_MEMBER not in bounded
@@ -486,3 +486,7 @@ def test_a_full_summary_stating_a_stamp_fits_no_envelope(
         "envelope_invalid",
         ("list_cap",),
     )
+
+
+def test_the_exported_envelope_schema_embeds_whole() -> None:
+    assert "$ref" not in json.dumps(bounded_summary_schema())
