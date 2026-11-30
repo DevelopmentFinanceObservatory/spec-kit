@@ -312,22 +312,22 @@ class TestColumnMismatchRefusal:
 class TestRowKeyOrderingRefusal:
     # A one-row slice flushes the buffer at every chunk, so the refusal
     # compares keys across a flush; the default slice holds both chunks.
-    @pytest.mark.parametrize("slice_rows", [1, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [1, frame_module.CANONICAL_SLICE_ROWS])
     def test_descending_key_across_a_chunk_boundary_refuses(
         self, monkeypatch: pytest.MonkeyPatch, slice_rows: int
     ) -> None:
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         earlier = Frame.build(role_keys=_ROLE_KEYS, rows=[_row(time_period="2016")])
         later = Frame.build(role_keys=_ROLE_KEYS, rows=[_row(time_period="2015")])
         with pytest.raises(FrameError) as excinfo:
             b"".join(stream_canonical_frame_bytes([earlier, later]))
         assert excinfo.value.category == "row_key_not_increasing"
 
-    @pytest.mark.parametrize("slice_rows", [1, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [1, frame_module.CANONICAL_SLICE_ROWS])
     def test_equal_key_across_a_chunk_boundary_refuses(
         self, monkeypatch: pytest.MonkeyPatch, slice_rows: int
     ) -> None:
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         first = Frame.build(role_keys=_ROLE_KEYS, rows=[_row(time_period="2015")])
         second = Frame.build(role_keys=_ROLE_KEYS, rows=[_row(time_period="2015")])
         with pytest.raises(FrameError) as excinfo:
@@ -419,14 +419,13 @@ class TestStreamingNeverAccessesTheCompatibilityRowsView:
 
 class TestStreamSliceSizeIsTransparent:
     """`stream_canonical_frame_bytes` reads one chunk's table in bounded
-    `frame._STREAM_SLICE_ROWS`-row slices rather than all at once (see that
-    module's comment on the constant). The slice size is an internal memory
-    bound, not part of the emitted bytes: it must produce byte-identical
-    output regardless of its value, including sizes that split a chunk's 11
-    rows unevenly (1, 3) and the shipped default (8192, which never splits
-    this small a chunk at all). Slices span chunk boundaries, so the rows
-    also arrive as one chunk and as chunks of two, which a three-row slice
-    straddles.
+    `frame.CANONICAL_SLICE_ROWS`-row slices rather than all at once (see the
+    constant's docstring). The slice size is a memory bound, not part of the
+    emitted bytes: it must produce byte-identical output regardless of its
+    value, including sizes that split a chunk's 11 rows unevenly (1, 3) and
+    the shipped default, which never splits this small a chunk at all.
+    Slices span chunk boundaries, so the rows also arrive as one chunk and
+    as chunks of two, which a three-row slice straddles.
     """
 
     def _frame(self) -> Frame:
@@ -434,15 +433,34 @@ class TestStreamSliceSizeIsTransparent:
         return Frame.build(role_keys=_ROLE_KEYS, rows=rows)
 
     @pytest.mark.parametrize("boundaries", [[], [2, 4, 6, 8, 10]])
-    @pytest.mark.parametrize("slice_rows", [1, 3, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [1, 3, frame_module.CANONICAL_SLICE_ROWS])
     def test_bytes_are_identical_across_slice_sizes(
         self, monkeypatch: pytest.MonkeyPatch, slice_rows: int, boundaries: list[int]
     ) -> None:
         built_frame = self._frame()
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
         chunks = _chunk_frame(built_frame, boundaries)
         streamed_bytes = b"".join(stream_canonical_frame_bytes(chunks))
         assert streamed_bytes == _whole_table_canonical_bytes(built_frame)
+
+    @pytest.mark.parametrize("boundaries", [[], [1, 3], [2, 4, 6, 8, 10], [10]])
+    @pytest.mark.parametrize("slice_rows", [1, 3])
+    def test_no_piece_holds_more_than_one_slice(
+        self, monkeypatch: pytest.MonkeyPatch, slice_rows: int, boundaries: list[int]
+    ) -> None:
+        # One 11-row chunk, and a 10-row one, are several slices long; the
+        # rows still arrive at most one slice per piece.
+        built_frame = self._frame()
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
+        pieces = list(
+            stream_canonical_frame_bytes(_chunk_frame(built_frame, boundaries))
+        )
+        assert b"".join(pieces) == _whole_table_canonical_bytes(built_frame)
+        # The first piece is the prefix and the last `]}`; every row in
+        # between opens with `[` and its `stat_var` string.
+        rows_per_piece = [piece.count(b'["dcid:') for piece in pieces[1:-1]]
+        assert sum(rows_per_piece) == built_frame.num_rows
+        assert max(rows_per_piece) == slice_rows
 
     def test_a_frame_past_one_shipped_slice_streams_as_the_oracle(self) -> None:
         units = [
@@ -458,7 +476,7 @@ class TestStreamSliceSizeIsTransparent:
                 value=float(index),
                 unit=units[index % len(units)],
             )
-            for index in range(frame_module._STREAM_SLICE_ROWS * 2 + 5)
+            for index in range(frame_module.CANONICAL_SLICE_ROWS * 2 + 5)
         ]
         frame = Frame.build(role_keys=_ROLE_KEYS, rows=rows)
         assert canonical_frame_bytes(frame) == _whole_table_canonical_bytes(frame)
@@ -541,7 +559,7 @@ class TestCanonicalBytesMatchTheWholeTableOracle:
     compared with the oracle.
     """
 
-    @pytest.mark.parametrize("slice_rows", [1, 7, frame_module._STREAM_SLICE_ROWS])
+    @pytest.mark.parametrize("slice_rows", [1, 7, frame_module.CANONICAL_SLICE_ROWS])
     @pytest.mark.parametrize("seed", range(40))
     def test_streamed_bytes_equal_the_oracle(
         self, monkeypatch: pytest.MonkeyPatch, seed: int, slice_rows: int
@@ -549,7 +567,7 @@ class TestCanonicalBytesMatchTheWholeTableOracle:
         rng = random.Random(seed)
         role_keys = rng.sample(["provider", "recipient", "état"], k=rng.randint(1, 3))
         frame = Frame.build(role_keys=role_keys, rows=_random_rows(rng, role_keys))
-        monkeypatch.setattr(frame_module, "_STREAM_SLICE_ROWS", slice_rows)
+        monkeypatch.setattr(frame_module, "CANONICAL_SLICE_ROWS", slice_rows)
 
         expected = _whole_table_canonical_bytes(frame)
         assert canonical_frame_bytes(frame) == expected

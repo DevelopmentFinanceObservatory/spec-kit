@@ -217,5 +217,22 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text, and a unit request is serialised once per distinct request in each
   slice of 8,192 rows. Bytes, digests, refusal categories and messages are
   unchanged.
+- `stream_canonical_frame_bytes`, and so `canonical_frame_bytes`,
+  `frame_sha256` and `stream_frame_sha256`, serialise each slice of 8,192 rows
+  a column at a time and join the cells with Arrow string kernels, in place of
+  one `rfc8785.dumps` per row. String and `unit` cells take one
+  `rfc8785.dumps` per distinct value. A `value` is `0` for either zero,
+  Python's `repr` less a trailing `.0` for 1e-4 \<= |x| < 1e16, and
+  `rfc8785.dumps` otherwise; an interpreter whose `sys.float_repr_style` is
+  not `"short"` takes `rfc8785.dumps` for every value. Row order is checked
+  with Arrow comparisons over `collation_sort_keys`. Bytes, digests, refusals
+  and the bytes yielded before a refusal are unchanged. Hashing a
+  1,000,000-row frame takes 0.8 s, down from 5.0 s.
+- `CANONICAL_SLICE_ROWS`, exported from `dfo_frame_grammar.frame` and the
+  package root, is the most rows one piece of `stream_canonical_frame_bytes`
+  holds, whatever the chunk sizes, so a writer that gathers pieces holds at
+  most one slice beyond its own buffer. It moves from 8,192 to 16,384:
+  hashing a 1,000,000-row frame takes 0.52 s, against 0.55 s at 8,192 and
+  0.48 s with one slice spanning the frame, and its largest piece is 1.9 MiB.
 
 [unreleased]: https://github.com/DevelopmentFinanceObservatory/spec-kit/commits/main/python
