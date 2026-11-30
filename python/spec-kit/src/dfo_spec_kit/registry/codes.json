@@ -632,6 +632,10 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"
@@ -4200,6 +4204,26 @@
       "lifecycle": "active"
     },
     {
+      "code": "recipe_frozen",
+      "classification": "refusal",
+      "definition": "The stored recipe the request names can never be replayed: the owner accepted it as frozen, or its body or roots cannot be read. The refusal is permanent, so a client does not retry, and a card drawn from the frame keeps the frame it last drew.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "recipe_not_declared",
       "classification": "refusal",
       "definition": "No declared conversion recipe satisfies the requested unit natively.",
@@ -4281,6 +4305,26 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 404
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "recipe_not_migrated",
+      "classification": "refusal",
+      "definition": "The stored recipe the request names has a body at schema_version 1, which the migration sweep has not yet rewritten to the canonical form, version 2, so it cannot be replayed. A retry succeeds once the sweep rewrites the recipe.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"
@@ -6314,6 +6358,10 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"

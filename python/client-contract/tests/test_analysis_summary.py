@@ -1,0 +1,565 @@
+"""`dfo_client_contract.analysis_summary` reproduces every vector of
+`rules/analysis-summary.json`, every bounded vector is within its caps and
+`SUMMARY_MAX_BYTES` and passes `check_wire_summary`, every `fitted` vector fits as
+stated, and every `refused` vector is refused with its code at its member.
+
+A vector's `full` summary may hold `$expand` objects in place of long values, which
+`expand` builds, so the reviewer's 219,140 shares are stored as their rule.
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+from collections.abc import Iterator, Mapping, Sequence
+from typing import Any
+
+import jsonschema
+import pytest
+
+from dfo_client_contract import bounded_summary_schema, rule
+from dfo_client_contract.analysis_summary import (
+    BOUNDED_MEMBER,
+    CAP_STAMPS,
+    DETAIL_OMITTED_MEMBER,
+    LIST_CAP,
+    PERIOD_CAP,
+    SUMMARY_MAX_BYTES,
+    SUMMARY_TABLE,
+    FieldBound,
+    MalformedSummaryError,
+    bound_result,
+    bound_summary,
+    check_wire_summary,
+    envelope_kind,
+    exclusion_counts,
+    fit_summary,
+    summary_bytes,
+    summary_kind,
+)
+
+
+def _days(start: str, count: int) -> list[str]:
+    first = dt.date.fromisoformat(start)
+    return [(first + dt.timedelta(days=at)).isoformat() for at in range(count)]
+
+
+def _share_grid(spec: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Every share of `keys` keys over `days` days, key by key: the numerator
+    `(key * k + day * d) % modulus + offset`, over a constant denominator."""
+    numerator = spec["numerator"]
+    shares = []
+    for key in range(spec["keys"]):
+        pairs = [[spec["column"], spec["key_format"].format(key)]]
+        for day, period in enumerate(_days(spec["start"], spec["days"])):
+            value = float(
+                (numerator["key"] * key + numerator["day"] * day) % numerator["modulus"]
+                + numerator["offset"]
+            )
+            shares.append(
+                {
+                    "time_period": period,
+                    "numerator_value": value,
+                    "denominator_value": spec["denominator"],
+                    "percent": (value / spec["denominator"] + 0.0) * 100.0,
+                    "key": pairs,
+                }
+            )
+    return shares
+
+
+_EXPANSIONS: dict[str, Any] = {
+    "days": lambda spec: _days(spec["start"], spec["count"]),
+    "day_counts": lambda spec: [
+        [day, spec["value"]] for day in _days(spec["start"], spec["count"])
+    ],
+    "share_grid": _share_grid,
+    "text": lambda spec: spec["prefix"] + spec["repeat"] * spec["count"],
+}
+
+
+def expand(value: Any) -> Any:
+    """`value` with each `$expand` object built by its `_EXPANSIONS` entry."""
+    if isinstance(value, list):
+        return [expand(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    if "$expand" in value:
+        return _EXPANSIONS[value["$expand"]](value)
+    return {name: expand(item) for name, item in value.items()}
+
+
+_SUITE = rule("analysis-summary")
+_VECTORS = _SUITE["vectors"]
+_IDS = [vector["name"] for vector in _VECTORS]
+_FITTED = _SUITE["fitted"]
+_REFUSED = _SUITE["refused"]
+
+# The schema's bounded summary, its three envelopes, as the contract exports it.
+_ENVELOPE_SCHEMA = jsonschema.Draft202012Validator(bounded_summary_schema())
+
+
+@pytest.fixture(scope="module")
+def fulls() -> dict[str, dict[str, Any]]:
+    return {vector["name"]: expand(vector["full"]) for vector in _VECTORS}
+
+
+@pytest.mark.parametrize("vector", _VECTORS, ids=_IDS)
+def test_the_bound_reproduces_the_vector(
+    vector: dict[str, Any], fulls: dict[str, dict[str, Any]]
+) -> None:
+    bounded = bound_summary(fulls[vector["name"]])
+
+    assert bounded == vector["bounded"]
+    assert bound_summary(bounded) == bounded
+
+
+def _check_list(bound: FieldBound, bounded: Mapping[str, Any]) -> None:
+    listed = bounded[bound.name]
+    assert bound.cap is not None, bound.name
+    assert len(listed) <= bound.cap, bound.name
+    if bound.count is not None:
+        assert len(listed) <= bounded[bound.count], bound.name
+
+
+def _within_caps(table: Sequence[FieldBound], bounded: Mapping[str, Any]) -> None:
+    """Each list the table bounds holds at most its cap and its count, and the bounded
+    result states no field the table does not name."""
+    named = {bound.name for bound in table} | {
+        bound.count for bound in table if bound.count is not None
+    }
+    assert set(bounded) <= named, set(bounded) - named
+    for bound in table:
+        if bound.name not in bounded or bound.rule in ("whole", "dropped"):
+            assert bound.rule != "dropped" or bound.name not in bounded
+            continue
+        if bound.rule == "object":
+            _within_caps(bound.fields, bounded[bound.name])
+        elif bound.rule not in ("every", "named_parties") and isinstance(
+            bounded[bound.name], list
+        ):
+            _check_list(bound, bounded)
+
+
+def _lists(value: Any, path: str = "") -> Iterator[tuple[str, list[Any]]]:
+    if isinstance(value, list):
+        yield path, value
+        for item in value:
+            yield from _lists(item, path)
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            yield from _lists(item, f"{path}/{name}")
+
+
+@pytest.mark.parametrize("vector", _VECTORS, ids=_IDS)
+def test_a_bounded_vector_is_within_its_caps(vector: dict[str, Any]) -> None:
+    bounded = vector["bounded"]
+    assert summary_bytes(bounded) <= SUMMARY_MAX_BYTES
+    assert {name: bounded[name] for name in CAP_STAMPS} == CAP_STAMPS
+    assert "result" not in bounded
+    assert check_wire_summary(bounded) == envelope_kind(bounded) != "full"
+    assert _ENVELOPE_SCHEMA.is_valid(bounded)
+    assert fit_summary(bounded) == bounded
+    if DETAIL_OMITTED_MEMBER in bounded:
+        assert BOUNDED_MEMBER not in bounded
+        return
+    _within_caps(SUMMARY_TABLE[summary_kind(bounded)], bounded[BOUNDED_MEMBER])
+    for block in bounded[BOUNDED_MEMBER].get("rank_blocks", []):
+        assert len(block.get("partitions", [])) <= LIST_CAP
+        assert len(block.get("omitted_partitions", [])) <= LIST_CAP
+    for path, listed in _lists(bounded[BOUNDED_MEMBER]):
+        assert len(listed) <= LIST_CAP * PERIOD_CAP, path
+
+
+@pytest.mark.parametrize("vector", _VECTORS, ids=_IDS)
+def test_the_table_declares_every_field_of_a_full_result(
+    vector: dict[str, Any], fulls: dict[str, dict[str, Any]]
+) -> None:
+    full = fulls[vector["name"]]
+    declared = {bound.name for bound in SUMMARY_TABLE[summary_kind(full)]}
+    assert set(full["result"]) <= declared, set(full["result"]) - declared
+
+
+def test_the_vectors_cover_every_kind_and_the_budget() -> None:
+    kinds = {summary_kind(vector["bounded"]) for vector in _VECTORS}
+    over = [vector for vector in _VECTORS if DETAIL_OMITTED_MEMBER in vector["bounded"]]
+
+    assert kinds == set(SUMMARY_TABLE)
+    assert sorted("exclusion_counts" in vector["bounded"] for vector in over) == [
+        False,
+        True,
+    ]
+
+
+# The member counting a two-sided result's cells, by summary kind.
+_CELL_COUNTS = {
+    "compare": "period_comparison_count",
+    "sum_of": "period_sum_count",
+    "paired": "cell_count",
+}
+
+
+def test_the_same_stat_var_count_reads_cells_not_lists() -> None:
+    """The vectors hold a two-sided result whose cells pair one StatVar with itself in
+    every cell, in none and in some, and a crossed pair whose StatVar lists are whole and
+    equal while no cell pairs one StatVar with itself, so a count read off the lists
+    fails a vector."""
+    states = set()
+    for vector in _VECTORS:
+        kind = summary_kind(vector["bounded"])
+        if kind not in _CELL_COUNTS:
+            continue
+        bounded = vector["bounded"][BOUNDED_MEMBER]
+        cells, same = bounded[_CELL_COUNTS[kind]], bounded["same_stat_var_cell_count"]
+        assert 0 <= same <= cells, vector["name"]
+        states.add("all" if same == cells else "none" if same == 0 else "some")
+    crossed = next(
+        vector["bounded"][BOUNDED_MEMBER]
+        for vector in _VECTORS
+        if vector["name"] == "paired-compare-crossed-stat-vars"
+    )
+
+    assert states == {"all", "none", "some"}
+    assert len(crossed["left_stat_vars"]) == crossed["left_stat_vars_count"]
+    assert crossed["left_stat_vars"] == crossed["right_stat_vars"]
+    assert (crossed["same_stat_var_cell_count"], crossed["cell_count"]) == (0, 4)
+
+
+def test_a_minimal_header_too_large_is_refused(
+    fulls: dict[str, dict[str, Any]],
+) -> None:
+    full = _vector_full("aggregate-over-budget", fulls)
+    full["spec_id"] = "x" * SUMMARY_MAX_BYTES
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        bound_summary(full)
+    assert (excinfo.value.code, excinfo.value.loc) == ("summary_too_large", ())
+
+
+def _vector_full(name: str, fulls: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    return copy.deepcopy(fulls[name])
+
+
+def test_a_field_the_table_does_not_declare_is_not_stated(
+    fulls: dict[str, dict[str, Any]],
+) -> None:
+    full = _vector_full("aggregate-by-reporter", fulls)
+    full["result"]["new_list"] = list(range(1000))
+
+    assert "new_list" not in bound_summary(full)[BOUNDED_MEMBER]
+
+
+@pytest.mark.parametrize(
+    ("name", "change", "loc"),
+    [
+        (
+            "aggregate-by-reporter",
+            lambda result: result.update(group_summary_count=32),
+            ("result", "group_summary_count"),
+        ),
+        (
+            "aggregate-by-reporter",
+            lambda result: result["group_summaries"][3].update(value=True),
+            ("result", "group_summaries", 3, "value"),
+        ),
+        (
+            "aggregate-by-reporter",
+            lambda result: result.update(period_label=["2020"]),
+            ("result", "period_label"),
+        ),
+        (
+            "rank-limit",
+            lambda result: result["entity_ranks"][0].update(rank="1"),
+            ("result", "entity_ranks", 0, "rank"),
+        ),
+    ],
+    ids=[
+        "states-a-count",
+        "measure-not-a-number",
+        "whole-field-a-list",
+        "rank-not-int",
+    ],
+)
+def test_a_malformed_full_result_is_refused_at_its_field(
+    name: str, change: Any, loc: tuple[str | int, ...], fulls: dict[str, dict[str, Any]]
+) -> None:
+    full = _vector_full(name, fulls)
+    change(full["result"])
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        bound_summary(full)
+    assert excinfo.value.loc == loc
+
+
+class _Entry(Mapping[str, Any]):
+    """An entry that records each field read of it."""
+
+    def __init__(self, entry: Mapping[str, Any], reads: set[str]) -> None:
+        self._entry = entry
+        self._reads = reads
+
+    def __getitem__(self, name: str) -> Any:
+        self._reads.add(name)
+        return self._entry[name]
+
+    def __iter__(self) -> Iterator[str]:
+        self._reads.add("*")
+        return iter(self._entry)
+
+    def __len__(self) -> int:
+        return len(self._entry)
+
+
+def test_an_entry_left_out_is_read_only_for_its_measure(
+    fulls: dict[str, dict[str, Any]],
+) -> None:
+    full = _vector_full("aggregate-ties", fulls)
+    entries = full["result"]["group_summaries"]
+    reads: list[set[str]] = [set() for _ in entries]
+    full["result"]["group_summaries"] = tuple(
+        _Entry(entry, read) for entry, read in zip(entries, reads, strict=True)
+    )
+
+    shown = bound_summary(full)[BOUNDED_MEMBER]["group_summaries"]
+    left_out = [
+        read for entry, read in zip(entries, reads, strict=True) if entry not in shown
+    ]
+
+    assert len(left_out) == len(entries) - LIST_CAP
+    assert all(read <= {"value"} for read in left_out)
+
+
+@pytest.mark.parametrize("vector", _FITTED, ids=[v["name"] for v in _FITTED])
+def test_a_stamped_summary_past_the_ceiling_is_fitted(vector: dict[str, Any]) -> None:
+    stamped = expand(vector["stamped"])
+    fitted = fit_summary(stamped)
+
+    assert summary_bytes(stamped) > SUMMARY_MAX_BYTES
+    assert fitted == vector["fitted"]
+    assert bound_summary(stamped) == fitted
+    assert fit_summary(fitted) == fitted
+    assert check_wire_summary(fitted) == envelope_kind(fitted)
+
+
+@pytest.mark.parametrize("vector", _REFUSED, ids=[v["name"] for v in _REFUSED])
+def test_a_refused_vector_is_refused_at_its_member(vector: dict[str, Any]) -> None:
+    summary = expand(vector["summary"])
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        check_wire_summary(summary)
+    assert (excinfo.value.code, list(excinfo.value.loc)) == (
+        vector["code"],
+        vector["loc"],
+    )
+    assert _ENVELOPE_SCHEMA.is_valid(summary) == (vector["code"] != "envelope_invalid")
+
+
+def _vector_bounded(name: str) -> dict[str, Any]:
+    return copy.deepcopy(next(v for v in _VECTORS if v["name"] == name)["bounded"])
+
+
+def _drop(summary: dict[str, Any], *path: str | int) -> None:
+    *head, last = path
+    for step in head:
+        summary = summary[step]
+    del summary[last]
+
+
+def _set(summary: dict[str, Any], value: Any, *path: str | int) -> None:
+    *head, last = path
+    for step in head:
+        summary = summary[step]
+    summary[last] = value
+
+
+def _skew_shares(summary: dict[str, Any]) -> None:
+    """Move one share from the first key to the second, keeping the total."""
+    shares = summary[BOUNDED_MEMBER]["period_shares"]
+    shares[0]["key"] = shares[3]["key"]
+
+
+@pytest.mark.parametrize(
+    ("name", "change", "code", "loc"),
+    [
+        (
+            "growth",
+            lambda s: _set(s, 3, "warning_count"),
+            "envelope_invalid",
+            ("warning_count",),
+        ),
+        (
+            "growth",
+            lambda s: _drop(s, "named_cap"),
+            "envelope_invalid",
+            ("named_cap",),
+        ),
+        (
+            "rank-party-totals-long-keys",
+            lambda s: _set(s, {}, "parameters"),
+            "envelope_invalid",
+            ("parameters",),
+        ),
+        (
+            "aggregate-over-budget",
+            lambda s: _set(s, 1, "role_key_count"),
+            "envelope_invalid",
+            ("role_key_count",),
+        ),
+        (
+            "growth",
+            lambda s: s.pop(BOUNDED_MEMBER),
+            "envelope_invalid",
+            (),
+        ),
+        (
+            "growth",
+            lambda s: _set(s, 25, "list_cap"),
+            "cap_stamp_invalid",
+            ("list_cap",),
+        ),
+        (
+            "aggregate-over-budget",
+            lambda s: _set(s, {"code": "other"}, DETAIL_OMITTED_MEMBER),
+            "envelope_invalid",
+            (DETAIL_OMITTED_MEMBER,),
+        ),
+        (
+            "growth",
+            lambda s: _set(s, [], BOUNDED_MEMBER, "exclusions"),
+            "field_undeclared",
+            (BOUNDED_MEMBER, "exclusions"),
+        ),
+        (
+            "growth",
+            lambda s: _drop(s, BOUNDED_MEMBER, "observed_periods_count"),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "observed_periods_count"),
+        ),
+        (
+            "share-of-keyed",
+            lambda s: s[BOUNDED_MEMBER]["period_shares"].pop(),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "period_shares"),
+        ),
+        (
+            "rank-per-period",
+            lambda s: s[BOUNDED_MEMBER]["entity_ranks"].pop(),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 2),
+        ),
+        (
+            "rank-per-period",
+            lambda s: _set(
+                s, ["2019"], BOUNDED_MEMBER, "entity_ranks", 0, "time_period"
+            ),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "entity_ranks", 0, "time_period"),
+        ),
+        (
+            "rank-per-period",
+            lambda s: _set(
+                s, ["2019"], BOUNDED_MEMBER, "rank_blocks", 0, "time_period"
+            ),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "time_period"),
+        ),
+        (
+            "share-of-keyed",
+            _skew_shares,
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "period_shares"),
+        ),
+        (
+            "rank-partitioned-deep",
+            lambda s: s[BOUNDED_MEMBER]["entity_ranks"].pop(),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "partitions", 2),
+        ),
+        (
+            "rank",
+            lambda s: _set(s, 30, BOUNDED_MEMBER, "rank_blocks", 0, "partition_count"),
+            "partition_cut_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "partition_count"),
+        ),
+        (
+            "rank-party-totals-long-keys",
+            lambda s: s["warnings"].append("one more"),
+            "list_cut_invalid",
+            ("warnings",),
+        ),
+    ],
+    ids=[
+        "normal-states-warning-count",
+        "normal-misses-a-stamp",
+        "minimal-states-parameters",
+        "omitted-states-role-key-count",
+        "no-envelope-member",
+        "stamp-not-its-cap",
+        "detail-omitted-other-code",
+        "bounded-states-a-dropped-field",
+        "cut-list-without-its-count",
+        "keyed-shares-cut-short",
+        "per-period-block-cut-short",
+        "rank-time-period-an-array",
+        "rank-block-time-period-an-array",
+        "keyed-shares-skewed-between-keys",
+        "partition-shows-fewer-than-its-preview",
+        "unpartitioned-block-states-partitions",
+        "minimal-warnings-past-warning-count",
+    ],
+)
+def test_a_summary_off_the_rule_is_refused_at_its_member(
+    name: str, change: Any, code: str, loc: tuple[str | int, ...]
+) -> None:
+    summary = _vector_bounded(name)
+    change(summary)
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        check_wire_summary(summary)
+    assert (excinfo.value.code, excinfo.value.loc) == (code, loc)
+    if code == "envelope_invalid" and loc != (DETAIL_OMITTED_MEMBER,):
+        assert not _ENVELOPE_SCHEMA.is_valid(summary)
+
+
+@pytest.mark.parametrize(
+    ("operation", "name"),
+    [
+        (bound_result, "growth"),
+        (fit_summary, "full"),
+        (check_wire_summary, "full"),
+    ],
+    ids=["bound-a-bounded-summary", "fit-a-full-summary", "check-a-full-summary"],
+)
+def test_an_operation_refuses_an_envelope_it_does_not_take(
+    operation: Any, name: str, fulls: dict[str, dict[str, Any]]
+) -> None:
+    summary = fulls["growth"] if name == "full" else _vector_bounded(name)
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        operation(summary)
+    assert excinfo.value.code == "envelope_unexpected"
+
+
+def test_a_full_summary_stating_a_stamp_fits_no_envelope(
+    fulls: dict[str, dict[str, Any]],
+) -> None:
+    full = {**fulls["growth"], **CAP_STAMPS}
+
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        bound_summary(full)
+    assert (excinfo.value.code, excinfo.value.loc) == (
+        "envelope_invalid",
+        ("list_cap",),
+    )
+
+
+def test_the_exported_envelope_schema_embeds_whole() -> None:
+    assert "$ref" not in json.dumps(bounded_summary_schema())
+
+
+def test_a_negative_exclusion_row_count_is_refused() -> None:
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        exclusion_counts([{"reason": "party_total", "side": None, "rows": -1}])
+
+    assert excinfo.value.loc == ("exclusions", 0, "rows")
