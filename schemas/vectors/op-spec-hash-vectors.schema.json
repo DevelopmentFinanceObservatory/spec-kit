@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/DevelopmentFinanceObservatory/spec-kit/main/schemas/vectors/op-spec-hash-vectors.schema.json",
+  "title": "Op-spec hash vector suite",
+  "description": "The ops1 conformance suite for the op-spec hash, one file holding every vector: an op-spec with the ops_ hash it mints, or with the failure kind an implementation refuses it with. See vectors/op-spec/README.md.",
+  "type": "object",
+  "required": [
+    "format_version",
+    "identity_version",
+    "vectors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format_version": {
+      "const": 1
+    },
+    "identity_version": {
+      "const": "ops1"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "object",
+      "required": [
+        "name",
+        "description",
+        "classification",
+        "requires",
+        "op_spec"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "enum": [
+            "positive",
+            "negative"
+          ]
+        },
+        "requires": {
+          "description": "The op-spec features the vector needs beyond the base shape: on, the member pairing of compare and sum_of; rolling, the rolling window bounds and the populations they follow. A vector whose op-spec uses a feature at one of the grammar's paths for it, a top-level on or rolling or the rolling of a threshold in predicates, requires that feature. The fixed-window twins of the rolling vectors (growth-fixed-window, rank-fixed-window, and filter-fixed-predicates) require rolling too, though their op-specs carry no rolling member, since they pin that a fixed window keeps its hash beside the rolling forms.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "on",
+              "rolling"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "op_spec": {
+          "type": "object",
+          "required": [
+            "verb"
+          ],
+          "properties": {
+            "verb": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "classification": {
+              "const": "positive"
+            },
+            "requires": true,
+            "op_spec": true,
+            "expected_canonical": {
+              "description": "The canonical JCS text of the op-spec's ops1 preimage, where the vector states it; expected_op_spec_hash is taken over its UTF-8 bytes.",
+              "type": "string",
+              "minLength": 2
+            },
+            "expected_op_spec_hash": {
+              "type": "string",
+              "pattern": "^ops_[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "expected_op_spec_hash"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "classification": {
+              "const": "negative"
+            },
+            "requires": true,
+            "op_spec": true,
+            "expected_failure_kind": {
+              "description": "The failure kind an implementation refuses the op-spec with: schema_violation for a document the op-spec schema refuses, duplicate_member for a document the schema accepts whose group_by or predicates repeat a member, refused when the hash is minted.",
+              "enum": [
+                "schema_violation",
+                "duplicate_member"
+              ]
+            }
+          },
+          "required": [
+            "expected_failure_kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

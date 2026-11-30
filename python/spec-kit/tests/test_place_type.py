@@ -175,3 +175,12 @@ def test_typed_roles_and_column_names() -> None:
     )
     assert place_type.type_column("observationAbout") == "observationAbout_type"
     assert {"Country", "EurostatNUTS1", "City"} <= place_type.PLACE_LEVELS
+
+
+def test_each_kind_token_names_the_end_of_its_party_column() -> None:
+    # A mint asked for token `t` fills `{role}_t`: the kind, class, and whole columns.
+    role = "financingProvider"
+    helpers = (place_type.kind_column, place_type.class_column, place_type.whole_column)
+    for helper, token in zip(helpers, place_type.KIND_COLUMN_TOKENS, strict=True):
+        assert helper(role).endswith(f"_{token}"), token
+        assert enrichment_role(helper(role), roles=[role]) == role

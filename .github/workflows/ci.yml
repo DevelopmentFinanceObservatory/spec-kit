@@ -137,7 +137,7 @@ jobs:
         run: uv run tools/validate_flow_role_axes.py
 
       - name: Test the registry validator
-        run: uv run --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
+        run: uv run --with jsonschema --with pyarrow --with pytest --with rfc8785 pytest tools/tests -q
 
       - name: Validate identity vectors
         run: uv run tools/validate_vectors.py
@@ -147,6 +147,9 @@ jobs:
 
       - name: Validate unit vectors
         run: uv run tools/validate_unit_vectors.py
+
+      - name: Validate op-spec hash vectors
+        run: uv run tools/validate_op_spec_vectors.py
 
       - name: Validate provenance docs vectors
         run: uv run tools/validate_provenance_docs_vectors.py

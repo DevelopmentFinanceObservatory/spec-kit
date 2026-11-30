@@ -74,4 +74,10 @@ uv run tools/capture_client_contract.py record --cloud-run-token
 uv run tools/validate_unit_vectors.py
 ```
 
+`validate_op_spec_vectors.py` validates `vectors/op-spec/hash-vectors.json` against `schemas/vectors/op-spec-hash-vectors.schema.json`, and checks what the schema cannot express: no object repeats a key, names are unique, both classifications and every feature and failure kind the schema names have a vector, no number is `NaN` or infinite, an op-spec that uses a feature at one of the grammar's paths for it (a top-level `on` or `rolling`, or `predicates[*].rolling`) requires it, each stated `expected_canonical` is UTF-8 text in JCS form whose `verb`, `frame_ref`, and `identity_version` match the vector's and hashes to its `expected_op_spec_hash`, and the mirror under `python/spec-kit` is byte-identical. It does not import `dfo_spec_kit` or canonicalise an op-spec. Also a PEP 723 script:
+
+```bash
+uv run tools/validate_op_spec_vectors.py
+```
+
 The `registry` job in `.github/workflows/ci.yml` runs all of them and `pytest tools/tests`. It runs on every pull request into `dev` or `main` and on every push to either branch. A draft pull request runs no jobs until it is marked ready for review.

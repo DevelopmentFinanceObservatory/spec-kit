@@ -58,8 +58,9 @@ FACET_IDENTITY_COLUMNS: tuple[str, ...] = tuple(
 # column (two positions sharing one name), which any `dict(zip(columns,
 # row))` consumer would then collapse into one -- refused in
 # `normalize_role_keys` rather than left for a downstream consumer to
-# discover.
-_RESERVED_COLUMN_NAMES: frozenset[str] = frozenset(
+# discover. A consumer that tells role columns from reserved ones reads this
+# set, so a column added here reaches it without a second list to edit.
+RESERVED_COLUMNS: frozenset[str] = frozenset(
     (
         STAT_VAR_COLUMN,
         TIME_PERIOD_COLUMN,
@@ -227,7 +228,7 @@ def normalize_role_keys(role_keys: Iterable[str]) -> tuple[str, ...]:
             )
         reject_lone_surrogates(raw_key)
         key = unicodedata.normalize("NFC", raw_key)
-        if key in _RESERVED_COLUMN_NAMES:
+        if key in RESERVED_COLUMNS:
             raise FrameError(
                 "schema_violation",
                 f"role key {raw_key!r} collides with the reserved column name {key!r}",
@@ -271,7 +272,7 @@ def derive_columns(
 def _is_derived_columns(columns: Sequence[str]) -> bool:
     """Whether `columns` is a column order `derive_columns` gives for the
     role columns it holds, with or without `reporting_organisation`."""
-    roles = [column for column in columns if column not in _RESERVED_COLUMN_NAMES]
+    roles = [column for column in columns if column not in RESERVED_COLUMNS]
     return tuple(columns) == derive_columns(
         roles, reporting_organisation=REPORTING_ORGANISATION_COLUMN in columns
     )

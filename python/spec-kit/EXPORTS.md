@@ -89,6 +89,7 @@ modules = [
   "dfo_spec_kit.currency",
   "dfo_spec_kit.identity",
   "dfo_spec_kit.models",
+  "dfo_spec_kit.op_spec_vectors",
   "dfo_spec_kit.place_type",
   "dfo_spec_kit.registry",
   "dfo_spec_kit.units",
@@ -632,6 +633,36 @@ kind = "function"
 stability = "provisional"
 reason = "two independent consumers"
 
+# --- dfo_spec_kit.op_spec_vectors --------------------------------------
+# The op-spec hash conformance vectors; see vectors/op-spec/README.md.
+
+[[export]]
+name = "OpSpecHashVector"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "model"
+stability = "provisional"
+reason = "bundled-data"
+
+[[export]]
+name = "load_op_spec_hash_vectors"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "function"
+stability = "provisional"
+reason = "bundled-data"
+
+[[export]]
+name = "OpSpecFeature"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "alias"
+stability = "provisional"
+reason = "bundled-data"
+
+[[export]]
+name = "FailureKind"
+module = "dfo_spec_kit.op_spec_vectors"
+kind = "alias"
+stability = "provisional"
+reason = "bundled-data"
 ```
 
 ## Excluded models

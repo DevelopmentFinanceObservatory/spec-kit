@@ -76,6 +76,11 @@ class TestDeriveColumns:
     def test_facet_identity_columns_are_measurement_method_then_provenance(self):
         assert grammar.FACET_IDENTITY_COLUMNS == ("measurementMethod", "provenance")
 
+    def test_reserved_columns_are_every_column_derive_columns_fixes(self):
+        derived = grammar.derive_columns(["provider"], reporting_organisation=True)
+        assert set(derived) - grammar.RESERVED_COLUMNS == {"provider"}
+        assert set(derived) >= grammar.RESERVED_COLUMNS
+
     def test_status_is_always_last(self):
         assert grammar.derive_columns(["a", "b", "c"])[-1] == "status"
 

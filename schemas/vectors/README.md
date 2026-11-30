@@ -328,3 +328,7 @@ The suite uses real refs, typed and untyped. `PersonPerSquareKilometer`, `Kilogr
 | `parse-un-local-currency-is-other`                   | parse          | A local-currency ref names no currency code, so it is not money.                                                     |
 | `parse-un-usd-prices-unstated`                       | parse          | The UN unit CR_USD names US dollars and leaves prices unstated.                                                      |
 | `parse-unknown-ref-is-other`                         | parse          | A ref the registry does not declare is other.                                                                        |
+
+## Op-spec hash vectors
+
+`vectors/op-spec/hash-vectors.json` holds the `ops1` conformance suite for the op-spec hash in one file, validated against `schemas/vectors/op-spec-hash-vectors.schema.json` by `tools/validate_op_spec_vectors.py`. `vectors/op-spec/README.md` describes its fields, the `requires` features, and the failure kinds.
