@@ -29,6 +29,12 @@ from typing import Literal, cast, get_args
 
 from dfo_spec_kit.currency import is_currency_code
 from dfo_spec_kit.identity import canonicalize
+from dfo_spec_kit.place_type import (
+    class_column,
+    kind_column,
+    type_column,
+    whole_column,
+)
 
 STAT_VAR_COLUMN = "stat_var"
 TIME_PERIOD_COLUMN = "time_period"
@@ -266,6 +272,30 @@ def derive_columns(
         *((REPORTING_ORGANISATION_COLUMN,) if reporting_organisation else ()),
         STATUS_COLUMN,
     )
+
+
+# The enrichment columns of a role, each named `<role><suffix>`. A
+# frame-layout writer leaves a cell empty where it holds no value for the
+# place, and a role cell may not be empty, so a reader fills it
+# (`columnar.fill_empty_enrichment`). A category cell and an ISO code cell
+# read `dfo_spec_kit.place_type.UNTYPED`; a whole cell reads
+# `dfo_spec_kit.place_type.NOT_WHOLE_CELL`; and a label cell reads the
+# role's own cell, so a label column keeps two members apart.
+# `dfo_spec_kit.place_type` names the type, kind, class and whole columns:
+# each helper there returns `<role><suffix>`, so the empty role gives the
+# suffix alone.
+ENRICHMENT_CATEGORY_SUFFIXES: tuple[str, ...] = tuple(
+    column("") for column in (type_column, kind_column, class_column)
+)
+ENRICHMENT_WHOLE_SUFFIX = whole_column("")
+ENRICHMENT_CODE_SUFFIXES: tuple[str, ...] = ("_iso2", "_iso3")
+ENRICHMENT_LABEL_SUFFIX = "_label"
+ENRICHMENT_SUFFIXES: tuple[str, ...] = (
+    *ENRICHMENT_CATEGORY_SUFFIXES,
+    ENRICHMENT_WHOLE_SUFFIX,
+    *ENRICHMENT_CODE_SUFFIXES,
+    ENRICHMENT_LABEL_SUFFIX,
+)
 
 
 def _is_derived_columns(columns: Sequence[str]) -> bool:

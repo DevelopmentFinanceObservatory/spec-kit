@@ -33,6 +33,7 @@ from dfo_frame_grammar.columnar import (
     call_kernel,
     collation_keys,
     collation_sort_keys,
+    fill_empty_enrichment,
     map_units,
     scalar_kernel,
     unit_cells,
@@ -57,6 +58,7 @@ from dfo_frame_grammar.frame import (
 )
 from dfo_frame_grammar.grammar import (
     DEFLATION_BASES,
+    ENRICHMENT_SUFFIXES,
     FACET_IDENTITY_COLUMNS,
     FRAME_VERSION,
     REPORTING_ORGANISATION_COLUMN,
@@ -95,6 +97,7 @@ __all__ = [
     "ANCHOR_RULE",
     "ANCHOR_SHARE",
     "DEFLATION_BASES",
+    "ENRICHMENT_SUFFIXES",
     "FACET_IDENTITY_COLUMNS",
     "FRAME_GRAMMAR_VERSION",
     "FRAME_VERSION",
@@ -129,6 +132,7 @@ __all__ = [
     "collation_keys",
     "collation_sort_keys",
     "derive_columns",
+    "fill_empty_enrichment",
     "frame_sha256",
     "latest_anchor",
     "map_units",

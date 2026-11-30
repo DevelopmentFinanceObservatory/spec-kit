@@ -28,7 +28,7 @@ import sys
 # graph rather than the implementation details of Arrow's import graph.
 _DECLARED_DEPENDENCIES = (
     "import pyarrow\nimport pyarrow.compute\nimport pyarrow.csv\n"
-    "import dfo_spec_kit.identity\nimport rfc8785\n"
+    "import dfo_spec_kit.identity\nimport dfo_spec_kit.place_type\nimport rfc8785\n"
 )
 _ALLOWED_TOP_LEVEL_MODULES = frozenset({"dfo_frame_grammar"})
 

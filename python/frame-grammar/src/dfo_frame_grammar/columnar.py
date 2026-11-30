@@ -9,13 +9,15 @@ frame construction does.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping, Sequence
+import unicodedata
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
 from dfo_spec_kit.identity import canonicalize
+from dfo_spec_kit.place_type import NOT_WHOLE_CELL, TYPED_ROLES, UNTYPED, WHOLE_CELL
 
 from dfo_frame_grammar import grammar
 from dfo_frame_grammar._unit_codec import (
@@ -31,6 +33,7 @@ __all__ = [
     "call_kernel",
     "collation_keys",
     "collation_sort_keys",
+    "fill_empty_enrichment",
     "map_units",
     "scalar_kernel",
     "unit_cells",
@@ -69,6 +72,223 @@ def scalar_kernel(name: str, *args: object, **kwargs: object) -> pa.Scalar:
 
 def _combined(values: pa.Array | pa.ChunkedArray) -> pa.Array:
     return values.combine_chunks() if isinstance(values, pa.ChunkedArray) else values
+
+
+def _is_text_type(data_type: pa.DataType) -> bool:
+    """Whether a column of `data_type` holds text, the type a role column
+    takes: string, large string, string view, or a dictionary of them."""
+    if pa.types.is_dictionary(data_type):
+        return _is_text_type(data_type.value_type)
+    return (
+        pa.types.is_string(data_type)
+        or pa.types.is_large_string(data_type)
+        or pa.types.is_string_view(data_type)
+    )
+
+
+def _normalize_schema_names(table: pa.Table) -> dict[str, str]:
+    """Return NFC-normalised source names, refusing collisions."""
+    raw_by_norm: dict[str, str] = {}
+    for raw_name in table.schema.names:
+        norm = (
+            raw_name
+            if unicodedata.is_normalized("NFC", raw_name)
+            else unicodedata.normalize("NFC", raw_name)
+        )
+        if norm in raw_by_norm and raw_by_norm[norm] != raw_name:
+            raise FrameError(
+                "schema_violation",
+                f"column names {raw_name!r} and {raw_by_norm[norm]!r} "
+                "collide after NFC normalisation",
+            )
+        if norm in raw_by_norm:
+            raise FrameError("schema_violation", f"duplicate column name {raw_name!r}")
+        raw_by_norm[norm] = raw_name
+    return raw_by_norm
+
+
+def _enrichment_parts(column: str) -> tuple[str, str]:
+    """The role and the suffix of the enrichment column `column`."""
+    for suffix in grammar.ENRICHMENT_SUFFIXES:
+        role = column.removesuffix(suffix)
+        if role and role != column:
+            return role, suffix
+    raise FrameError(
+        "schema_violation",
+        f"column {column!r} ends in none of the enrichment suffixes "
+        f"{grammar.ENRICHMENT_SUFFIXES!r}",
+    )
+
+
+def _text_column(
+    table: pa.Table, raw_by_norm: Mapping[str, str], name: str, *, what: str
+) -> pa.ChunkedArray:
+    """The column of `table` whose NFC-normalised name is `name`
+    (`raw_by_norm` maps each normalised name to the raw one), refused unless
+    it holds text or only nulls. `what` names the column's part in the
+    refusal: "enrichment column" or "role column"."""
+    if name not in raw_by_norm:
+        raise FrameError("schema_violation", f"table has no {what} {name!r}")
+    values = table.column(raw_by_norm[name])
+    if not (_is_text_type(values.type) or pa.types.is_null(values.type)):
+        raise FrameError(
+            "schema_violation",
+            f"{what} {name!r} must be a string, got arrow type {values.type!r}",
+        )
+    return values
+
+
+def _empty(values: pa.Array | pa.ChunkedArray) -> pa.Array | pa.ChunkedArray:
+    """Whether each cell of the text `values` is null or the empty string."""
+    result = call_kernel(
+        "or_kleene",
+        call_kernel("is_null", values),
+        call_kernel("equal", values, pa.scalar("", values.type)),
+    )
+    assert isinstance(result, pa.Array | pa.ChunkedArray)
+    return result
+
+
+def _any(values: pa.Array | pa.ChunkedArray) -> bool:
+    return bool(scalar_kernel("any", values).as_py())
+
+
+def fill_empty_enrichment(
+    table: pa.Table,
+    *,
+    columns: Iterable[str],
+    place_roles: Collection[str] = TYPED_ROLES,
+) -> pa.Table:
+    """`table` with each null or empty cell of the enrichment `columns`
+    filled, so that `build_frame_from_arrow` can take them as role keys.
+
+    Each column is named `<role><suffix>` (`grammar.ENRICHMENT_SUFFIXES`).
+    An empty `<role>_type`, `<role>_party_kind`, `<role>_party_class`,
+    `<role>_iso2` or `<role>_iso3` cell reads `dfo_spec_kit.place_type.UNTYPED`,
+    and an empty `<role>_party_whole` cell reads
+    `dfo_spec_kit.place_type.NOT_WHOLE_CELL` (`false`), since that column
+    holds `true` and `false` and nothing else; a non-empty whole cell holding
+    anything else is refused. An ISO column holds codes, and a place with no
+    code has none to give it, so the empty cells of several places share one
+    `UNTYPED` group: a group-by over the ISO column merges them. dfo-apis
+    refuses such a group-by with `role_ambiguous`, so the label column, which
+    keeps the places apart, is the one to group by.
+
+    An empty `<role>_label` cell reads the same row's `<role>` cell wherever
+    that cell holds a value, for any role: a place's own ref, as the graph
+    names a node with no display name by its dcid, or a lender's own code. A
+    label takes the role cell because it names its members: two lenders, or
+    two places, with no label stay two groups in a step over the column.
+    Where the role cell is null or empty too, `place_roles` decides (by
+    default `dfo_spec_kit.place_type.TYPED_ROLES`, NFC-normalised on entry):
+    the row of a role in it is refused, since every place has a ref, and the
+    row of any other role, a null facet such as `measurementMethod`, reads
+    `UNTYPED`.
+
+    Column names resolve NFC-normalised, as `build_frame_from_arrow` resolves
+    them, so a name in `columns` finds the table's column in either form.
+
+    Each column is filled on its own, from the role columns of the `table`
+    passed in, so any order of `columns` gives the same result. A
+    filled column keeps its position, field name and chunks. A string or
+    large string column keeps its type, and one with no null or empty cell
+    comes back as the same Arrow array; a table whose columns are all such
+    comes back as `table` itself. A dictionary, string view or null-typed
+    column always comes back as a string column, whether or not it held an
+    empty cell.
+
+    A column of any other type is refused, as `build_frame_from_arrow`
+    refuses it as a role column, whether or not it holds an empty cell.
+
+    Raises:
+        TypeError: `columns` or `place_roles` is a bare `str`, which would
+            read as its characters.
+        FrameError: `schema_violation` for a column `table` lacks, column
+            names that repeat after NFC normalisation, a name with no
+            enrichment suffix, a label column whose role column `table` lacks,
+            a column or role column that holds neither text nor only nulls,
+            a label cell to fill whose place role cell is null or empty, or a
+            `_party_whole` cell other than `true`, `false` or an empty one.
+    """
+    if isinstance(columns, str):
+        raise TypeError("columns must be an iterable of column names, not a str")
+    if isinstance(place_roles, str):
+        raise TypeError("place_roles must be a collection of role names, not a str")
+    place_roles = frozenset(unicodedata.normalize("NFC", r) for r in place_roles)
+    source = table
+    raw_by_norm = _normalize_schema_names(source)
+    for name in dict.fromkeys(unicodedata.normalize("NFC", c) for c in columns):
+        role, suffix = _enrichment_parts(name)
+        values = _text_column(source, raw_by_norm, name, what="enrichment column")
+        recast = not (
+            pa.types.is_string(values.type) or pa.types.is_large_string(values.type)
+        )
+        if recast:
+            values = values.cast(pa.string())
+        empties = [_empty(chunk) for chunk in values.chunks]
+        raw_name = raw_by_norm[name]
+        if suffix == grammar.ENRICHMENT_WHOLE_SUFFIX:
+            _refuse_other_whole_cells(name, values, empties)
+        if not any(_any(empty) for empty in empties):
+            if recast:
+                table = _set_column(table, raw_name, values)
+            continue
+        if suffix == grammar.ENRICHMENT_WHOLE_SUFFIX:
+            constant = pa.scalar(NOT_WHOLE_CELL, values.type)
+        else:
+            constant = pa.scalar(UNTYPED, values.type)
+        # A label reads its role column only once it has a cell to fill.
+        ref = (
+            _text_column(source, raw_by_norm, role, what="role column")
+            if suffix == grammar.ENRICHMENT_LABEL_SUFFIX
+            else None
+        )
+        filled = []
+        offset = 0
+        for chunk, empty in zip(values.chunks, empties, strict=True):
+            fill: pa.Array | pa.Scalar = constant
+            if ref is not None:
+                refs = _combined(ref.slice(offset, len(chunk))).cast(values.type)
+                no_ref = _empty(refs)
+                if role not in place_roles:
+                    fill = array_kernel("if_else", no_ref, constant, refs)
+                elif _any(call_kernel("and_kleene", empty, no_ref)):
+                    raise FrameError(
+                        "schema_violation",
+                        f"enrichment column {name!r} has an empty cell on a row "
+                        f"whose place role column {role!r} is empty, so no ref "
+                        "fills it",
+                    )
+                else:
+                    fill = refs
+            filled.append(array_kernel("if_else", empty, fill, chunk))
+            offset += len(chunk)
+        table = _set_column(table, raw_name, pa.chunked_array(filled, type=values.type))
+    return table
+
+
+def _refuse_other_whole_cells(
+    name: str, values: pa.ChunkedArray, empties: list[pa.Array | pa.ChunkedArray]
+) -> None:
+    """Refuse a `_party_whole` cell that is neither empty, `WHOLE_CELL` nor
+    `NOT_WHOLE_CELL`."""
+    allowed = pa.array([WHOLE_CELL, NOT_WHOLE_CELL], values.type)
+    for chunk, empty in zip(values.chunks, empties, strict=True):
+        known = call_kernel("is_in", chunk, value_set=allowed)
+        if _any(call_kernel("invert", call_kernel("or_kleene", empty, known))):
+            raise FrameError(
+                "schema_violation",
+                f"enrichment column {name!r} holds a cell other than "
+                f"{WHOLE_CELL!r}, {NOT_WHOLE_CELL!r} or an empty one",
+            )
+
+
+def _set_column(
+    table: pa.Table, name: str, values: pa.Array | pa.ChunkedArray
+) -> pa.Table:
+    index = table.schema.get_field_index(name)
+    field = table.schema.field(index).with_type(values.type)
+    return table.set_column(index, field, values)
 
 
 @dataclass(frozen=True, slots=True)

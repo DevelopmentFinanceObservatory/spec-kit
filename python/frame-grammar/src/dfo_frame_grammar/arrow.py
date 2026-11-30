@@ -18,54 +18,18 @@ from dfo_frame_grammar._unit_codec import (
     _unit_type,
 )
 from dfo_frame_grammar.columnar import (
+    _any,
+    _combined,
+    _is_text_type,
+    _normalize_schema_names,
     _sort_and_check,
     array_kernel,
     map_units,
-    scalar_kernel,
 )
 from dfo_frame_grammar.frame import Frame, canonical_frame_schema
 from dfo_frame_grammar.grammar import FrameError
 
 __all__ = ["build_frame_from_arrow", "read_frame_csv"]
-
-
-def _normalize_schema_names(table: pa.Table) -> dict[str, str]:
-    """Return NFC-normalised source names, refusing collisions."""
-    raw_by_norm: dict[str, str] = {}
-    for raw_name in table.schema.names:
-        norm = (
-            raw_name
-            if unicodedata.is_normalized("NFC", raw_name)
-            else unicodedata.normalize("NFC", raw_name)
-        )
-        if norm in raw_by_norm and raw_by_norm[norm] != raw_name:
-            raise FrameError(
-                "schema_violation",
-                f"column names {raw_name!r} and {raw_by_norm[norm]!r} "
-                "collide after NFC normalisation",
-            )
-        if norm in raw_by_norm:
-            raise FrameError("schema_violation", f"duplicate column name {raw_name!r}")
-        raw_by_norm[norm] = raw_name
-    return raw_by_norm
-
-
-def _combined(array: pa.ChunkedArray) -> pa.Array:
-    return array.combine_chunks()
-
-
-def _is_text_type(data_type: pa.DataType) -> bool:
-    if pa.types.is_dictionary(data_type):
-        return _is_text_type(data_type.value_type)
-    return (
-        pa.types.is_string(data_type)
-        or pa.types.is_large_string(data_type)
-        or pa.types.is_string_view(data_type)
-    )
-
-
-def _any(value: pa.Array | pa.ChunkedArray) -> bool:
-    return bool(scalar_kernel("any", value).as_py())
 
 
 def _normalise_text(

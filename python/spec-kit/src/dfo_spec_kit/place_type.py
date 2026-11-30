@@ -36,8 +36,9 @@ row's `PartyClass`: `official` or `private` (a foundation, a national lottery) f
 `residual` for a residual, and for a total the one class every party it holds shares. It is
 empty, so `UNTYPED`, for a total holding more than one class. `{role}_party_whole`
 (`whole_column`) is `WHOLE_CELL` on a total that holds a whole population in the row's dataset
-and year, such as "Official Donors, Total", and `false` on every other row. Two whole totals on
-one axis hold disjoint party classes, so a sum across a role of whole totals alone adds them.
+and year, such as "Official Donors, Total", and `NOT_WHOLE_CELL` on every other row. Two whole
+totals on one axis hold disjoint party classes, so a sum across a role of whole totals alone adds
+them.
 """
 
 from __future__ import annotations
@@ -95,8 +96,12 @@ TOTAL_KIND: PartyKind = "total"
 PartyClass = Literal["official", "private", "residual"]
 PRIVATE_CLASS: PartyClass = "private"
 
+# The `{role}_party_whole` cell of every row that is not a whole total, and the fill for an
+# empty one: the column holds `WHOLE_CELL` or this and nothing else.
+NOT_WHOLE_CELL = "false"
+
 # The `{role}_party_whole` cell of a total holding a whole population; every other row's is
-# `false`.
+# `NOT_WHOLE_CELL`.
 WHOLE_CELL = "true"
 
 _ENRICHMENT_SUFFIXES = ("_type", "_party_kind", "_party_class", "_party_whole")
