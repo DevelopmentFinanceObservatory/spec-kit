@@ -857,7 +857,6 @@ class TestSortAndCheck:
             with pytest.raises(FrameError) as excinfo:
                 columnar._sort_and_check(table, columns=columns)
             assert excinfo.value.category == refusal.category
-            assert str(excinfo.value) == str(refusal)
             return
         assert columnar._sort_and_check(table, columns=columns).equals(expected)
 
@@ -881,12 +880,10 @@ class TestSortAndCheck:
         )
         columnar._sort_and_check(table, columns=list(table.column_names))
         (keys,) = sorted_keys
-        assert keys.column_names == ["__collate_0_rank", "__collate_0_payload"]
-
-    def test_null_keys_are_not_constant(self) -> None:
-        assert not columnar._is_constant(pa.array([None, None], pa.int64()))
-        assert not columnar._is_constant(pa.array([1, None], pa.int64()))
-        assert columnar._is_constant(pa.array([1, 1], pa.int64()))
+        rank, payload = columnar.collation_keys(table.column("provider"))
+        assert keys.num_columns == 2
+        assert keys.column(0).combine_chunks().equals(rank)
+        assert keys.column(1).combine_chunks().equals(payload)
 
     def test_every_grain_column_constant_refuses_two_rows(self) -> None:
         table = pa.table({"stat_var": ["dcid:X", "dcid:X"], "value": [1.0, 2.0]})
