@@ -275,13 +275,12 @@ def _slots(cards: list[str], held: list[str | None]) -> list[str | None]:
     return [cards[i] if i < len(cards) else None for i in range(count)]
 
 
-_CANVAS_MAX_CARDS = 24
+# The request body's limit on cards, checked before anything about the share.
+_REQUEST_MAX_CARDS = 24
 
 
 def _card_count_fits(kind: str, cards: list[str]) -> bool:
-    if kind == "card":
-        return len(cards) == 1
-    return len(cards) <= _CANVAS_MAX_CARDS
+    return kind != "card" or len(cards) == 1
 
 
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
@@ -304,15 +303,20 @@ def _state(share: dict[str, Any]) -> dict[str, Any]:
 
 def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     shares: dict[str, dict[str, Any]] = {}
+    taken_down: set[str] = set()
     outcomes: list[dict[str, Any]] = []
     for step in steps:
         op = step["op"]
+        tokenless = op == "share" and step.get("tokenless", False)
+        if not tokenless and len(step.get("cards", [])) > _REQUEST_MAX_CARDS:
+            outcomes.append({"error": "request_invalid"})
+            continue
         if op == "share":
             kind = step.get("kind", "card")
-            tokenless = step.get("tokenless", False)
             if not tokenless and not _card_count_fits(kind, step["cards"]):
                 outcomes.append({"error": "request_invalid"})
                 continue
+            taken_down.discard(step["share"])
             share = shares[step["share"]] = {
                 "kind": kind,
                 "latest": step["latest"],
@@ -323,7 +327,15 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         share = shares.get(step["share"])
         if share is None:
-            outcomes.append({"error": "not_found"})
+            # A share taken down answers a repeated delete by its token's holder.
+            if (
+                op == "unshare"
+                and step["share"] in taken_down
+                and step.get("write_token") == "held"
+            ):
+                outcomes.append({"removed": True})
+            else:
+                outcomes.append({"error": "not_found"})
             continue
         try:
             if op in ("replace", "unshare"):
@@ -336,6 +348,7 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 share["slots"] = _slots(step["cards"], share["slots"])
             if op == "unshare":
                 del shares[step["share"]]
+                taken_down.add(step["share"])
                 outcomes.append({"removed": True})
                 continue
         except RuleError as error:
