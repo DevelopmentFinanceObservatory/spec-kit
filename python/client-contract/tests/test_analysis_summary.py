@@ -33,6 +33,7 @@ from dfo_client_contract.analysis_summary import (
     bound_summary,
     check_wire_summary,
     envelope_kind,
+    exclusion_counts,
     fit_summary,
     summary_bytes,
     summary_kind,
@@ -372,6 +373,12 @@ def _set(summary: dict[str, Any], value: Any, *path: str | int) -> None:
     summary[last] = value
 
 
+def _skew_shares(summary: dict[str, Any]) -> None:
+    """Move one share from the first key to the second, keeping the total."""
+    shares = summary[BOUNDED_MEMBER]["period_shares"]
+    shares[0]["key"] = shares[3]["key"]
+
+
 @pytest.mark.parametrize(
     ("name", "change", "code", "loc"),
     [
@@ -442,6 +449,28 @@ def _set(summary: dict[str, Any], value: Any, *path: str | int) -> None:
             (BOUNDED_MEMBER, "rank_blocks", 2),
         ),
         (
+            "rank-per-period",
+            lambda s: _set(
+                s, ["2019"], BOUNDED_MEMBER, "entity_ranks", 0, "time_period"
+            ),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "entity_ranks", 0, "time_period"),
+        ),
+        (
+            "rank-per-period",
+            lambda s: _set(
+                s, ["2019"], BOUNDED_MEMBER, "rank_blocks", 0, "time_period"
+            ),
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "time_period"),
+        ),
+        (
+            "share-of-keyed",
+            _skew_shares,
+            "list_cut_invalid",
+            (BOUNDED_MEMBER, "period_shares"),
+        ),
+        (
             "rank-partitioned-deep",
             lambda s: s[BOUNDED_MEMBER]["entity_ranks"].pop(),
             "list_cut_invalid",
@@ -472,6 +501,9 @@ def _set(summary: dict[str, Any], value: Any, *path: str | int) -> None:
         "cut-list-without-its-count",
         "keyed-shares-cut-short",
         "per-period-block-cut-short",
+        "rank-time-period-an-array",
+        "rank-block-time-period-an-array",
+        "keyed-shares-skewed-between-keys",
         "partition-shows-fewer-than-its-preview",
         "unpartitioned-block-states-partitions",
         "minimal-warnings-past-warning-count",
@@ -524,3 +556,10 @@ def test_a_full_summary_stating_a_stamp_fits_no_envelope(
 
 def test_the_exported_envelope_schema_embeds_whole() -> None:
     assert "$ref" not in json.dumps(bounded_summary_schema())
+
+
+def test_a_negative_exclusion_row_count_is_refused() -> None:
+    with pytest.raises(MalformedSummaryError) as excinfo:
+        exclusion_counts([{"reason": "party_total", "side": None, "rows": -1}])
+
+    assert excinfo.value.loc == ("exclusions", 0, "rows")

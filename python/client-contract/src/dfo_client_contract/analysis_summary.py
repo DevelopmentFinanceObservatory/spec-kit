@@ -825,6 +825,7 @@ def check_wire_summary(summary: Mapping[str, Any]) -> EnvelopeKind:
         if kind == "normal":
             _check_normal(summary)
         elif kind == "minimal":
+            _check_exclusion_counts(summary["exclusion_counts"])
             _check_minimal_warnings(summary["warnings"], summary["warning_count"])
     except _MalformedError as exc:
         raise MalformedSummaryError(exc.loc, exc.message, code=exc.code) from None
@@ -897,7 +898,7 @@ def exclusion_counts(exclusions: object) -> list[dict[str, Any]]:
         if not isinstance(reason, str) or not (side is None or isinstance(side, str)):
             raise MalformedSummaryError(loc, "an exclusion names its reason and side")
         try:
-            counted = _integer(exclusion.get("rows"), (*loc, "rows"))
+            counted = _row_count(exclusion.get("rows"), (*loc, "rows"))
         except _MalformedError as exc:
             raise MalformedSummaryError(exc.loc, exc.message) from None
         rows[reason, side] = rows.get((reason, side), 0) + counted
@@ -986,6 +987,13 @@ def _integer(value: object, loc: tuple[str | int, ...]) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise _MalformedError(loc, "the value is an integer")
     return value
+
+
+def _row_count(value: object, loc: tuple[str | int, ...]) -> int:
+    count = _integer(value, loc)
+    if count < 0:
+        raise _MalformedError(loc, "a count of rows is an integer of at least 0")
+    return count
 
 
 def _text(value: object, loc: tuple[str | int, ...]) -> str:
@@ -1554,6 +1562,12 @@ def _count(value: object, loc: tuple[str | int, ...]) -> int:
     return value
 
 
+def _period(value: object, loc: tuple[str | int, ...]) -> str:
+    if not isinstance(value, str):
+        raise _MalformedError(loc, "a time period is a string", "list_cut_invalid")
+    return value
+
+
 def _check_held(bounded: Mapping[str, Any], name: str, count: str, cap: int) -> None:
     """Refuse `name` unless it is stated with `count` and holds `min(count, cap)`
     entries."""
@@ -1577,6 +1591,11 @@ def _check_held(bounded: Mapping[str, Any], name: str, count: str, cap: int) -> 
         )
 
 
+def _key_token(key: object) -> str:
+    """A key as a hashable token: its JSON text."""
+    return json.dumps(key, sort_keys=True, default=str)
+
+
 def _check_key_periods(bounded: Mapping[str, Any], bound: FieldBound) -> None:
     """Refuse a share_of's shares unless, keyed, they are those of `min(key_count,
     LIST_CAP)` keys, each `min(count, PERIOD_CAP)` of its `key_share_counts` count, or,
@@ -1593,11 +1612,25 @@ def _check_key_periods(bounded: Mapping[str, Any], bound: FieldBound) -> None:
                 "list_cut_invalid",
             )
         expected = 0
+        per_key: dict[str, int] = {}
         for position, entry in enumerate(counts):
             loc = ("key_share_counts", position, "count")
             if not isinstance(entry, Mapping):
                 raise _MalformedError(loc[:2], "a key's share count is an object")
-            expected += min(_count(entry.get("count"), loc), PERIOD_CAP)
+            capped = min(_count(entry.get("count"), loc), PERIOD_CAP)
+            expected += capped
+            per_key[_key_token(entry.get("key"))] = capped
+        shown: dict[str, int] = {}
+        for share in shares:
+            token = _key_token(share.get("key") if isinstance(share, Mapping) else None)
+            shown[token] = shown.get(token, 0) + 1
+        if shown != {token: n for token, n in per_key.items() if n}:
+            raise _MalformedError(
+                (bound.name,),
+                f"{bound.name} holds each key's shares up to its key_share_counts "
+                f"count cut to {PERIOD_CAP}",
+                "list_cut_invalid",
+            )
     else:
         expected = min(_count(bounded.get(bound.count), (bound.count,)), LIST_CAP)
     if len(shares) != expected:
@@ -1621,7 +1654,10 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
     by_period: dict[object, list[int]] = {}
     for position in range(len(ranks)):
         period = (
-            _field(ranks, "entity_ranks", position, "time_period")
+            _period(
+                _field(ranks, "entity_ranks", position, "time_period"),
+                ("entity_ranks", position, "time_period"),
+            )
             if per_period
             else None
         )
@@ -1631,7 +1667,12 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
         loc = ("rank_blocks", index)
         if not isinstance(block, Mapping):
             raise _MalformedError(loc, "a rank block is an object")
-        positions = by_period.get(block.get("time_period") if per_period else None, [])
+        block_period = (
+            _period(block.get("time_period"), (*loc, "time_period"))
+            if per_period
+            else None
+        )
+        positions = by_period.get(block_period, [])
         shown += len(positions)
         stated = [name for name in _PARTITION_MEMBERS if name in block]
         if not within:
@@ -1739,6 +1780,23 @@ def _check_partition_ranks(
                 f"{wanted} a preview of {LIST_CAP} gives it",
                 "list_cut_invalid",
             )
+
+
+def _check_exclusion_counts(exclusion_counts: object) -> None:
+    """Refuse a minimal envelope's `exclusion_counts` unless each entry states a
+    count of rows of at least 0, as the schema requires."""
+    if not _is_list(exclusion_counts):
+        raise _MalformedError(
+            ("exclusion_counts",),
+            "exclusion_counts is a JSON array",
+            "envelope_invalid",
+        )
+    for position, entry in enumerate(exclusion_counts):
+        loc = ("exclusion_counts", position, "rows")
+        try:
+            _row_count(entry.get("rows") if isinstance(entry, Mapping) else None, loc)
+        except _MalformedError as exc:
+            raise _MalformedError(exc.loc, exc.message, "envelope_invalid") from None
 
 
 def _check_minimal_warnings(warnings: Sequence[Any], warning_count: object) -> None:
