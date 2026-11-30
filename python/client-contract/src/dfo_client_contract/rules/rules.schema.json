@@ -2124,9 +2124,15 @@
                         "latest": {
                           "type": "boolean"
                         },
+                        "kind": {
+                          "description": "What the share publishes: `card` holds exactly one card, and `canvas` holds 0 to 24. Absent, the share is a `card` for one card and a `canvas` for more. A tokenless share with more than one card is a `canvas` whatever kind it names. A live `card` share replaced with more than one card becomes a `canvas`, and a `canvas` stays one.",
+                          "enum": [
+                            "card",
+                            "canvas"
+                          ]
+                        },
                         "cards": {
                           "type": "array",
-                          "minItems": 1,
                           "items": {
                             "type": "string",
                             "pattern": "^cmp_[0-9a-z]+$"
@@ -2135,6 +2141,23 @@
                         "tokenless": {
                           "description": "The share holds no write token, as a guest's share migrates.",
                           "const": true
+                        }
+                      },
+                      "if": {
+                        "required": [
+                          "kind"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "canvas"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "cards": {
+                            "minItems": 1
+                          }
                         }
                       }
                     },
@@ -2156,7 +2179,6 @@
                         },
                         "cards": {
                           "type": "array",
-                          "minItems": 1,
                           "items": {
                             "type": "string",
                             "pattern": "^cmp_[0-9a-z]+$"
@@ -2232,16 +2254,23 @@
                           "type": "object",
                           "additionalProperties": false,
                           "required": [
+                            "kind",
                             "latest",
                             "slots"
                           ],
                           "properties": {
+                            "kind": {
+                              "description": "The share's kind after the step.",
+                              "enum": [
+                                "card",
+                                "canvas"
+                              ]
+                            },
                             "latest": {
                               "type": "boolean"
                             },
                             "slots": {
                               "type": "array",
-                              "minItems": 1,
                               "items": {
                                 "type": "object",
                                 "additionalProperties": false,
@@ -2295,7 +2324,9 @@
                           "enum": [
                             "write_token_required",
                             "write_token_invalid",
-                            "share_not_replaceable"
+                            "share_not_replaceable",
+                            "request_invalid",
+                            "not_found"
                           ]
                         }
                       }
