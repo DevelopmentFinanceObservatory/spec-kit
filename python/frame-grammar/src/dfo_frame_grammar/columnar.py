@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import NoReturn, cast
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -359,34 +359,78 @@ def _grain_columns(columns: Sequence[str]) -> list[str]:
     return [column for column in columns if column not in grammar._NON_GRAIN_COLUMNS]
 
 
+def _is_constant(values: pa.Array) -> bool:
+    """Whether every element of `values` is equal.
+
+    Collation key arrays hold no nulls: the rank comes from `if_else` over
+    non-null scalars and the payload passes through `fill_null`.
+    """
+    if len(values) < 2:
+        return True
+    least, greatest = scalar_kernel("min_max", values).values()
+    return least == greatest
+
+
+def _varying_keys(table: pa.Table, columns: Sequence[str]) -> list[pa.Array]:
+    """The rank and payload arrays of each grain column that varies, in order.
+
+    A grain column holding one value in every row neither orders nor
+    separates rows, so its keys are left out.
+    """
+    keys: list[pa.Array] = []
+    for column in _grain_columns(columns):
+        rank, payload = collation_keys(table.column(column))
+        if not (_is_constant(rank) and _is_constant(payload)):
+            keys += [rank, payload]
+    return keys
+
+
 def _sort_and_check(table: pa.Table, *, columns: Sequence[str]) -> pa.Table:
-    """`table` sorted by `collation_sort_keys` over its grain, the order
-    `grammar.row_sort_key` gives, for both frame builders.
+    """`table` sorted by the `collation_keys` of each grain column that
+    varies, the order `grammar.row_sort_key` gives, for both frame builders.
+
+    Tables under two rows return unchanged without checking column types:
+    the callers (`Frame.build`, `build_frame_from_arrow`) pass collatable
+    grain columns.
+
+    The duplicate check takes each sorted key array in turn and frees it
+    before the next, and runs before the rows are taken, so no two sorted
+    copies coexist.
 
     Raises:
         FrameError: `duplicate_row_key` when two rows share a grain.
     """
-    keys = collation_sort_keys(table, _grain_columns(columns))
+    if table.num_rows < 2:
+        return table
+    keys = _varying_keys(table, columns)
+    if not keys:
+        _refuse_duplicate()
+    names = [f"__collate_{position}" for position in range(len(keys))]
     indices = array_kernel(
         "sort_indices",
-        keys,
-        sort_keys=[(name, "ascending") for name in keys.column_names],
+        pa.Table.from_arrays(keys, names=names),
+        sort_keys=[(name, "ascending") for name in names],
     )
-    sorted_table = table.take(indices)
-    if sorted_table.num_rows < 2:
-        return sorted_table
     duplicate: pa.Array | None = None
-    for key in keys.take(indices).columns:
-        value = _combined(key)
+    for key in keys:
+        value = key.take(indices)
         equal = array_kernel("equal", value.slice(1), value.slice(0, len(value) - 1))
+        del value
         duplicate = (
             equal if duplicate is None else array_kernel("and_kleene", duplicate, equal)
         )
-    assert duplicate is not None
-    if scalar_kernel("any", duplicate).as_py():
-        raise FrameError(
-            "duplicate_row_key",
-            "two rows share the same grain (every cell except value, status and "
-            "reporting_organisation)",
-        )
-    return sorted_table
+        if not scalar_kernel("any", duplicate).as_py():
+            break
+    else:
+        # Some adjacent pair agreed on every key column.
+        _refuse_duplicate()
+    del keys, duplicate, key, equal
+    return table.take(indices)
+
+
+def _refuse_duplicate() -> NoReturn:
+    raise FrameError(
+        "duplicate_row_key",
+        "two rows share the same grain (every cell except value, status and "
+        "reporting_organisation)",
+    )
