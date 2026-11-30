@@ -5,6 +5,7 @@ behaviour it replaces."""
 
 from __future__ import annotations
 
+import itertools
 import random
 
 import pyarrow as pa
@@ -755,3 +756,114 @@ class TestCollationSortKeys:
     def test_refuses_a_type_without_a_grammar_collation(self) -> None:
         with pytest.raises(TypeError):
             collation_keys(pa.array([1.0]))
+
+
+def _sort_and_check_all_keys(table: pa.Table, *, columns: list[str]) -> pa.Table:
+    """The frame builders' sort before constant grain columns left the sort
+    and the sorted keys were taken one column at a time: every grain
+    column's keys, sorted and checked together."""
+    keys = collation_sort_keys(table, columnar._grain_columns(columns))
+    indices = array_kernel(
+        "sort_indices",
+        keys,
+        sort_keys=[(name, "ascending") for name in keys.column_names],
+    )
+    sorted_table = table.take(indices)
+    if sorted_table.num_rows < 2:
+        return sorted_table
+    duplicate: pa.Array | None = None
+    for key in keys.take(indices).columns:
+        value = key.combine_chunks()
+        equal = array_kernel("equal", value.slice(1), value.slice(0, len(value) - 1))
+        duplicate = (
+            equal if duplicate is None else array_kernel("and_kleene", duplicate, equal)
+        )
+    assert duplicate is not None
+    if duplicate.true_count:
+        raise FrameError(
+            "duplicate_row_key",
+            "two rows share the same grain (every cell except value, status and "
+            "reporting_organisation)",
+        )
+    return sorted_table
+
+
+_SORT_CELLS = [None, "", "a", "b", "é", "e"]
+_SORT_UNITS = [
+    None,
+    "USDollar",
+    "AAA",
+    grammar.UnitRequest("USD", "current"),
+    grammar.UnitRequest("USD", "constant", 2020),
+]
+
+
+def _chunked(values: pa.Array, rng: random.Random) -> pa.ChunkedArray:
+    cuts = sorted(rng.sample(range(1, len(values)), min(3, len(values) - 1)))
+    bounds = [0, *cuts, len(values)]
+    return pa.chunked_array(
+        [values.slice(lo, hi - lo) for lo, hi in itertools.pairwise(bounds)],
+        type=values.type,
+    )
+
+
+def _random_grain_table(seed: int) -> tuple[pa.Table, list[str]]:
+    """A table whose grain mixes varied, constant, all-null and near-constant
+    string columns with a unit column, split into chunks at random. Odd
+    seeds repeat one row's grain."""
+    rng = random.Random(seed)
+    size = rng.choice([0, 1, 2, 3, *range(5, 40)])
+    varied = [[rng.choice(_SORT_CELLS) for _ in range(size)] for _ in range(3)]
+    if seed % 2 and size >= 2:
+        source, target = rng.sample(range(size), 2)
+        for cells in varied:
+            cells[target] = cells[source]
+    # One differing cell, last, so only a whole-table check sees it.
+    near_constant = ["x"] * (size - 1) + [rng.choice([None, "y", "w"])]
+    unit_choices = _SORT_UNITS if rng.random() < 0.5 else ["USDollar"]
+    units = [rng.choice(unit_choices) for _ in range(size)]
+    unit = (
+        pa.concat_arrays([unit_cell_array(cell, 1) for cell in units])
+        if size
+        else unit_cell_array("USDollar", 0)
+    )
+    arrays = {
+        "stat_var": pa.array(["dcid:X"] * size, pa.string()),
+        "provider": pa.array(varied[0], pa.string()),
+        "nothing": pa.array([None] * size, pa.string()),
+        "recipient": pa.array(near_constant[:size], pa.string()),
+        "time_period": pa.array(varied[1], pa.string()),
+        "sector": pa.array(varied[2], pa.string()),
+        "unit": unit,
+        "value": pa.array([rng.random() for _ in range(size)], pa.float64()),
+    }
+    columns = list(arrays)
+    rng.shuffle(columns)
+    if size >= 2:
+        table = pa.table({name: _chunked(arrays[name], rng) for name in columns})
+    else:
+        table = pa.table({name: arrays[name] for name in columns})
+    return table, columns
+
+
+class TestSortAndCheck:
+    @pytest.mark.parametrize("seed", range(200))
+    def test_orders_and_refuses_as_sorting_by_every_grain_column(
+        self, seed: int
+    ) -> None:
+        table, columns = _random_grain_table(seed)
+        try:
+            expected = _sort_and_check_all_keys(table, columns=columns)
+        except FrameError as refusal:
+            with pytest.raises(FrameError) as excinfo:
+                columnar._sort_and_check(table, columns=columns)
+            assert excinfo.value.category == refusal.category
+            assert str(excinfo.value) == str(refusal)
+            return
+        assert columnar._sort_and_check(table, columns=columns).equals(expected)
+
+    def test_every_grain_column_constant_refuses_two_rows(self) -> None:
+        table = pa.table({"stat_var": ["dcid:X", "dcid:X"], "value": [1.0, 2.0]})
+        with pytest.raises(FrameError) as excinfo:
+            columnar._sort_and_check(table, columns=["stat_var", "value"])
+        assert excinfo.value.category == "duplicate_row_key"
