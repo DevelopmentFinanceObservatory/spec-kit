@@ -86,7 +86,7 @@ Retiring a door is a schema change, reviewed as one: dropping a value from `code
   - `unsupported_code` is the 200 `unsupported` status's `code`.
   - `diagnostics_warning` is an entry in the response envelope's `diagnostics.warnings`.
   - `done_event_warning` is an entry in the SSE stream's terminal `done` event, for trailing work, option-coverage and observation-preview enrichment, that finishes after the `response` event has shipped.
-  - `manifest_warning` is an entry in a Datasets manifest's `warnings` array or a Datasets options envelope's `warnings` array.
+  - `manifest_warning` is an entry in the `warnings` array of a Datasets manifest, a Datasets options envelope or a Datasets analysis result.
   - `flagged_match_gate` is the 200 `no_data` status's `gate`, the failed quality-gate code that produced a flagged nearest-real match in place of a confident answer.
   - `skills_warning` is an entry in a Skills API list body's or skill body's `warnings` array.
   - `observations_omission_reason` is a returned Spec's `observations.omitted.reason`, the 200 response's own explanation for why that Spec's observations preview carries no series. The Datasets observations body carries the same `omitted` object.
