@@ -285,7 +285,11 @@ def _card_count_fits(kind: str, cards: list[str]) -> bool:
 
 def _kind(step: dict[str, Any]) -> str:
     # A creation without a kind is a card share for one card and a canvas for more.
-    return step.get("kind", "canvas" if len(step["cards"]) > 1 else "card")
+    # A tokenless import with several cards is a canvas whatever kind it names.
+    several = len(step["cards"]) > 1
+    if step.get("tokenless", False) and several:
+        return "canvas"
+    return step.get("kind", "canvas" if several else "card")
 
 
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
@@ -298,6 +302,7 @@ def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
 
 def _state(share: dict[str, Any]) -> dict[str, Any]:
     return {
+        "kind": share["kind"],
         "latest": share["latest"],
         "slots": [
             {"slot": number, "card": card}
@@ -348,6 +353,9 @@ def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if op == "replace":
                 if not share["latest"]:
                     raise RuleError("share_not_replaceable")
+                # A live card share replaced with several cards becomes a canvas.
+                if share["kind"] == "card" and len(step["cards"]) > 1:
+                    share["kind"] = "canvas"
                 if not _card_count_fits(share["kind"], step["cards"]):
                     raise RuleError("request_invalid")
                 share["slots"] = _slots(step["cards"], share["slots"])

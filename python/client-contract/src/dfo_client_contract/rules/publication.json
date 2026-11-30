@@ -29,6 +29,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -44,6 +45,7 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -96,6 +98,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -115,6 +118,7 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -134,6 +138,7 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -182,8 +187,8 @@
       ]
     },
     {
-      "name": "card-replace-with-two-cards-refused",
-      "description": "A share created with one card and no `kind` is a card share and keeps that kind, so replacing its card with two is refused, and the share keeps its card.",
+      "name": "card-replace-with-two-cards-is-canvas",
+      "description": "A share created with one card and no `kind` is a card share. Replacing its card with none is refused, since a card share holds exactly one, and replacing it with two makes it a canvas share, which a later replacement with one card leaves a canvas.",
       "steps": [
         {
           "op": "share",
@@ -196,9 +201,23 @@
         {
           "op": "replace",
           "share": "tile",
+          "cards": [],
+          "write_token": "held"
+        },
+        {
+          "op": "replace",
+          "share": "tile",
           "cards": [
             "cmp_b",
             "cmp_c"
+          ],
+          "write_token": "held"
+        },
+        {
+          "op": "replace",
+          "share": "tile",
+          "cards": [
+            "cmp_d"
           ],
           "write_token": "held"
         },
@@ -210,6 +229,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -224,11 +244,48 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
                 "slot": 1,
-                "card": "cmp_a"
+                "card": "cmp_b"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_c"
+              }
+            ]
+          }
+        },
+        {
+          "share": {
+            "kind": "canvas",
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_d"
+              },
+              {
+                "slot": 2,
+                "card": null
+              }
+            ]
+          }
+        },
+        {
+          "share": {
+            "kind": "canvas",
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_d"
+              },
+              {
+                "slot": 2,
+                "card": null
               }
             ]
           }
@@ -262,6 +319,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -277,6 +335,7 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -319,12 +378,14 @@
       "outcomes": [
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": []
           }
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -419,6 +480,7 @@
         },
         {
           "share": {
+            "kind": "canvas",
             "latest": false,
             "slots": [
               {
@@ -524,7 +586,7 @@
     },
     {
       "name": "snapshot-card-replace-with-two-cards-refused",
-      "description": "A replacement is checked for its token, then for a live share, then for its card count, so a snapshot card share replaced with two cards refuses `share_not_replaceable`.",
+      "description": "A replacement is checked for its token, then for a live share, so a snapshot card share replaced with two cards refuses `write_token_invalid` with another token and `share_not_replaceable` with its own, and stays a card share holding its one card.",
       "steps": [
         {
           "op": "share",
@@ -541,12 +603,26 @@
             "cmp_b",
             "cmp_c"
           ],
+          "write_token": "other"
+        },
+        {
+          "op": "replace",
+          "share": "figure",
+          "cards": [
+            "cmp_b",
+            "cmp_c"
+          ],
           "write_token": "held"
+        },
+        {
+          "op": "read",
+          "share": "figure"
         }
       ],
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -557,7 +633,22 @@
           }
         },
         {
+          "error": "write_token_invalid"
+        },
+        {
           "error": "share_not_replaceable"
+        },
+        {
+          "share": {
+            "kind": "card",
+            "latest": false,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              }
+            ]
+          }
         }
       ]
     },
@@ -708,6 +799,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -731,6 +823,7 @@
         },
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -744,11 +837,22 @@
     },
     {
       "name": "tokenless-share-with-two-cards-is-canvas",
-      "description": "A share created with no write token, as the import stores a legacy guest share, takes its kind by the same rule as any creation, so one with two cards is a canvas share and holds both.",
+      "description": "A share created with no write token, as the import stores a legacy guest share, is a canvas share when it holds more than one card, so one with two cards is a canvas whether it names no `kind` or names `card`, and holds both.",
       "steps": [
         {
           "op": "share",
           "share": "guest",
+          "latest": true,
+          "cards": [
+            "cmp_a",
+            "cmp_b"
+          ],
+          "tokenless": true
+        },
+        {
+          "op": "share",
+          "share": "legacy",
+          "kind": "card",
           "latest": true,
           "cards": [
             "cmp_a",
@@ -760,6 +864,23 @@
       "outcomes": [
         {
           "share": {
+            "kind": "canvas",
+            "latest": true,
+            "slots": [
+              {
+                "slot": 1,
+                "card": "cmp_a"
+              },
+              {
+                "slot": 2,
+                "card": "cmp_b"
+              }
+            ]
+          }
+        },
+        {
+          "share": {
+            "kind": "canvas",
             "latest": true,
             "slots": [
               {
@@ -803,6 +924,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -817,6 +939,7 @@
         },
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -855,6 +978,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -869,6 +993,7 @@
         },
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -904,6 +1029,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -952,6 +1078,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -969,6 +1096,7 @@
         },
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -1009,6 +1137,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": false,
             "slots": [
               {
@@ -1068,6 +1197,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -1115,6 +1245,7 @@
       "outcomes": [
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
@@ -1129,6 +1260,7 @@
         },
         {
           "share": {
+            "kind": "card",
             "latest": true,
             "slots": [
               {
