@@ -134,6 +134,58 @@
         }
       }
     },
+    "/api/search/stated-scope": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Read Stated Scopes",
+        "description": "The scope each posted text states, in order: the entries the raw-text door would read\nfrom it, whether it asks for a total, and every provider option it names\n(`stated_scope.read_stated_scope`). A client confirms which provider options a text\nstates, as a user message or as a requirement's measure. Each text is read normalised, as\na part's scope is (`part_scope_intakes`), and origin offsets index the normalised text.\nA plain `def`, so the regex reads run in FastAPI's threadpool, off the event loop.",
+        "operationId": "search_read_stated_scopes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatedScopeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatedScopeResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the request body or parameters failed validation (request_invalid)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/search/healthz": {
       "get": {
         "tags": [
@@ -1544,7 +1596,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Recipe"
+                "$ref": "#/components/schemas/PostedRecipe"
               }
             }
           }
@@ -4335,7 +4387,7 @@
           "Presentation"
         ],
         "summary": "Replace Share",
-        "description": "Give a live share new cards under the same URLs, as its next revision. Slot n shows the nth card, and slots past the last card stay empty. Needs the share's write token in x-dfo-write-token. A snapshot refuses share_not_replaceable. Each new pinned copy spends one unit of the caller's daily pin allowance and of the shared pin budgets.",
+        "description": "Give a live share new cards under the same URLs, as its next revision. Slot n shows the nth card, and slots past the last card stay empty. Needs the share's write token in x-dfo-write-token. Several cards make a card share a canvas share. A snapshot refuses share_not_replaceable. Each new pinned copy spends one unit of the caller's daily pin allowance and of the shared pin budgets.",
         "operationId": "presentation_replace_share",
         "parameters": [
           {
@@ -4797,7 +4849,7 @@
           "Presentation"
         ],
         "summary": "Read Share Slot Card",
-        "description": "Read the card a share's slot shows, drawn on the frame the slot serves. That is a snapshot's recorded frame, or a live slot's newest data, checked at most every 15 minutes, as the slot's data route chooses it.",
+        "description": "Read the card a share's slot shows, drawn on the frame the slot serves. That is a snapshot's recorded frame, or a live slot's newest data, checked at most every 15 minutes, as the slot's data route chooses it. With spec_id and content_version, the card is drawn on that frame, current while it is the slot's newest in the history and stale after, cached for five minutes. With component_id and revision too, the frame is served only while the slot holds that card. 404 frame_not_served when the share's history never recorded the slot's current card on it or the slot no longer holds the named card, 410 frame_expired once the frame is past the share route's retention.",
         "operationId": "presentation_read_share_slot_card",
         "parameters": [
           {
@@ -4820,6 +4872,79 @@
             }
           },
           {
+            "name": "spec_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+              "title": "Spec Id"
+            },
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+          },
+          {
+            "name": "content_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+              "title": "Content Version"
+            },
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+          },
+          {
+            "name": "component_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
+              "title": "Component Id"
+            },
+            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id"
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
+              "title": "Revision"
+            },
+            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision"
+          },
+          {
             "name": "if-none-match",
             "in": "header",
             "required": false,
@@ -4838,7 +4963,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The slot's card as a component read states it, drawn on the frame the slot's data route serves, with that frame's retention and the freshness. x-dfo-freshness and a live slot's x-dfo-checked-at are the data route's. A strong ETag answers If-None-Match with 304. Any origin may read it.",
+            "description": "The slot's card as a component read states it, drawn on the frame the slot's data route serves, with that frame as frame, its retention and the freshness. x-dfo-freshness and a live slot's x-dfo-checked-at are the data route's. A strong ETag answers If-None-Match with 304. Any origin may read it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4879,7 +5004,7 @@
           "Presentation"
         ],
         "summary": "Read Share Slot Data",
-        "description": "Read the rows a share's slot serves. The frame is a snapshot's recorded frame, or a live slot's newest data, checked at most every 15 minutes.",
+        "description": "Read the rows a share's slot serves. The frame is a snapshot's recorded frame, or a live slot's newest data, checked at most every 15 minutes. With spec_id and content_version, the rows are that frame's, current while it is the slot's newest in the history and stale after, cached for five minutes. With component_id and revision too, the rows are served only while the slot holds that card. 404 frame_not_served when the share's history never recorded the slot's current card on it or the slot no longer holds the named card, 410 frame_expired once the frame is past the share route's retention.",
         "operationId": "presentation_read_share_slot_data",
         "parameters": [
           {
@@ -4919,6 +5044,79 @@
               "default": false,
               "title": "Bundle"
             }
+          },
+          {
+            "name": "spec_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+              "title": "Spec Id"
+            },
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+          },
+          {
+            "name": "content_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+              "title": "Content Version"
+            },
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+          },
+          {
+            "name": "component_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
+              "title": "Component Id"
+            },
+            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id"
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
+              "title": "Revision"
+            },
+            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision"
           },
           {
             "name": "if-none-match",
@@ -5421,6 +5619,14 @@
             "type": "array",
             "title": "Stat Vars Summed",
             "description": "each root read summed over its StatVars, with how many it summed; a root that states no groupby, holds several StatVars and is read under steps that name no stat_var is summed by the service itself, keeping the summable axes the steps name"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningModel"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "the Datasets warnings of the frame, whatever `include` names: `reporters_summed` when a value of a step, or of a root version's own sum, adds the rows of two or more reporting organisations whose accounts overlap; empty when there are none"
           },
           "resolved_roots": {
             "anyOf": [
@@ -6323,6 +6529,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/IdentityFacetValueAbsent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdentityFacetValueNationalCurrency"
                     }
                   ]
                 },
@@ -6333,7 +6542,7 @@
               }
             ],
             "title": "Facets",
-            "description": "sparse facet bindings (provenance/measurementMethod/unit); omitted entirely when no facet axis is bound, never an empty object. A facet axis that appears is bound -- value, set, or (unit axis only) the request form -- never unbound: the identity core refuses an unbound facet binding state, since a sparse map omits what is not bound rather than carrying it as unbound"
+            "description": "sparse facet bindings (provenance/measurementMethod/unit); omitted entirely when no facet axis is bound, never an empty object. A facet axis that appears is bound -- value, set, or (unit axis only) the request or national-currency form -- never unbound: the identity core refuses an unbound facet binding state, since a sparse map omits what is not bound rather than carrying it as unbound"
           },
           "open_roles": {
             "anyOf": [
@@ -6675,7 +6884,7 @@
             },
             "type": "array",
             "title": "Departures",
-            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
+            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, codes_summed, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, dataset_defaulted, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
           },
           "assumptions": {
             "items": {
@@ -6886,6 +7095,17 @@
           "diagnostics": {
             "$ref": "#/components/schemas/Diagnostics",
             "description": "run health, warnings, timing, build stamp"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioRoute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "where the engine routed the question, present only on a raw_text request that set `studio_routing` and whose question the router sent to Studio"
           },
           "kind": {
             "type": "string",
@@ -8268,6 +8488,15 @@
             "title": "Resolved Payload",
             "description": "the revision's stored resolved payload, verbatim: the catalogue envelope {schema_version, catalog_version, component_id, revision, provenance, component}, validated against the catalogue release's envelope schema (dfo-spec-kit envelope.schema.json) when minted. GET /api/presentation/release serves the pinned release's envelope_schema and the component_schemas its component field $refs by $id; every payload this door serves carries that pinned catalog_version."
           },
+          "period_mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "rolling"
+            ],
+            "title": "Period Mode",
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+          },
           "retention": {
             "anyOf": [
               {
@@ -8290,7 +8519,8 @@
           "composition_revision",
           "stored_intent",
           "fact_summary",
-          "resolved_payload"
+          "resolved_payload",
+          "period_mode"
         ],
         "title": "ComponentReadResponse",
         "description": "`GET /api/presentation/components/{component_id}`'s 200 body."
@@ -8956,7 +9186,7 @@
           },
           "by_origin": {
             "$ref": "#/components/schemas/OriginCounts",
-            "description": "indicators, datasets and publishers counted for the Development Finance Observatory origin and for the Data Commons origins. Something both hold counts in each, so the split can exceed the global figures"
+            "description": "indicators, datasets and publishers counted for each origin. Something more than one origin holds counts in each, so the split can exceed the global figures"
           }
         },
         "additionalProperties": false,
@@ -8996,6 +9226,21 @@
               }
             ],
             "description": "the date window, when known"
+          },
+          "held_back": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/search__models__coverage__HeldBack"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Back",
+            "description": "every run of partly reported or projected years the answer's sources hold, whatever the request's window. Each states whether the answer serves them (`served`, when the window's `include` names their kind and the window holds a year of them) or leaves them out; absent when the sources hold none"
           }
         },
         "additionalProperties": false,
@@ -9039,6 +9284,21 @@
               }
             ],
             "description": "the date window this breadth applies to"
+          },
+          "held_back": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/search__models__coverage__HeldBack"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Back",
+            "description": "every run of partly reported or projected years the answer's sources hold, whatever the request's window. Each states whether the answer serves them (`served`, when the window's `include` names their kind and the window holds a year of them) or leaves them out; absent when the sources hold none"
           }
         },
         "additionalProperties": false,
@@ -9145,6 +9405,21 @@
               }
             ],
             "description": "the date window this count applies to"
+          },
+          "held_back": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/search__models__coverage__HeldBack"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Back",
+            "description": "every run of partly reported or projected years the answer's sources hold, whatever the request's window. Each states whether the answer serves them (`served`, when the window's `include` names their kind and the window holds a year of them) or leaves them out; absent when the sources hold none"
           }
         },
         "additionalProperties": false,
@@ -9218,6 +9493,21 @@
               }
             ],
             "description": "the year holding the most series of the ten calendar years ending at the newest of `recent_years`, stated when it is earlier than those three and the frame's year holds under the share of its series a latest window's year must hold"
+          },
+          "held_back": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/datasets_api__manifest_models__HeldBack"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Back",
+            "description": "every run of partly reported or projected years the frame's sources hold, whatever the frame's window. Each states whether the frame holds them (`served`, when the window's `include` names their kind and the window holds a year of them) or leaves them out. Absent when the sources hold none, and on a version minted before versions stated them"
           }
         },
         "additionalProperties": false,
@@ -9387,7 +9677,7 @@
             "type": "array",
             "maxItems": 24,
             "title": "Cards",
-            "description": "the cards in slot order. Two entries may name the same revision. A card share takes at least one, a canvas any number, a search or conversation share none"
+            "description": "the cards in slot order. Two entries may name the same revision. A card share takes exactly one, a canvas or conversation share any number, a search share none"
           },
           "latest": {
             "type": "boolean",
@@ -9409,16 +9699,22 @@
             "description": "the share's title"
           },
           "kind": {
-            "type": "string",
-            "enum": [
-              "card",
-              "canvas",
-              "search",
-              "conversation"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "card",
+                  "canvas",
+                  "search",
+                  "conversation"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Kind",
-            "description": "what the share publishes. The website renders a canvas, search or conversation share from its payload. A conversation share is a snapshot",
-            "default": "card"
+            "description": "what the share publishes. Left out, one card makes a card share and several a canvas share. A card share takes exactly one card, so kind card with several is refused, except the exact retry of an earlier create stored with several. A replace giving a live card share several cards makes it a canvas share, which it stays. The website renders a canvas, search or conversation share from its payload, drawing a slotted card from its slot. A conversation share is a snapshot"
           },
           "payload": {
             "$ref": "#/components/schemas/JsonValue",
@@ -9604,7 +9900,7 @@
           "source_url"
         ],
         "title": "DatasetEntry",
-        "description": "A Dataset and the admitted provenances that belong to it. A provenance with\nno Dataset forms its own entry, keyed by the provenance, so `ref` and `label`\nare the provenance's and `provenances` holds that one provenance.\n\nThe card facts (`description`, `licence_type`, `update_cadence`,\n`years_covered`, `source_url`) equal the same members of\n`GET /api/graph/documentation/{ref}` for the graph the loaded catalogue\nbuild read. They are null on UN System Data Commons entries. `license_type` is the\ndeprecated spelling of `licence_type` and holds the same value."
+        "description": "A Dataset and the admitted provenances that belong to it. A provenance with\nno Dataset forms its own entry, keyed by the provenance, so `ref` and `label`\nare the provenance's and `provenances` holds that one provenance.\n\nThe card facts (`description`, `licence_type`, `update_cadence`,\n`years_covered`, `source_url`) equal the same members of\n`GET /api/graph/documentation/{ref}` for the graph the loaded catalogue\nbuild read. A UN agency is its own entry, with the facts the UN deployment states for\nits Provenance. `license_type` is the deprecated spelling of `licence_type` and holds\nthe same value."
       },
       "DatasetHead": {
         "properties": {
@@ -10059,6 +10355,17 @@
             "$ref": "#/components/schemas/Diagnostics",
             "description": "run health, warnings, timing, build stamp"
           },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioRoute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "where the engine routed the question, present only on a raw_text request that set `studio_routing` and whose question the router sent to Studio"
+          },
           "kind": {
             "type": "string",
             "const": "declined",
@@ -10191,7 +10498,7 @@
             },
             "type": "array",
             "title": "Departures",
-            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
+            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, codes_summed, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, dataset_defaulted, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
           },
           "assumptions": {
             "items": {
@@ -10338,6 +10645,7 @@
             "enum": [
               "closest_match",
               "measure_not_applied",
+              "codes_summed",
               "operation_not_applied",
               "breakdown_not_applied",
               "entity_unavailable",
@@ -10352,10 +10660,11 @@
               "direction_inferred",
               "organisation_read_as_party",
               "core_contribution_read",
+              "dataset_defaulted",
               "scope_limited"
             ],
             "title": "Code",
-            "description": "what kind of departure this is. 'closest_match': the answer shows the nearest measure the graph holds, not the one asked; a client draws a muted 'Closest match:' lead before the heading, and on a candidates part, whose readings stand in for a measure with no data, once before the first reading. 'measure_not_applied': a named measure qualifier was not applied. 'operation_not_applied': an operation the request named (a share, a ranking) was not run, so the amounts behind it are shown. 'breakdown_not_applied': a breakdown the request named was not applied, so the total is shown. 'entity_unavailable': an entity the request named holds no values in the series the answer reads, one departure per role; for a role the request named as a group, asked is the request's words for the group and the text counts the members without values; the text names any source holding values there that Search does not read. 'member_unavailable': a variable of the answer holds no values under the source, unit and method a reading reads, so it shows none; asked names those variables and shown the source read, and the text names that source and its unit, so each reading of a candidates part states its own; editing the source or the set binding that names the variables clears it. 'year_unavailable': a named year or range falls outside the years served. 'modelled_values': the served values are modelled or estimated. 'group_read_as_members': a named group was read as its member entities; on a flow role the text names the amounts the group's published total counts that no member holds, and, for a group whose published total is not its members' sum, says the source publishes its own figure for the group. 'whole_total_read': a flow side is read as its whole population, the total its source publishes for every party of that side (official donors (DAC) for 'official donors' or a donor side the request named nothing on or summed over; official and private donors (DAC) for 'all donors'); the text says what the total holds and how to list the side's members: in the question's words ('by donor') on the raw_text door, with open_roles on the others. 'whole_total_unpublished': the request named a whole population ('all donors', 'all recipients') on a side whose dataset publishes no total of it and holds no party outside it, so the side is left unnamed and the answer covers every party the dataset holds there; asked is the request's words, and the text names the dataset. 'direction_discarded': a flow direction the request's own words named was not applied. 'organisation_read_as_source': an organisation the request named as a party to a flow, on an answer whose series has flow roles, is read as the source of the data, since the data that best matches the question does not list it as a party to a flow; asked is the request's words for it. 'direction_inferred': a place the request named without a direction is read on one direction, which over names, for one of four reasons: an operation runs over the other direction, a place the request named with a direction stands on the other and data holds the place on this one, only this direction holds data in the years asked, or a dataset lists the place among its providers, which the text names. 'organisation_read_as_party': an organisation the request named is read as a party to the flow, because the request named it as a party where it could also be the source, because another source the request named lists it as a party, because its words name no single source, or because none of the data it publishes measures what the request asked; asked is the request's words for it, and the text says which reason. 'core_contribution_read': the answer names a multilateral organisation as the recipient, so its figures are the donor's core contributions to it, which total ODA counts and a bilateral reading leaves out; shown is the organisation's name. 'scope_limited': a no_data answer's check covered only values the engine chose, which the request did not name; its text names only what the check covered ('This check covered only ODA.')"
+            "description": "what kind of departure this is. 'closest_match': the answer shows the nearest measure the graph holds, not the one asked; a client draws a muted 'Closest match:' lead before the heading, and on a candidates part, whose readings stand in for a measure with no data, once before the first reading. 'measure_not_applied': a named measure qualifier was not applied, or, beside 'dataset_defaulted', the dataset that answers reads another measure than the default datasets read; shown then names the measure shown, and the text names it and the measure the default datasets read. 'codes_summed': a how slot binds a parent code whose figures add its children, and the data holds a child other than the one the parent's name means; shown joins the children the figures add, and the text names each with its code, and, when one child stands alone, the child the parent's name means that the data does not hold (IATI 'disbursements' read from expenditure, transaction type 4, alone). 'operation_not_applied': an operation the request named (a share, a ranking) was not run, so the amounts behind it are shown. 'breakdown_not_applied': a breakdown the request named was not applied, so the total is shown. 'entity_unavailable': an entity the request named holds no values in the series the answer reads, one departure per role; for a role the request named as a group, asked is the request's words for the group and the text counts the members without values; the text names any source holding values there that Search does not read. 'member_unavailable': a variable of the answer holds no values under the source, unit and method a reading reads, so it shows none; asked names those variables and shown the source read, and the text names that source and its unit, so each reading of a candidates part states its own; editing the source or the set binding that names the variables clears it. 'year_unavailable': a named year or range falls outside the years served. 'modelled_values': the served values are modelled or estimated. 'group_read_as_members': a named group was read as its member entities; on a flow role the text names the amounts the group's published total counts that no member holds, and, for a group whose published total is not its members' sum, says the source publishes its own figure for the group. 'whole_total_read': a flow side is read as its whole population, the total its source publishes for every party of that side (official donors (DAC) for 'official donors' or a donor side the request named nothing on or summed over; official and private donors (DAC) for 'all donors'); the text says what the total holds and how to list the side's members: in the question's words ('by donor') on the raw_text door, with open_roles on the others. 'whole_total_unpublished': the request named a whole population ('all donors', 'all recipients') on a side whose dataset publishes no total of it and holds no party outside it, so the side is left unnamed and the answer covers every party the dataset holds there; asked is the request's words, and the text names the dataset. 'direction_discarded': a flow direction the request's own words named was not applied. 'organisation_read_as_source': an organisation the request named as a party to a flow, on an answer whose series has flow roles, is read as the source of the data, since the data that best matches the question does not list it as a party to a flow; asked is the request's words for it. 'direction_inferred': a place the request named without a direction is read on one direction, which over names, for one of four reasons: an operation runs over the other direction, a place the request named with a direction stands on the other and data holds the place on this one, only this direction holds data in the years asked, or a dataset lists the place among its providers, which the text names. 'organisation_read_as_party': an organisation the request named is read as a party to the flow, because the request named it as a party where it could also be the source, because another source the request named lists it as a party, because its words name no single source, or because none of the data it publishes measures what the request asked; asked is the request's words for it, and the text says which reason. 'core_contribution_read': the answer names a multilateral organisation as the recipient, so its figures are the donor's core contributions to it, which total ODA counts and a bilateral reading leaves out; shown is the organisation's name. 'dataset_defaulted': the request named no dataset and its years start after the last year the default dataset publishes, so the answer comes from a dataset that publishes those years; shown is that dataset's name, and the text names both datasets and the default's last year. The answering dataset can read the measure on another basis (gross disbursements where the default reads net ODA); the part then also carries 'measure_not_applied' naming the measure shown and the one the default datasets read. 'scope_limited': a no_data answer's check covered only values the engine chose, which the request did not name; its text names only what the check covered ('This check covered only ODA.')"
           },
           "binding_ref": {
             "anyOf": [
@@ -10516,6 +10825,14 @@
             ],
             "title": "Left Out Complete",
             "description": "false when the steps dropped more series than `left_out` lists"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningModel"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "description": "the warnings Analysis runs of the recipe raised (`reporters_summed`) under an overlap policy this request serves: the store keeps a run's warnings beside the recipe, which is written once, under the reporters the run's code index declared overlapping, and a stored row is read when those reporters are all among the ones this request's code index declares. Empty when no such run warned, for a frame stored without a recipe, and for a frame a client published before any run warned. The stored Analysis answer of the same request reads the same rule, so the two agree"
           }
         },
         "additionalProperties": false,
@@ -10640,6 +10957,165 @@
         ],
         "title": "DerivedRoot",
         "description": "A frame an earlier analysis stored."
+      },
+      "DerivedSide": {
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id",
+            "description": "the figure's spec_id"
+          },
+          "option_id": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$",
+            "title": "Option Id",
+            "description": "the option the figure holds on the derived axis"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider",
+            "description": "the provider option the figure counts; None where the part has no provider axis"
+          },
+          "populations": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Populations",
+            "description": "the dcids each flow side names, by role key; a side left open is absent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "option_id",
+          "populations"
+        ],
+        "title": "DerivedSide",
+        "description": "One figure of a derived pair: its spec_id, the option it holds on the derived axis\nand on the provider axis, and the parties each flow side names."
+      },
+      "DerivedWhole": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "sector",
+              "region",
+              "measure_basis",
+              "provider",
+              "donor",
+              "recipient"
+            ],
+            "title": "Axis",
+            "description": "the axis the whole opens"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "option",
+              "published_total",
+              "sum_of_members"
+            ],
+            "title": "Kind",
+            "description": "a provider option that counts every stream the part counts, a side's published total, or a side left open and summed over its members"
+          },
+          "part": {
+            "$ref": "#/components/schemas/DerivedSide",
+            "description": "the part, compiled from its base and entries"
+          },
+          "whole": {
+            "$ref": "#/components/schemas/DerivedSide",
+            "description": "the whole: the part's choices held and the axis switched to its option"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "items": {
+                  "prefixItems": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array",
+                  "maxItems": 2,
+                  "minItems": 2
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years",
+            "description": "the years both figures serve, where both compile to composites stating their periods; None unless both state them"
+          },
+          "members": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members",
+            "description": "for a sum_of_members whole, the dcids of the parties the open side sums: every party and residual its dataset publishes there, its totals left out; None for any other kind"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$"
+            },
+            "type": "array",
+            "title": "Alternatives",
+            "description": "the other options on the axis whose whole derives, which a client may post as whole.option_id (DAC2a's provider:inclusive beside total ODA)"
+          },
+          "rebind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebind",
+            "description": "the recipient side option the whole takes beside its provider option, where the dataset declares that its provider whole reads another recipient total (DAC2a's recipient:DACAllRecipients beside total ODA); None where the whole keeps the part's recipients"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "kind",
+          "part",
+          "whole"
+        ],
+        "title": "DerivedWhole",
+        "description": "A whole Search derived from a part (`scope.whole.derive_whole`): the part as its base\nand entries compile, and the whole, every choice the part settled held and one axis\nswitched to the whole's option."
       },
       "DescribedProperty": {
         "properties": {
@@ -10810,7 +11286,7 @@
               }
             ],
             "title": "Llm Usage",
-            "description": "per-request LLM token counts {input_tokens, output_tokens, cached_tokens}, plus {jev_input_tokens, jev_output_tokens} when Jev answered a call, and uncounted_calls, the calls sent whose tokens no response reported"
+            "description": "per-request LLM token counts {input_tokens, output_tokens, cached_tokens}, plus {jev_input_tokens, jev_output_tokens} when Jev answered a call, {decision_input_tokens, decision_output_tokens} when the decision model answered the house move's questions, and uncounted_calls, the calls sent whose tokens no response reported"
           },
           "timed_out": {
             "anyOf": [
@@ -11530,7 +12006,9 @@
               "sector",
               "region",
               "measure_basis",
-              "provider"
+              "provider",
+              "donor",
+              "recipient"
             ],
             "title": "Axis",
             "description": "the axis the entry settles"
@@ -11538,7 +12016,7 @@
           "option_id": {
             "type": "string",
             "maxLength": 128,
-            "pattern": "^(sector|region|measure_basis|provider):[A-Za-z0-9_+]+$",
+            "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$",
             "title": "Option Id",
             "description": "the option asked for; its prefix is `axis`"
           },
@@ -13014,6 +13492,13 @@
         "title": "HealthResponse",
         "description": "`GET /healthz`'s own response body, shared across every surface."
       },
+      "HeldKind": {
+        "type": "string",
+        "enum": [
+          "partial",
+          "projected"
+        ]
+      },
       "IdentityBindingExact": {
         "properties": {
           "state": {
@@ -13144,6 +13629,27 @@
         ],
         "title": "IdentityFacetValueAbsent",
         "description": "A measurementMethod or unit facet bound to no declared value:\n`{\"state\": \"value\", \"ref\": null}` asks for the facets that declare no value\non the axis, the ones Data Commons serves without that member. An unbound\naxis admits every facet; this binding admits only those without a value.\nMirrors the identity core's null facet ref (`docs/identity-v1.md` in\n`spec-kit`). `ref` serialises as `null` even under `exclude_none`, since\nthe identity core refuses a value binding with neither `ref` nor `request`."
+      },
+      "IdentityFacetValueNationalCurrency": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "value",
+            "title": "State",
+            "default": "value"
+          },
+          "national_currency": {
+            "$ref": "#/components/schemas/IdentityCurrencyRole",
+            "description": "the entity role whose bound entity's own currency the facets carry"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "national_currency"
+        ],
+        "title": "IdentityFacetValueNationalCurrency",
+        "description": "A unit-axis facet bound to each entity's own currency: at each entity bound to\n`national_currency.role`, the facets whose unit is the one currency the graph's\n`nationalCurrencyOf` names for that entity, served as published and never converted.\nThe conversion request naming the same role (`IdentityFacetValueRequest` with an\n`IdentityCurrencyRole` currency) converts each row instead, and mints a different id.\nMirrors the identity core's national-currency binding (`docs/identity-v1.md` in\n`spec-kit`)."
       },
       "IdentityFacetValueRequest": {
         "properties": {
@@ -13401,6 +13907,21 @@
       },
       "IdentityWindowAll": {
         "properties": {
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HeldKind"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the held-back years this window serves: \"partial\" for a source's partly reported period, \"projected\" for projected rows; absent serves neither"
+          },
           "kind": {
             "type": "string",
             "const": "all",
@@ -13415,6 +13936,21 @@
       },
       "IdentityWindowLatest": {
         "properties": {
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HeldKind"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the held-back years this window serves: \"partial\" for a source's partly reported period, \"projected\" for projected rows; absent serves neither"
+          },
           "kind": {
             "type": "string",
             "const": "latest",
@@ -13429,6 +13965,21 @@
       },
       "IdentityWindowRange": {
         "properties": {
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HeldKind"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the held-back years this window serves: \"partial\" for a source's partly reported period, \"projected\" for projected rows; absent serves neither"
+          },
           "kind": {
             "type": "string",
             "const": "range",
@@ -13496,7 +14047,9 @@
               "sector",
               "region",
               "measure_basis",
-              "provider"
+              "provider",
+              "donor",
+              "recipient"
             ],
             "title": "Axis",
             "description": "the axis switched"
@@ -14146,7 +14699,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "MintOptions",
-        "description": "Rendering-only, never hashed into identity. `format`/`bundle`/`pivot`/\n`columns`/`groupby`/`without_party_totals` are this deployment's live rendering surface. A\n`groupby.by` entry names a code system some deployment declaration\nmarks summable, a role/entity column, `stat_var`, or a column every\nframe carries regardless of shape; any other name refuses\n`rollup_not_summable` (`datasets_api.groupby.refuse_unknown_by_axes`).\nA declared axis this frame did not decode is simply absent from the\ncollapse-set computation, not an error (see\n`datasets_api.groupby.collapse_axes`); an unsafe collapse refuses\n`rollup_not_summable` too, naming the axis and precondition\n(`materialise.reshape.groupby_sum`,\n`datasets_api.groupby.refuse_stat_var_collision`,\n`datasets_api.groupby.refuse_decode_gaps`). A `columns` entry naming a\nrecognised-but-disabled enrichment field refuses `capability_unavailable`.\n`columns` selects the table and decoded columns it names. A list that names\nonly enrichment fields selects nothing: every default column stays,\ndecoded columns included, and the enrichments are added. A list that mixes\na table column with an enrichment selects. Without a pivot, a list that\nnames no decoded column keeps all of them, `status` is accepted and left\nout, `<role>_label` is written by default (a list naming it keeps\n`<role>`), and the written order follows the long layout\n(`materialise.projection`) whatever order the list names.\n\n`layout: \"frame\"` writes a bare parquet file in the frame layout instead\nof the long layout: the frame's grammar columns as reshaped, with\ndecoded axes as `stat_var_<code_system>`, `status` kept, and a converted\nunit as its JCS request text. `columns` then selects over those columns,\nas it does for pivot output. It refuses with `bundle: true`, a `pivot`,\nor a format other than parquet.\n\n`enrichment: \"default\"` asks for the version's default enrichment columns\n(`datasets_api.default_enrichment`), resolved once the version is built: they join `columns`,\nor are `columns` when it names none, and the option is dropped before the rendering is keyed,\nrendered or recorded, so the answer is that of a request naming the resolved columns.\n\n`without_party_totals: true` leaves out the rows whose party, on a flow party role the\nserved identity binds no entity on, the code index declares a group total\n(`datasets_api.party_totals`). It runs on the frame before any reshape, so a `groupby`\nsums the rows it kept, the totals it keeps in a cell of totals alone included. A cut that\nleaves rows out mints a version of its own, as a `groupby` collapse does; one that leaves\nnothing out serves the frame's own version. A request may\nspell the cut `party_totals: false`, the preferred name, which validation folds into\n`without_party_totals` (`fold_party_totals`), so the dump, the rendering and every key\nhashed from them are the same for either spelling. Both given and disagreeing refuses at\n`party_totals`."
+        "description": "Rendering-only, never hashed into identity. `format`/`bundle`/`pivot`/\n`columns`/`groupby`/`without_party_totals` are this deployment's live rendering surface. A\n`groupby.by` entry names a code system some deployment declaration\nmarks summable, a role/entity column, `stat_var`, or a column every\nframe carries regardless of shape; any other name refuses\n`rollup_not_summable` (`datasets_api.groupby.refuse_unknown_by_axes`).\nA declared axis this frame did not decode is simply absent from the\ncollapse-set computation, not an error (see\n`datasets_api.groupby.collapse_axes`); an unsafe collapse refuses\n`rollup_not_summable` too, naming the axis and precondition\n(`materialise.reshape.groupby_sum`,\n`datasets_api.groupby.refuse_stat_var_collision`,\n`datasets_api.groupby.refuse_decode_gaps`). A `columns` entry naming a\nrecognised-but-disabled enrichment field refuses `capability_unavailable`.\n`columns` selects the table and decoded columns it names. A list that names\nonly enrichment fields selects nothing: every default column stays,\ndecoded columns included, and the enrichments are added. A list that mixes\na table column with an enrichment selects. Without a pivot, a list that\nnames no decoded column keeps all of them, `status` is accepted and left\nout, `<role>_label` is written by default (a list naming it keeps\n`<role>`), and the written order follows the long layout\n(`materialise.projection`) whatever order the list names.\n\n`layout: \"frame\"` writes a bare parquet file in the frame layout instead\nof the long layout: the frame's grammar columns as reshaped, with\ndecoded axes as `stat_var_<code_system>`, `status` kept, and a converted\nunit as its JCS request text. `columns` then selects over those columns,\nas it does for pivot output, and the file also holds the frame's\n`reporting_organisation` column when the frame has one, whatever `columns`\nnames. It refuses with `bundle: true`, a `pivot`, or a format other than\nparquet.\n\n`enrichment: \"default\"` asks for the version's default enrichment columns\n(`datasets_api.default_enrichment`), resolved once the version is built: they join `columns`,\nor are `columns` when it names none, and the option is dropped before the rendering is keyed,\nrendered or recorded, so the answer is that of a request naming the resolved columns.\n\n`without_party_totals: true` leaves out the rows whose party, on a flow party role the\nserved identity binds no entity on, the code index declares a group total\n(`datasets_api.party_totals`). It runs on the frame before any reshape, so a `groupby`\nsums the rows it kept, the totals it keeps in a cell of totals alone included. A cut that\nleaves rows out mints a version of its own, as a `groupby` collapse does; one that leaves\nnothing out serves the frame's own version. A request may\nspell the cut `party_totals: false`, the preferred name, which validation folds into\n`without_party_totals` (`fold_party_totals`), so the dump, the rendering and every key\nhashed from them are the same for either spelling. Both given and disagreeing refuses at\n`party_totals`."
       },
       "MintRequest": {
         "properties": {
@@ -14453,7 +15006,7 @@
               "timed_out"
             ],
             "title": "Reason",
-            "description": "why nothing could be returned, in contract resolution order. \"entity_not_resolved\" means a named entity could not be resolved to a graph node; \"entity_ambiguous\" means a named entity matched more than one graph candidate and none could be preferred over the others, distinct from \"entity_not_resolved\", where no node matched at all; \"entity_role_not_admitted\" means a named entity resolved to exactly one graph node, but no role any candidate shape declares admits that node's graph type -- the entity is real, just not the kind of thing this query's data is reported for; \"entity_set_too_large\" means every named entity resolved, but the places the request names, counting the members of each group or region among them and summed over the roles they sit on, exceed what the engine binds in one request -- distinct from every other entity_* reason, where one entity, not the size of the set, is what failed; \"variable_not_resolved\" means no StatVar matched the variable text (e.g. an absent posted stat_var_dcid or entity, or no measure match at all); \"role_not_resolved\" means the query names a role the engine could not resolve; \"unit_not_resolved\" means the unit binder could not classify a token in the requested unit phrase against its lexicons; \"no_matching_slice\" means the measure matched fine, but the requested combination has no corresponding data series -- the constructed/derived variable does not exist in the graph at all. Covers an identity resubmit refine edit with no confirmable sibling StatVar for the edited slice, and a dev-finance scheme x purpose x recipient combination that was never published as a series, on raw-text and resubmit alike; \"binding_mismatch\" means the variable resolved and graph-confirmed StatVars exist, but none satisfies the requested slot bindings, either because a resolved value on a bound property mismatched or because the StatVar's value on a bound property is present but could not be read (an unresolvable dcid); distinct from \"no_matching_slice\" (the combination was never published at all) and \"variable_not_resolved\" (no StatVar matched at all); \"denominator_not_available\" means the query asks for a normalised form (per person, per area, a rate or a share) or names a denominator, and the matched series is not in that form or divides by another base; \"no_observations\" means a StatVar WAS confirmed to exist but has no observation at the resolved entity (it exists, but not data here); \"facet_not_available\" means observations exist at the entity, none under the requested facet values; \"role_incompatible\" means the role is real, and the StatVar does not declare it; \"role_signature_incompatible\" means the resolved StatVars carry incompatible role signatures and no partition into candidates was possible; \"source_code_not_held\" means no variable held under the part's source_code by a source search serves can answer the part: no served source holds the code, the part's sources exclude every source that does, or the code's variables cannot answer the part as asked; \"source_code_ambiguous\" means two of the part's sources hold its source_code; \"source_code_shares_variable\" means the source_code's variables answer other codes of its source too, so search cannot serve the code alone; \"qualifier_not_bound\" means the variable resolved to a series family, but a narrowing term the request's text named bound no constraint slot: no code system in the packaged index carries it, or its registered rows landed in no binding; \"timed_out\" means the request reached its time limit before this part was answered (diagnostics.timed_out is true); the question may hold data, so asking it again, alone or narrower, can answer it"
+            "description": "why nothing could be returned, in contract resolution order. \"entity_not_resolved\" means a named entity could not be resolved to a graph node; \"entity_ambiguous\" means a named entity matched more than one graph candidate and none could be preferred over the others, distinct from \"entity_not_resolved\", where no node matched at all; \"entity_role_not_admitted\" means a named entity resolved to exactly one graph node, but no role any candidate shape declares admits that node's graph type -- the entity is real, just not the kind of thing this query's data is reported for; \"entity_set_too_large\" means every named entity resolved, but the places the request names, counting the members of each group or region among them and summed over the roles they sit on, exceed what the engine binds in one request -- distinct from every other entity_* reason, where one entity, not the size of the set, is what failed; \"variable_not_resolved\" means no StatVar matched the variable text (e.g. an absent posted stat_var_dcid or entity, or no measure match at all); \"role_not_resolved\" means the query names a role the engine could not resolve; \"unit_not_resolved\" means the unit binder could not classify a token in the requested unit phrase against its lexicons; \"no_matching_slice\" means the measure matched fine, but the requested combination has no corresponding data series -- the constructed/derived variable does not exist in the graph at all. Covers an identity resubmit refine edit with no confirmable sibling StatVar for the edited slice, and a dev-finance scheme x purpose x recipient combination that was never published as a series, on raw-text and resubmit alike; \"binding_mismatch\" means the variable resolved and graph-confirmed StatVars exist, but none satisfies the requested slot bindings, either because a resolved value on a bound property mismatched or because the StatVar's value on a bound property is present but could not be read (an unresolvable dcid); distinct from \"no_matching_slice\" (the combination was never published at all) and \"variable_not_resolved\" (no StatVar matched at all); \"denominator_not_available\" means the query asks for a normalised form (per person, per area, a rate or a share) or names a denominator, and the matched series is not in that form or divides by another base; \"no_observations\" means a StatVar WAS confirmed to exist but has no observation at the resolved entity (it exists, but not data here); \"facet_not_available\" means observations exist at the entity, none under the requested facet values; \"role_incompatible\" means the role is real, and the StatVar does not declare it; \"role_signature_incompatible\" means the resolved StatVars carry incompatible role signatures and no partition into candidates was possible; \"source_code_not_held\" means no variable held under the part's source_code by a source search serves can answer the part: no served source holds the code, the part's sources exclude every source that does, the code's variables cannot answer the part as asked, or the part states a unit other than the one the code names; \"source_code_ambiguous\" means two of the part's sources hold its source_code; \"source_code_shares_variable\" means the source_code's variables answer other codes of its source too, and the codes do not each name a different unit, so search cannot serve the code alone; \"qualifier_not_bound\" means the variable resolved to a series family, but a narrowing term the request's text named bound no constraint slot: no code system in the packaged index carries it, or its registered rows landed in no binding; \"timed_out\" means the request reached its time limit before this part was answered (diagnostics.timed_out is true); the question may hold data, so asking it again, alone or narrower, can answer it"
           },
           "cause": {
             "anyOf": [
@@ -14626,7 +15179,7 @@
             },
             "type": "array",
             "title": "Options",
-            "description": "one ready request per choice of an entity_ambiguous, source_ambiguous, source_code_ambiguous, role_not_resolved or unit_not_resolved refusal, in query then candidate order. An entity option pins the candidate on every row with the ambiguous wording and every entity that resolved to one node; named groups, sets read as members and other ambiguous wordings stay unpinned, so a second ambiguity refuses again with the first pick kept. A candidate that is a group's own node, asked for its members, posts the group's registry name with no dcid, and has no option when no registry name resolves to the group alone. A source option sets the candidate's ref on the ambiguous mention; a source-code option names the holding provenance as the part's only included source. A role option states a direction for every name the question left unstated, so that every axis the shape declares a role on and the part does not ask open holds a place, offered while that gives at most six readings. A unit option names one of unit_alternatives in place of the ambiguous currency words. An option whose part breaks the ParsedPart bounds, or states a direction its own wording contradicts, is left out. Empty for other reasons; when the part's inputs exceed the ParsedPart bounds; on a role_not_resolved refusal with more than six readings, with no reading that leaves a place on every such axis, whose readings were all read with none holding data, or that the shape refused before placing names; and on a unit_not_resolved refusal without unit_alternatives"
+            "description": "one ready request per choice of an entity_ambiguous, source_ambiguous, source_code_ambiguous, role_not_resolved or unit_not_resolved refusal, in query then candidate order. An entity option pins the candidate on every row with the ambiguous wording and every entity that resolved to one node; named groups, sets read as members and other ambiguous wordings stay unpinned, so a second ambiguity refuses again with the first pick kept. A candidate that is a group's own node, asked for its members, posts the group's registry name with no dcid, and has no option when no registry name resolves to the group alone. A source option sets the candidate's ref on the ambiguous mention; a source-code option names the holding provenance as the part's only included source. A role option states a direction for every name the question left unstated, so that every axis the shape declares a role on and the part does not ask open holds a place, offered while that gives at most six readings. A unit option names one of unit_alternatives in place of the ambiguous currency words. A no_observations refusal for years after the last its series' datasets publish carries one option when a dataset declared to answer such years answers the part on another measure, such as IATI's gross disbursements beside DAC2a's net ODA: the part with a source naming that dataset by its ref. An option whose part breaks the ParsedPart bounds, or states a direction its own wording contradicts, is left out. Empty for other reasons; when the part's inputs exceed the ParsedPart bounds; on a role_not_resolved refusal with more than six readings, with no reading that leaves a place on every such axis, whose readings were all read with none holding data, or that the shape refused before placing names; and on a unit_not_resolved refusal without unit_alternatives"
           }
         },
         "additionalProperties": false,
@@ -14675,12 +15228,12 @@
             },
             "type": "array",
             "title": "Mentions",
-            "description": "the request's own words this option settles, in query order: the ambiguous entity wording, the ambiguous source wording, the part's source_code, the part's unit_text, or for role_not_resolved every name whose direction the option states"
+            "description": "the request's own words this option settles, in query order: the ambiguous entity wording, the ambiguous source wording, the part's source_code, the part's unit_text, for role_not_resolved every name whose direction the option states, or for no_observations the part's variable_text"
           },
           "label": {
             "type": "string",
             "title": "Label",
-            "description": "the choice in words for a menu: the candidate's display name, prefixed 'Excluding' for a source the part excludes; for role_not_resolved the direction the option reads, such as 'France to Germany' or 'To Kenya and Uganda'; for a role currency the role's currency, such as \"recipient's currency\". Clients must not parse it"
+            "description": "the choice in words for a menu: the candidate's display name, prefixed 'Excluding' for a source the part excludes; for role_not_resolved the direction the option reads, such as 'France to Germany' or 'To Kenya and Uganda'; for a role currency the role's currency, such as \"recipient's currency\"; for no_observations the later dataset and the measure it shows, such as 'International Aid Transparency Initiative: gross disbursements'. Clients must not parse it"
           },
           "data_query": {
             "$ref": "#/components/schemas/ParsedInput",
@@ -14809,7 +15362,7 @@
             },
             "type": "array",
             "title": "Departures",
-            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
+            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, codes_summed, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, dataset_defaulted, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
           },
           "assumptions": {
             "items": {
@@ -15076,7 +15629,8 @@
           },
           "facet": {
             "additionalProperties": {
-              "$ref": "#/components/schemas/SeriesFacetRef"
+              "$ref": "#/components/schemas/SeriesFacetRef",
+              "description": "the Provenance node both the exchange-rate and (when present) deflator tables loaded under"
             },
             "type": "object",
             "title": "Facet",
@@ -15374,7 +15928,7 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Phrase",
-            "description": "the query wording that asks for the operation, e.g. 'top 5 donors'; one line with no control characters or line separators, and not blank"
+            "description": "the query wording that asks for the operation, e.g. 'top 5 donors'; one line with no control characters or line separators, and not blank. A share_of whose phrase is the part's whole variable_text reads the variable as the share's numerator measure"
           },
           "over": {
             "anyOf": [
@@ -15543,7 +16097,7 @@
           "option_id": {
             "type": "string",
             "maxLength": 128,
-            "pattern": "^(sector|region|measure_basis|provider):[A-Za-z0-9_+]+$",
+            "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$",
             "title": "Option Id",
             "description": "the option's id"
           },
@@ -15565,6 +16119,9 @@
               },
               {
                 "$ref": "#/components/schemas/ProviderBinding"
+              },
+              {
+                "$ref": "#/components/schemas/SideBinding"
               }
             ],
             "title": "Binding",
@@ -15575,6 +16132,7 @@
                 "entities": "#/components/schemas/EntitiesBinding",
                 "provider": "#/components/schemas/ProviderBinding",
                 "shape": "#/components/schemas/ShapeBinding",
+                "side": "#/components/schemas/SideBinding",
                 "slot": "#/components/schemas/SlotBinding"
               }
             }
@@ -15646,7 +16204,9 @@
                   "stated_choice_not_applied",
                   "option_not_covered",
                   "contributions_counted",
-                  "multilateral_destination"
+                  "multilateral_destination",
+                  "part_outside_whole",
+                  "coverage_unknown"
                 ]
               },
               {
@@ -15958,34 +16518,39 @@
           },
           "data_commons": {
             "$ref": "#/components/schemas/OriginSplit",
-            "description": "the `base` and `un_system` origins: base variables, the coverage variables search serves under a base provenance, UN variables, and the provenances of those origins. A StatVar both groups hold counts in both"
+            "description": "the Data Commons by Google origin (`base`): base variables, the coverage variables search serves on a facet of a base provenance, and the provenances of that origin"
+          },
+          "un": {
+            "$ref": "#/components/schemas/OriginSplit",
+            "description": "the UN System Data Commons origin (`un_system`): UN variables, the coverage variables search serves on a facet of a UN provenance, and the provenances of that origin. All zero with the UN origin off"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "dfo",
-          "data_commons"
+          "data_commons",
+          "un"
         ],
         "title": "OriginCounts",
-        "description": "`Counts` split by origin. An indicator, dataset or publisher held by\nboth groups counts in each, so the two groups can sum to more than the\nglobal figure. The global `indicators` is the union of the two indicator\nfigures."
+        "description": "`Counts` split by origin. An indicator, dataset or publisher held by\nmore than one group counts in each, so the groups can sum to more than\nthe global figure. The global `indicators` is the union of the groups'\nindicators."
       },
       "OriginSplit": {
         "properties": {
           "indicators": {
             "type": "integer",
             "title": "Indicators",
-            "description": "distinct StatVars the origins hold"
+            "description": "distinct StatVars the origin holds"
           },
           "datasets": {
             "type": "integer",
             "title": "Datasets",
-            "description": "distinct source-index entries of the origins' provenances"
+            "description": "distinct source-index entries of the origin's provenances"
           },
           "publishers": {
             "type": "integer",
             "title": "Publishers",
-            "description": "distinct sources of the origins' provenances"
+            "description": "distinct sources of the origin's provenances"
           }
         },
         "additionalProperties": false,
@@ -15996,7 +16561,7 @@
           "publishers"
         ],
         "title": "OriginSplit",
-        "description": "The indicators, datasets and publishers one group of origins holds."
+        "description": "The indicators, datasets and publishers one origin holds."
       },
       "OtherNode": {
         "properties": {
@@ -16419,7 +16984,7 @@
               }
             ],
             "title": "Source Code",
-            "description": "a publisher's own series code for this part's variable, such as the World Bank's DT.TDS.DEGG.CD, when the user or a skill gives one. Compared upper-cased, it names the variables the publisher gives that code, and the part answers from them in place of matching variable_text; variable_text, entities and open_roles still choose among them. A code is never a constraint and narrows nothing else. A code whose variables cannot answer the part, because no source search serves holds it, the part's sources leave out every source holding it, or its variables cannot answer the part as asked, resolves no_data with source_code_not_held, its message naming the cause; a code two of the part's sources hold resolves no_data with source_code_ambiguous until `sources` names one; a code whose variable another code of its source also names resolves no_data with source_code_shares_variable, naming those codes"
+            "description": "a publisher's own series code for this part's variable, such as the World Bank's DT.TDS.DEGG.CD, when the user or a skill gives one. Compared upper-cased, it names the variables the publisher gives that code, and the part answers from them in place of matching variable_text; variable_text, entities and open_roles still choose among them. A code is never a constraint and narrows nothing else. A code whose variables cannot answer the part, because no source search serves holds it, the part's sources leave out every source holding it, its variables cannot answer the part as asked, or the part states a unit other than the one the code names, resolves no_data with source_code_not_held, its message naming the cause; a code two of the part's sources hold resolves no_data with source_code_ambiguous until `sources` names one; a code whose variable another code of its source also names resolves no_data with source_code_shares_variable, naming those codes, unless each of those codes names a different unit"
           },
           "operations": {
             "items": {
@@ -16514,6 +17079,17 @@
             "type": "array",
             "title": "Ledger",
             "description": "the switches made, newest last; the server keeps none, so [] on the wire"
+          },
+          "derived": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DerivedWhole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the part this answer is the whole of, where the request asked for its whole"
           }
         },
         "additionalProperties": false,
@@ -17004,6 +17580,79 @@
         ],
         "title": "PlaceOtherNode"
       },
+      "PostedRecipe": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "description": "recipe schema version; exactly 1"
+          },
+          "normal_form_hash": {
+            "type": "string",
+            "pattern": "^rnf_[0-9a-f]{32}$",
+            "title": "Normal Form Hash",
+            "description": "hash of the recipe's normal form, in which every derived input is replaced by its own recipe, every root by its dataset spec_id and rendering, and every literal a rolling overlay governs is dropped. Two frames replayed from one recipe on different data share it"
+          },
+          "replay_key": {
+            "type": "string",
+            "pattern": "^rpk_[0-9a-f]{32}$",
+            "title": "Replay Key",
+            "description": "hash of the normal form hash, the root dataset pairs, and the execution identity. It names the one frame replayed from them"
+          },
+          "execution_identity": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Execution Identity",
+            "description": "the engine, grammar, and reduction versions that ran the recipe"
+          },
+          "tree": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Tree",
+            "description": "the op-spec tree, opaque here; analysis-mcp owns its shape"
+          },
+          "roots": {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "array",
+            "title": "Roots",
+            "description": "how each root dataset was minted, opaque here; analysis-mcp owns its shape"
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the rolling anchor, or null for a recipe with no rolling period"
+          },
+          "left_out": {
+            "type": "null",
+            "title": "Left Out",
+            "description": "null: the series a frame's steps dropped for a data gap are derived by the run that computes it, and a posted recipe that states them is refused"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "normal_form_hash",
+          "replay_key",
+          "execution_identity",
+          "tree",
+          "roots"
+        ],
+        "title": "PostedRecipe",
+        "description": "A recipe a client posts, with its frame (`PublishFrameRequest.recipe`) or alone (`PUT\n/api/datasets/frames/{spec_id}/{content_version}/recipe`). `left_out` is the output of the\nrun that computes the frame (`analysis.left_out_of`). The seams that take a posted recipe\nhold the frame and its recipe, which is all they can judge, so a posted recipe that states\n`left_out` is refused at `left_out`. A recipe holds no `warnings`: the store keeps a run's\nwarnings apart from the recipe (`recipe_store.RunWarnings`), and `extra=\"forbid\"` refuses a\nposted `warnings` at `warnings`."
+      },
       "PriceBasisRoute": {
         "properties": {
           "prices": {
@@ -17281,7 +17930,7 @@
           "label"
         ],
         "title": "ProvenanceRef",
-        "description": "A provenance on the wire: its dcid and label, the source behind it, the\nData Commons its data comes from, and the route of its document, which\nfollows from the dcid. `label`, `source` and `data_commons` come from the\norigin catalogue's provenance table. A provenance the table does not list\ncarries its graph label and neither `source` nor `data_commons`, and is\nomitted when the graph has no label for it."
+        "description": "A provenance on the wire: its dcid and label, the source behind it, the\nData Commons its data comes from, and the route of its document, which\nfollows from the dcid. The dcid is a provenance's for a table of one import\nand a Dataset's for a declared Dataset, so a member provenance of a declared\nDataset is cited under the Dataset's id. The member that reported a row is an\nattribute of the observation: a frame names it in its `reporting_organisation`\ncolumn, and a series in its provenance facet's `reporting_organisation`\n(`SeriesFacetRef`). `label`, `source` and `data_commons` come\nfrom the origin catalogue's provenance table. A declared Dataset carries its\ngraph label, else its declared label, and the source and Data Commons its\nmembers' rows share. Any other provenance the table does not list carries\nits graph label and neither `source` nor `data_commons`, and is omitted when\nthe graph has no label for it."
       },
       "ProvenanceUsage": {
         "properties": {
@@ -17562,7 +18211,7 @@
           "recipe": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Recipe"
+                "$ref": "#/components/schemas/PostedRecipe"
               },
               {
                 "type": "null"
@@ -17710,6 +18359,12 @@
             "type": "string",
             "title": "Query",
             "description": "the user's natural-language request"
+          },
+          "studio_routing": {
+            "type": "boolean",
+            "title": "Studio Routing",
+            "description": "when true, the engine may route the question to Studio, the conversational analyst, once the first parse returns. A question that needs analysis ends as a declined answer with reason 'requires_analysis' and a `route` of mode 'auto', and a question that may need it streams a `route` event of mode 'offer' before `interpretation` and runs on, its final response carrying the same `route`. False or absent answers as it would without routing",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -18301,6 +18956,17 @@
           "diagnostics": {
             "$ref": "#/components/schemas/Diagnostics",
             "description": "run health, warnings, timing, build stamp"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioRoute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "where the engine routed the question, present only on a raw_text request that set `studio_routing` and whose question the router sent to Studio"
           },
           "kind": {
             "type": "string",
@@ -19733,6 +20399,12 @@
             "description": "true when the definition binds a declared composite whose components sum: a datasets door `groupby` whose `by` keeps no `stat_var` adds the members of its different components into one series per cell, and a cell holding one component's member serves that member. The mint sums by the same rule (`code_index.composites.components_sum`). False, the default, is omitted: the answer binds no composite, or one whose components no sum adds. It says nothing about the slots: each slot's `summable` still governs a sum over that slot. Spec identity does not hash it",
             "default": false
           },
+          "splices_components": {
+            "type": "boolean",
+            "title": "Splices Components",
+            "description": "true when the definition binds a declared spliced composite, whose components each serve their own years (the OECD headline: net flows to 2017, grant equivalents from 2018): a datasets door `groupby` whose `by` keeps no `stat_var` splices its components into one series per cell, each cell taking the members of the one component holding it, and adds no two components' values. The mint splices by the same rule (`code_index.composites.components_splice`) and refuses a frame in which a cell holds rows of two components. False, the default, is omitted: the answer binds no composite, or a stacked one, whose components `sums_components` states. It says nothing about the slots. Spec identity does not hash it",
+            "default": false
+          },
           "data_date_range": {
             "anyOf": [
               {
@@ -19969,6 +20641,17 @@
             ],
             "title": "Scope Entries",
             "description": "the part's explicit and carried scope entries, one per axis: the entries of its resolved.scope_choices, with the entry on a switched axis replaced by the switch, an explicit entry whose origin names the choice, posted with that scope's base.identity as identity. An entry posted with no concept on an axis asked for a concept takes that concept, which the response's entries echo. The engine compiles them over identity and resolves the result, whose resolved.scope_choices states every choice, the entries applied and the carried entries left out. Refuses requested_option_unavailable (422) for an explicit entry this part cannot serve and conflicting_requested_options (422) for two that cannot hold together. None, the default, resolves identity as posted"
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WholeRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "asks for the whole of the part identity and scope_entries compile to: the same figure switched on one axis to the option that holds it, every other axis held at the part's option. The response answers the whole, and resolved.scope_choices.derived states the part beside it. Refuses requested_option_unavailable (422) at /whole where the axis offers no whole the part can take, the part already is its whole, or the whole serves fewer years than the part, and conflicting_requested_options (422) where the whole cannot hold another axis's option, each with the options that derive as alternatives. None, the default, resolves the part"
           }
         },
         "additionalProperties": false,
@@ -20269,7 +20952,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "RootRendering",
-        "description": "How a dataset root's frame is read. `columns` left out takes the enrichment its\ndataset's roles need (`default_enrichment`); `[]` reads the stored frame\nalone. `groupby` reads the frame summed as a mint with that `options.groupby` sums it."
+        "description": "How a dataset root's frame is read. `columns` left out takes the enrichment its\ndataset's roles need (`default_enrichment`); `[]` reads the stored frame\nalone. A frame-layout file holds the frame's `reporting_organisation` column when the\nframe has one, whatever `columns` names, so a step can count the reporting organisations\nit adds. `groupby` reads the frame summed as a mint with that `options.groupby` sums it."
       },
       "RootVersion": {
         "properties": {
@@ -21436,7 +22119,9 @@
               "sector",
               "region",
               "measure_basis",
-              "provider"
+              "provider",
+              "donor",
+              "recipient"
             ],
             "title": "Axis",
             "description": "the axis"
@@ -21459,7 +22144,7 @@
           "active": {
             "type": "string",
             "maxLength": 128,
-            "pattern": "^(sector|region|measure_basis|provider):[A-Za-z0-9_+]+$",
+            "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$",
             "title": "Active",
             "description": "the option the compiled identity holds"
           },
@@ -21911,6 +22596,17 @@
             ],
             "title": "Documentation",
             "description": "provenance axis only: the Graph API route of the provenance's document, GET /api/graph/documentation/{dcid}"
+          },
+          "reporting_organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesFacetRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "provenance axis only: the member provenance that reported every point of the series, where ref is a declared dataset that groups several publisher provenances; absent for a plain table and for a series whose points several members report"
           }
         },
         "additionalProperties": false,
@@ -22268,7 +22964,7 @@
             "type": "array",
             "maxItems": 24,
             "title": "Cards",
-            "description": "the cards in slot order. Two entries may name the same revision. A card share takes at least one, a canvas any number, a search or conversation share none"
+            "description": "the cards in slot order. Two entries may name the same revision. A card share takes one, and several make it a canvas share for good. A canvas share takes any number, a search share none"
           }
         },
         "additionalProperties": false,
@@ -22277,7 +22973,7 @@
           "cards"
         ],
         "title": "ShareCardsBody",
-        "description": "A replace's body: the cards the share's next revision shows, slot 1 first. The share's\nkind sets how many it takes, as on create."
+        "description": "A replace's body: the cards the share's next revision shows, slot 1 first. The share's\nkind sets how many it takes, as on create, and several cards make a card share a canvas."
       },
       "ShareFrameModel": {
         "properties": {
@@ -22497,7 +23193,7 @@
             },
             "type": "array",
             "title": "Slots",
-            "description": "every slot the share has had, in order. Search and conversation shares have none"
+            "description": "every slot the share has had, in order. A search share has none"
           },
           "payload": {
             "title": "Payload",
@@ -22770,6 +23466,15 @@
             "title": "Resolved Payload",
             "description": "the revision's stored resolved payload, verbatim: the catalogue envelope {schema_version, catalog_version, component_id, revision, provenance, component}, validated against the catalogue release's envelope schema (dfo-spec-kit envelope.schema.json) when minted. GET /api/presentation/release serves the pinned release's envelope_schema and the component_schemas its component field $refs by $id; every payload this door serves carries that pinned catalog_version."
           },
+          "period_mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "rolling"
+            ],
+            "title": "Period Mode",
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+          },
           "retention": {
             "anyOf": [
               {
@@ -22781,6 +23486,17 @@
             ],
             "description": "how long the frame the card is drawn on can still be fetched, counted from when DFO stored it. Null for a card that draws no frame, or one whose frame DFO holds no version record of"
           },
+          "frame": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShareFrameModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the frame the card is drawn on, the frame the slot's data route serves and the share's history lists. Send its spec_id and content_version, with this read's component_id and revision, to either slot route to read this card on this frame while the slot holds the card and DFO holds the frame. Null for a card that draws no frame"
+          },
           "freshness": {
             "type": "string",
             "enum": [
@@ -22789,7 +23505,7 @@
               "pending"
             ],
             "title": "Freshness",
-            "description": "as the slot's data route states it: current, the newest data DFO found at its last check or a snapshot's own frame; pending, newer data is building and the card is drawn on the last check's frame; stale, DFO could not check, or the card cannot be drawn on the newer data, and the card is drawn on an older frame"
+            "description": "as the slot's data route states it: current, the newest data DFO found at its last check, a snapshot's own frame, or a named frame that is the slot's newest; pending, newer data is building and the card is drawn on the last check's frame; stale, DFO could not check, the card cannot be drawn on the newer data, or the named frame is one the slot has served something after, and the card is drawn on an older frame"
           }
         },
         "additionalProperties": false,
@@ -22803,6 +23519,8 @@
           "stored_intent",
           "fact_summary",
           "resolved_payload",
+          "period_mode",
+          "frame",
           "freshness"
         ],
         "title": "ShareSlotCardResponse",
@@ -22837,7 +23555,7 @@
               "pending"
             ],
             "title": "Freshness",
-            "description": "current: the newest data DFO found at its last check, at most 15 minutes ago, or a snapshot's own rows; pending: newer data is building and these rows are the last check's; stale: DFO could not check, or the card cannot be drawn on the newer data, and these rows are older"
+            "description": "current: the newest data DFO found at its last check, at most 15 minutes ago, a snapshot's own rows, or the rows of a named frame that is the slot's newest; pending: newer data is building and these rows are the last check's; stale: DFO could not check, the card cannot be drawn on the newer data, or the named frame is one the slot has served something after, and these rows are older"
           },
           "component_id": {
             "type": "string",
@@ -23015,6 +23733,37 @@
         ],
         "title": "SharedResponse",
         "description": "`POST /api/presentation/shares`'s 201 body."
+      },
+      "SideBinding": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "side",
+            "title": "Kind",
+            "default": "side"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "the identity's role key on the side"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refs",
+            "description": "the dcids the side names, sorted; [] for the side left open"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "refs"
+        ],
+        "title": "SideBinding",
+        "description": "An option that sets what one flow side of the identity names: the parties as posted,\nor the side's whole, its published total or, with no total, the side left open."
       },
       "SimpleUnit": {
         "properties": {
@@ -23869,7 +24618,7 @@
           "exact": {
             "type": "boolean",
             "title": "Exact",
-            "description": "true when the answer is the series the provenance files under this code and no other: a part naming the code as its source_code and the provenance as its source accepts this Spec as its answer. The answer reads its observations from the provenance alone, the provenance gives none of the code's StatVars another code, and every StatVar a Datasets mint of the Spec serves is one of the code's. False, the default, is omitted: the code names a StatVar the answer serves, and the answer may hold other series or data of another source",
+            "description": "true when the answer is the series the provenance files under this code and no other: a part naming the code as its source_code and the provenance as its source accepts this Spec as its answer. The answer reads its observations from the provenance alone, the provenance gives none of the code's StatVars another code or the Spec binds the unit the code names where every such code names another, and every StatVar a Datasets mint of the Spec serves is one of the code's. False, the default, is omitted: the code names a StatVar the answer serves, and the answer may hold other series or data of another source",
             "default": false
           }
         },
@@ -24761,6 +25510,139 @@
         "title": "StatVarsSummed",
         "description": "A root whose groupby summed its StatVars into one series, the version it summed into\nand how many StatVars with data it summed (its `sum_variables` step's `summed.count`)."
       },
+      "StatedScopeEntry": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "sector",
+              "region",
+              "measure_basis",
+              "provider",
+              "donor",
+              "recipient"
+            ],
+            "title": "Axis",
+            "description": "the axis the option settles"
+          },
+          "option_id": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$",
+            "title": "Option Id",
+            "description": "the option the text states"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/TextOrigin",
+            "description": "the words the option was read from"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "option_id",
+          "origin"
+        ],
+        "title": "StatedScopeEntry",
+        "description": "One scope option a text states, with the words it was read from."
+      },
+      "StatedScopeReading": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/StatedScopeEntry"
+            },
+            "type": "array",
+            "title": "Entries",
+            "description": "the options the text states, one per axis it states one option on"
+          },
+          "total": {
+            "type": "boolean",
+            "title": "Total",
+            "description": "whether the text asks for a total"
+          },
+          "mentions": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$"
+            },
+            "type": "array",
+            "title": "Mentions",
+            "description": "every provider option the text names, in order, including both options of a text that names two and so has no `provider` entry. Empty when the text names \"multilateral\" as a kind of provider (\"multilateral development banks\", or bilateral and imputed multilateral aid shown separately), which leaves the provider axis unstated"
+          },
+          "sums_providers": {
+            "type": "boolean",
+            "title": "Sums Providers",
+            "description": "whether the provider entry sums the bilateral and multilateral lines naming no imputed share (\"bilateral plus multilateral\"); a dataset reads such words as its own option, provider:contributions on DAC1"
+          },
+          "named_years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Named Years",
+            "description": "each calendar year the text names as a point or as a range end, ascending, without repeats; \"last year\", \"this year\" and \"next year\" resolve against the current UTC year, and a span ahead (\"the next 3 years\") names its first and last years. A span back (\"the last couple of years\") names none, and the interior years of a range or a span are not listed"
+          },
+          "projection": {
+            "type": "boolean",
+            "title": "Projection",
+            "description": "whether the text asks about the future or about projections (projected, expected, forecast, outlook, will pay, due, and their French and Spanish counterparts)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "entries",
+          "total",
+          "mentions",
+          "sums_providers",
+          "named_years",
+          "projection"
+        ],
+        "title": "StatedScopeReading",
+        "description": "What one text states of its scope."
+      },
+      "StatedScopeRequest": {
+        "properties": {
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Texts",
+            "description": "the texts to read, each a user message or a requirement's measure, each at most the raw_text query character ceiling (capabilities `max_query_chars`)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texts"
+        ],
+        "title": "StatedScopeRequest",
+        "description": "The texts whose stated scope to read."
+      },
+      "StatedScopeResponse": {
+        "properties": {
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/StatedScopeReading"
+            },
+            "type": "array",
+            "title": "Readings",
+            "description": "one reading per posted text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "readings"
+        ],
+        "title": "StatedScopeResponse",
+        "description": "The reading of each posted text, in order."
+      },
       "Step": {
         "properties": {
           "id": {
@@ -24897,6 +25779,11 @@
           "summed": {
             "$ref": "#/components/schemas/Summed"
           },
+          "reporters_summed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reporters Summed"
+          },
           "converted_from": {
             "anyOf": [
               {
@@ -24933,7 +25820,7 @@
           "op"
         ],
         "title": "Step",
-        "description": "One operation: its inputs by role, its one fixed policy, the caller's own choices,\nwhat it kept, what data gaps it left out, the unit it produces, and, for an operation\nthat writes a new variable (sum, quotient, share, comparison), that variable's bare dcid in\n`stat_var`.\n\nA step takes either `input` or `inputs`, or neither, never both. `stat_var` is the bare\ndcid of the variable a step that makes a new one (a sum, quotient, share or comparison)\nwrites its rows under. `sides` holds, by input role, each role column whose slice of that\ninput holds one entity, with that entity's ref. A comparison records it."
+        "description": "One operation: its inputs by role, its one fixed policy, the caller's own choices,\nwhat it kept, what data gaps it left out, the unit it produces, and, for an operation\nthat writes a new variable (sum, quotient, share, comparison), that variable's bare dcid in\n`stat_var`. `reporters_summed` is `True` when a value of the step adds rows two or more\nreporting organisations of a dataset whose members report overlapping accounts filed, and\nis absent otherwise.\n\nA step takes either `input` or `inputs`, or neither, never both. `stat_var` is the bare\ndcid of the variable a step that makes a new one (a sum, quotient, share or comparison)\nwrites its rows under. `sides` holds, by input role, each role column whose slice of that\ninput holds one entity, with that entity's ref. A comparison records it."
       },
       "StepInputs": {
         "properties": {
@@ -25044,6 +25931,48 @@
         ],
         "title": "StepRef",
         "description": "A reference: the dcid or id it names, and optionally the words for it.\n\n`at_mint` marks a label taken from the evidence stored when the version was made."
+      },
+      "StudioRoute": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "const": "studio",
+            "title": "Target",
+            "description": "the surface routed to",
+            "default": "studio"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "offer"
+            ],
+            "title": "Mode",
+            "description": "'auto' when the question needs analysis (the response is a declined answer with reason 'requires_analysis', and the client moves the question to Studio), 'offer' when it may (the run answers as usual and the client offers Studio beside the answer)"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability",
+            "description": "the router's probability that the question belongs in Studio, null when the first parse itself read the question as requiring analysis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "probability"
+        ],
+        "title": "StudioRoute",
+        "description": "The engine's decision to send a raw_text question to Studio (`RawTextInput.studio_routing`)."
       },
       "SubregionNode": {
         "properties": {
@@ -25239,12 +26168,27 @@
             ],
             "title": "End Year",
             "description": "absent means open-ended end (to latest)"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HeldKind"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the held-back years this window serves: \"partial\" for a source's partly reported period, \"projected\" for projected rows; absent serves neither"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "TimeWindow",
-        "description": "A date window. Absence of a bound means open-ended in that direction."
+        "description": "A date window. Absence of a bound means open-ended in that direction.\n\n`include` is the window's opt-in to years a read holds back otherwise\n(`materialise.held_back`), sorted and without repeats, absent when empty, so a window\nwithout it serialises with no `include` key. A window Search reads or derives\nfor coverage carries the opt-in of the request it serves."
       },
       "Timing": {
         "properties": {
@@ -26008,7 +26952,7 @@
             },
             "type": "array",
             "title": "Departures",
-            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
+            "description": "every way this part's answer differs from what its request asked, ordered by how much each changes the number: closest_match, measure_not_applied, codes_summed, operation_not_applied, breakdown_not_applied, entity_unavailable, member_unavailable, year_unavailable, modelled_values, group_read_as_members, whole_total_read, whole_total_unpublished, direction_discarded, organisation_read_as_source, direction_inferred, organisation_read_as_party, core_contribution_read, dataset_defaulted, scope_limited. [] when the answer is what was asked. A client that renders its own sentence reads them here; each one's text also closes the sentence that carries this part (see Departure.text). A warning on the same part reports run health and stays separate"
           },
           "assumptions": {
             "items": {
@@ -26621,6 +27565,41 @@
         "title": "WarningModel",
         "description": "One manifest warning. Only `stat_vars_summed` sets its three structured fields, a\ngroup's `coverage_below_scope` its four member fields, `coverage_below_scope`\n`unserved_entities`, `requested_years` and `served_years`, `currency_unmapped_omitted`\n`omitted_entities`, `deflator_missing_omitted` `omitted_entity_years`, and\n`withheld_by_registry` `unserved_entities`, `withheld_members` and `withheld_provenances`, and\n`un_system_unavailable` `unserved_entities`. A stored warning can lack a field its code carries: a `withheld_by_registry` warning can\nwithhold with none of its three. A `None` field is left out of every dump, so other codes'\nwarnings, on the wire and in stored version bodies, stay exactly `{code, severity,\nmessage}`."
       },
+      "WholeRequest": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "donor",
+              "recipient"
+            ],
+            "title": "Axis",
+            "description": "the axis the whole widens: whose spending, the donor side or the recipient side"
+          },
+          "option_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(sector|region|measure_basis|provider|donor|recipient):[A-Za-z0-9_+]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Id",
+            "description": "the option to take as the whole, one the axis offers as its whole or in its place (derived.alternatives, or a refusal's alternatives); None for the whole the axis declares"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis"
+        ],
+        "title": "WholeRequest",
+        "description": "A request for a part's whole on one axis (`scope.whole.derive_whole`)."
+      },
       "WindowAll": {
         "properties": {
           "kind": {
@@ -26628,11 +27607,33 @@
             "const": "all",
             "title": "Kind",
             "default": "all"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WindowInclude"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the kinds of incomplete rows to serve: `partial` for a source's partially reported periods, `projected` for projection rows. Absent serves neither"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "WindowAll"
+      },
+      "WindowInclude": {
+        "type": "string",
+        "enum": [
+          "partial",
+          "projected"
+        ]
       },
       "WindowLatest": {
         "properties": {
@@ -26641,6 +27642,21 @@
             "const": "latest",
             "title": "Kind",
             "default": "latest"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WindowInclude"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the kinds of incomplete rows to serve: `partial` for a source's partially reported periods, `projected` for projection rows. Absent serves neither"
           }
         },
         "additionalProperties": false,
@@ -26676,6 +27692,21 @@
             "const": "range",
             "title": "Kind",
             "default": "range"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WindowInclude"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "the kinds of incomplete rows to serve: `partial` for a source's partially reported periods, `projected` for projection rows. Absent serves neither"
           },
           "start_year": {
             "anyOf": [
@@ -27279,6 +28310,95 @@
         "title": "CodeIndexStamp",
         "description": "Provenance for the packaged code index this deployment reads: which export, and how many codes it carries per code\nsystem. Published so a caller can compare `content_hash` across two\nresponses (two mints, say) and tell whether they\nresolved against the same index."
       },
+      "datasets_api__manifest_models__HeldBack": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "projected"
+            ],
+            "title": "Kind"
+          },
+          "served": {
+            "type": "boolean",
+            "title": "Served"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "start_year": {
+            "type": "integer",
+            "title": "Start Year"
+          },
+          "end_year": {
+            "type": "integer",
+            "title": "End Year"
+          },
+          "reported_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/datasets_api__manifest_models__ReportedShare"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "served",
+          "source",
+          "start_year",
+          "end_year"
+        ],
+        "title": "DatasetsHeldBack",
+        "description": "One run of years a read holds back unless its window opts in to them\n(`requested_window.include`): a source's partly reported period, or the projected years\nafter its newest actual year. `served` is true when the window opted in and the frame\nholds these years. `reported_share` is set on a partial run alone, when known."
+      },
+      "datasets_api__manifest_models__ReportedShare": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "value",
+              "series"
+            ],
+            "title": "Basis"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share"
+          },
+          "against": {
+            "type": "integer",
+            "title": "Against"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basis",
+          "share",
+          "against"
+        ],
+        "title": "DatasetsReportedShare",
+        "description": "How much of a partial period its source has reported so far, against `against`, the\ncalendar year before it. `value`: the summed value at the partial period over the summed\nvalue at `against`, for a currency measure with no denominator, whose values add. It is\n0 or more, and above 1 when the partial period already exceeds `against`. `series`: the\nseries holding the partial period over the series holding `against`, for any other\nmeasure. `share` is a fraction, 0.001 for 0.1%."
+      },
       "graph_api__capabilities__Capabilities": {
         "properties": {
           "capability_version": {
@@ -27751,6 +28871,16 @@
             "title": "Max Source Text Chars",
             "description": "parsed part source_text character ceiling; over this refuses request_invalid"
           },
+          "max_stated_scope_texts": {
+            "type": "integer",
+            "title": "Max Stated Scope Texts",
+            "description": "texts one stated-scope request may hold; over this refuses request_invalid"
+          },
+          "max_stated_scope_text_chars": {
+            "type": "integer",
+            "title": "Max Stated Scope Text Chars",
+            "description": "character ceiling of each stated-scope text, the raw_text query ceiling; over this refuses request_invalid"
+          },
           "region_max_members": {
             "type": "integer",
             "title": "Region Max Members",
@@ -27786,6 +28916,8 @@
           "max_time_text_chars",
           "max_unit_text_chars",
           "max_source_text_chars",
+          "max_stated_scope_texts",
+          "max_stated_scope_text_chars",
           "region_max_members",
           "scope_min_year",
           "scope_max_window_years"
@@ -27798,7 +28930,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "raw_text, parsed, dataset_resubmit, or options"
+            "description": "raw_text, parsed, dataset_resubmit, options, or stated_scope"
           },
           "live": {
             "type": "boolean",
@@ -27843,6 +28975,102 @@
         ],
         "title": "SearchCodeIndexStamp",
         "description": "Provenance for the packaged code index this deployment's constraint\nresolution reads: which export, and how many codes it carries per code\nsystem. Not one of `capability_version`'s hash inputs (see\n`search.engine.config.settings().capability_version`, computed from static\nconfig constants alone) -- published here as its own field so a caller\ncan compare `content_hash` across two responses (e.g. a preview and a\nlater download) and tell whether they resolved against the same index."
+      },
+      "search__models__coverage__HeldBack": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HeldKind",
+            "description": "'partial': years the source has reported only in part; 'projected': projected years after the newest actual year"
+          },
+          "served": {
+            "type": "boolean",
+            "title": "Served",
+            "description": "true when the request's window opted in and these years are in the answer; false when the answer leaves them out"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "the provenance dcid that marks or continues these years"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name",
+            "description": "the provenance's display name, e.g. 'OECD CRS'; null when unknown"
+          },
+          "start_year": {
+            "type": "integer",
+            "title": "Start Year",
+            "description": "the first year of the run"
+          },
+          "end_year": {
+            "type": "integer",
+            "title": "End Year",
+            "description": "the last year of the run"
+          },
+          "reported_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/search__models__coverage__ReportedShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for a partial run, how much of its first year is reported so far, when known; null for a projected run"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "served",
+          "source",
+          "source_name",
+          "start_year",
+          "end_year",
+          "reported_share"
+        ],
+        "title": "HeldBack",
+        "description": "One run of years a read holds back unless its window opts in to them\n(`TimeWindow.include`): a source's partly reported period, or the projections\ncontinuing a series past its newest actual year."
+      },
+      "search__models__coverage__ReportedShare": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "value",
+              "series"
+            ],
+            "title": "Basis",
+            "description": "'value': the year's summed reported value over the year before's, 0 or more and above 1 when the year already exceeds the year before; 'series': the series holding the year over those holding the year before"
+          },
+          "share": {
+            "type": "number",
+            "title": "Share",
+            "description": "the share reported so far, e.g. 0.12"
+          },
+          "against": {
+            "type": "integer",
+            "title": "Against",
+            "description": "the year compared with, the year before"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basis",
+          "share",
+          "against"
+        ],
+        "title": "ReportedShare",
+        "description": "How much of a partly reported year its source has reported so far, against the\nyear before it."
       },
       "search__models__grammar__DataCommonsRef": {
         "properties": {
