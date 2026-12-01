@@ -1317,7 +1317,7 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         (
             "scenarios/fetch-spec-strict-warning.json",
             _set_body(0, lambda body: body["warnings"][0].update(severity="info")),
-            "the steps make a GET /api/datasets/",
+            "the steps make a POST /search/resolve",
         ),
         (
             "scenarios/fetch-spec-digest-mismatch.json",

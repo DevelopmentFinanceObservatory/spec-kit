@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "ce82b4333bb88f069b6519a76b5685675cdbed9c",
-    "recorded_at": "2026-11-23T16:49:25Z"
+    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
+    "recorded_at": "2026-12-01T19:57:18Z"
   },
   "call": [
     {
@@ -38,7 +38,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "8a9797dcb96e4b79a1212aad0d0346bc"
+          "x-dfo-trace-id": "8d345e8b00b44c758b4f29140dc8f886"
         },
         "json": {
           "schema_version": 1,
@@ -46,27 +46,23 @@
             "entry_path": "raw_text",
             "raw_query": "top 5 donors to Ethiopia in 2022",
             "normalized_query": "top 5 donors to Ethiopia in 2022",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "ce82b4333bb88f069b6519a76b5685675cdbed9c",
-            "trace_id": "8a9797dcb96e4b79a1212aad0d0346bc",
+            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
+            "trace_id": "8d345e8b00b44c758b4f29140dc8f886",
             "warnings": [],
             "timing_ms": {
-              "total": 1819,
+              "total": 3,
               "by_step": {
                 "coverage": 0,
-                "extract": 1119,
-                "exclusion_read": 950,
-                "cache_lookup": 0
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2761,
-              "output_tokens": 215,
-              "cached_tokens": 0,
-              "jev_input_tokens": 4485,
-              "jev_output_tokens": 849
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -101,34 +97,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 691,
+                "total": 829,
                 "by_step": {
-                  "recall": 157,
-                  "phase_resolve_places": 0,
+                  "recall": 146,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
-                  "shape_arcs": 4,
-                  "shape_probe_coverage": 10,
-                  "shape_probe": 123,
+                  "shape_arcs": 1,
+                  "shape_probe_coverage": 9,
+                  "shape_probe": 103,
                   "shape_groups": 7,
                   "shape_labels": 0,
-                  "shape_admission": 2,
+                  "shape_admission": 3,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 61,
-                  "shape_rank": 4,
-                  "shape": 209,
+                  "shape_quantity": 80,
+                  "shape_rank": 17,
+                  "shape": 221,
                   "phase_prune_and_rank": 0,
-                  "bind": 95,
-                  "phase_bind": 18,
-                  "phase_settle": 12,
-                  "phase_place_bindings": 1,
+                  "bind": 119,
+                  "phase_bind": 14,
+                  "phase_settle": 6,
+                  "phase_place_bindings": 9,
                   "phase_facet_requests": 0,
-                  "materialise": 49,
-                  "phase_materialise": 4,
-                  "answer": 23,
-                  "options": 22,
-                  "phase_outcome": 100,
-                  "composite_continuation": 1
+                  "phase_unit_hold_shape": 0,
+                  "materialise": 58,
+                  "phase_materialise": 10,
+                  "answer": 62,
+                  "options": 49,
+                  "phase_outcome": 133,
+                  "composite_plans": 1
                 }
               },
               "restatement": {
@@ -479,7 +476,18 @@
                     "window": {
                       "start_year": 2022,
                       "end_year": 2022
-                    }
+                    },
+                    "held_back": [
+                      {
+                        "kind": "partial",
+                        "served": false,
+                        "source": "provenance/OECDDAC2A",
+                        "source_name": "OECD DAC2A",
+                        "start_year": 2025,
+                        "end_year": 2025,
+                        "reported_share": null
+                      }
+                    ]
                   },
                   "headline": {
                     "year": 2022,
@@ -518,7 +526,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "860f403d263f3638d66bddbac61c88a64e4547fde8d831505d582ff18781ffad",
+                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
                   "facets": {
                     "provenance": {
                       "basis": "bound",
@@ -972,7 +980,7 @@
                       "start_year": 2022,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1f3369f84d185f6",
+                    "capability_version": "cap_b1cb62bab89aac01",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3058,7 +3066,7 @@
                         ]
                       }
                     },
-                    "rule_version": "scope1:8fa547c2d7d0eaa55e822a30541be40b",
+                    "rule_version": "scope1:53882235e0394c954e2f07d945a163aa",
                     "entries": [],
                     "dropped_entries": [],
                     "choices": [
@@ -3097,7 +3105,7 @@
                           },
                           {
                             "option_id": "measure_basis:grant_equivalent",
-                            "label": "grant equivalents (OECD headline), current USD",
+                            "label": "grant equivalents, current USD",
                             "binding": {
                               "kind": "shape",
                               "measured_property": "grantEquivalent",
@@ -3579,7 +3587,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "dd7ae3b18ea740c59322a2c6d4d07397"
+          "x-dfo-trace-id": "8693bdd42f984a849eca8d1a1a7204bc"
         },
         "json": {
           "schema_version": 1,
@@ -3678,7 +3686,22 @@
               "origin": "query",
               "end_year": 2022,
               "start_year": 2022
-            }
+            },
+            "held_back": [
+              {
+                "kind": "partial",
+                "served": false,
+                "source": "provenance/OECDDAC2A",
+                "source_name": "OECD DAC2A",
+                "start_year": 2025,
+                "end_year": 2025,
+                "reported_share": {
+                  "basis": "value",
+                  "share": 0.011245261615235851,
+                  "against": 2024
+                }
+              }
+            ]
           },
           "citation": {
             "text": "OECD DAC2A (2026), via the Development Finance Observatory",
@@ -3912,8 +3935,8 @@
             "family_member_digest": null,
             "frame_grammar_version": "1.2.0",
             "origin_catalogue_build_id": "20261112T214518Z-14095471",
-            "served_from": "materialise",
-            "confirmed_at": "2026-11-23T16:49:28.452617+00:00"
+            "served_from": "head",
+            "confirmed_at": "2026-12-01T19:42:48.453778+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -3937,7 +3960,7 @@
               "created_at": "2026-11-15T21:48:07.174687+00:00",
               "tier": "working",
               "url": "/api/datasets/spec_7073b80d69e5be87d1266cc2884d2620/cv_83d6022d7844f86a25aeb1bae4001686/files/sha256:39b871975ebdd688fce8245c91a07fe9db98ea98c5d8bba7fa735a1f47d609ff",
-              "enrichment_stamp": "796c3b009ec1548def1946756b9fb8b5b08f2750a2003ec4e0f0ce18fa294d3b"
+              "enrichment_stamp": "0105897a691f7cf06ab46a6e6d945f4da02cdbc07e1e5e545a0bafc4e88d5d37"
             },
             {
               "artifact_digest": "sha256:fc5563d59a975162a304c38507f56fff7f949497721621d4b563a7fa7d0b058e",
@@ -3953,7 +3976,7 @@
           ],
           "series_count": 96,
           "output_options": {
-            "capability_version": "dset_85178e251b57906e",
+            "capability_version": "dset_bee6246093f1d80a",
             "columns": [
               {
                 "name": "stat_var",
@@ -4305,23 +4328,10 @@
             "pivots": [],
             "groupby": {
               "state": "available",
-              "axes": [
-                {
-                  "name": "crsCooperationModality"
-                },
-                {
-                  "name": "crsPurpose"
-                },
-                {
-                  "name": "crsTypeOfFinance"
-                },
-                {
-                  "name": "crsTypeOfFlow"
-                }
-              ]
+              "axes": []
             }
           },
-          "series_coverage_stamp": "860f403d263f3638d66bddbac61c88a64e4547fde8d831505d582ff18781ffad",
+          "series_coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
           "retention": {
             "pinned": false,
             "held_until": "2026-12-15T21:48:07.175252Z"
@@ -4339,7 +4349,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A39b871975ebdd688fce8245c91a07fe9db98ea98c5d8bba7fa735a1f47d609ff?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "92fcbd9c638c4215b9044d7b84e570e1"
+          "x-dfo-trace-id": "2c22fbaba0ba40cdabce61e99aa9b111"
         }
       }
     },
@@ -4374,7 +4384,7 @@
       "error": {
         "class": "SearchWarning",
         "code": null,
-        "trace_id": "8a9797dcb96e4b79a1212aad0d0346bc"
+        "trace_id": "8d345e8b00b44c758b4f29140dc8f886"
       }
     },
     {

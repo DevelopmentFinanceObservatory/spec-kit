@@ -1405,7 +1405,9 @@ PLACE_LABELS = ["Congo [DRC]", "Congo [Republic]"]
 CANDIDATES_BESIDE_GROUP = (
     "mortality in Kenya from 2013 to 2022, and GDP of sub-Saharan Africa"
 )
-TWO_CANDIDATES = "mortality in Kenya and emissions in Kenya from 2013 to 2022"
+TWO_CANDIDATES = (
+    "mortality in Kenya and government education spending in Kenya from 2013 to 2022"
+)
 CANDIDATES_BESIDE_UNRESTATED = (
     "mortality in Kenya and savings of Kenya from 2013 to 2022"
 )
@@ -4583,7 +4585,7 @@ SYNTHETIC = (
     ),
     Synthetic(
         "fetch-spec-strict-warning",
-        "fetch-spec-known-sentence",
+        "fetch-spec-group-narrowed",
         f"The fetch is strict, the build's response carries x-dfo-trace-id {READ_TRACE_ID}, "
         "and the exchanges after the build go.",
         "A strict fetch raises the manifest's first warning above info severity, "

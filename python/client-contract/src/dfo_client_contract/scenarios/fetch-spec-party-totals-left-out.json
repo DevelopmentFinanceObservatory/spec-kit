@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "ce82b4333bb88f069b6519a76b5685675cdbed9c",
-    "recorded_at": "2026-11-23T16:47:47Z"
+    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
+    "recorded_at": "2026-12-01T19:56:12Z"
   },
   "call": [
     {
@@ -522,7 +522,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "053a6bf4627944f8933cd348c2ffb598"
+          "x-dfo-trace-id": "543f40b7eb654228af20a745eff5589d"
         },
         "json": {
           "schema_version": 1,
@@ -618,7 +618,22 @@
               "origin": "query",
               "end_year": 2022,
               "start_year": 2022
-            }
+            },
+            "held_back": [
+              {
+                "kind": "partial",
+                "served": false,
+                "source": "provenance/OECDDAC2A",
+                "source_name": "OECD DAC2A",
+                "start_year": 2025,
+                "end_year": 2025,
+                "reported_share": {
+                  "basis": "value",
+                  "share": 0.027750017402249617,
+                  "against": 2024
+                }
+              }
+            ]
           },
           "citation": {
             "text": "OECD DAC2A (2026), via the Development Finance Observatory",
@@ -853,7 +868,7 @@
             "frame_grammar_version": "1.2.0",
             "origin_catalogue_build_id": "20261112T214518Z-14095471",
             "served_from": "head",
-            "confirmed_at": "2026-11-23T16:46:24.633387+00:00"
+            "confirmed_at": "2026-12-01T19:41:26.850056+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -877,7 +892,7 @@
               "created_at": "2026-11-15T21:45:54.092554+00:00",
               "tier": "working",
               "url": "/api/datasets/spec_c9f9d816838bf8da08a3de2849783273/cv_5da0981e9a904c5c372b19a4cb5aa103/files/sha256:7bdc2c29cca9c1271cc2e06387b636e4e62093b8dbef02bf4f7c719442a1ab84",
-              "enrichment_stamp": "796c3b009ec1548def1946756b9fb8b5b08f2750a2003ec4e0f0ce18fa294d3b"
+              "enrichment_stamp": "0105897a691f7cf06ab46a6e6d945f4da02cdbc07e1e5e545a0bafc4e88d5d37"
             },
             {
               "artifact_digest": "sha256:c100cda4d741d33a67b42a2a46657e49888e710afd3bf244c62f3f803d7f56ed",
@@ -893,7 +908,7 @@
           ],
           "series_count": 96,
           "output_options": {
-            "capability_version": "dset_85178e251b57906e",
+            "capability_version": "dset_bee6246093f1d80a",
             "columns": [
               {
                 "name": "stat_var",
@@ -1243,23 +1258,10 @@
             "pivots": [],
             "groupby": {
               "state": "available",
-              "axes": [
-                {
-                  "name": "crsCooperationModality"
-                },
-                {
-                  "name": "crsPurpose"
-                },
-                {
-                  "name": "crsTypeOfFinance"
-                },
-                {
-                  "name": "crsTypeOfFlow"
-                }
-              ]
+              "axes": []
             }
           },
-          "series_coverage_stamp": "860f403d263f3638d66bddbac61c88a64e4547fde8d831505d582ff18781ffad",
+          "series_coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
           "retention": {
             "pinned": false,
             "held_until": "2026-12-15T21:45:54.093291Z"
@@ -1343,7 +1345,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "da65d6813c0e4f1fb2ea964079e3b58b"
+          "x-dfo-trace-id": "d861418d31cc4eceb6dfceb020780b84"
         },
         "json": {
           "schema_version": 1,
@@ -1352,11 +1354,11 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "ce82b4333bb88f069b6519a76b5685675cdbed9c",
-            "trace_id": "da65d6813c0e4f1fb2ea964079e3b58b",
+            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
+            "trace_id": "d861418d31cc4eceb6dfceb020780b84",
             "warnings": [],
             "timing_ms": {
-              "total": 43,
+              "total": 13,
               "by_step": {
                 "coverage": 0
               }
@@ -1389,12 +1391,12 @@
                 }
               ],
               "timing_ms": {
-                "total": 39,
+                "total": 7,
                 "by_step": {
                   "response_cache_part_memo": 0,
-                  "composite_continuation": 39,
                   "served_entry": 0,
-                  "as_composite": 0
+                  "as_composite": 0,
+                  "composite_plans": 7
                 }
               },
               "entity_refs": [],
@@ -1708,7 +1710,18 @@
                     "window": {
                       "start_year": 2022,
                       "end_year": 2022
-                    }
+                    },
+                    "held_back": [
+                      {
+                        "kind": "partial",
+                        "served": false,
+                        "source": "provenance/OECDDAC2A",
+                        "source_name": "OECD DAC2A",
+                        "start_year": 2025,
+                        "end_year": 2025,
+                        "reported_share": null
+                      }
+                    ]
                   },
                   "headline": {
                     "year": 2022,
@@ -1747,7 +1760,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "860f403d263f3638d66bddbac61c88a64e4547fde8d831505d582ff18781ffad",
+                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
                   "facets": {
                     "provenance": {
                       "basis": "bound",
@@ -2188,7 +2201,7 @@
                       "start_year": 2022,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1f3369f84d185f6"
+                    "capability_version": "cap_b1cb62bab89aac01"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -4551,7 +4564,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A7bdc2c29cca9c1271cc2e06387b636e4e62093b8dbef02bf4f7c719442a1ab84?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "8fdadf0240e94878973ff12d3db338c6"
+          "x-dfo-trace-id": "7927e0be83f54328a4fd04197623d5b3"
         }
       }
     },
