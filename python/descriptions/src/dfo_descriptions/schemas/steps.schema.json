@@ -576,6 +576,11 @@
           "description": "`true` when a value of the step adds rows that two or more reporting organisations of a dataset whose members report overlapping accounts filed, so money one passes to another can count twice. Absent otherwise.",
           "const": true
         },
+        "reporters_combined": {
+          "description": "On a `retrieve` step, how many reporting organisations of a dataset whose members report overlapping accounts the frame it reads sets side by side, when two or more and no value of the computed version adds two of them, so adding the figures can count money one passes to another twice. Absent otherwise.",
+          "type": "integer",
+          "minimum": 2
+        },
         "converted_from": {
           "description": "A conversion's source unit. `unit` names the unit it converted into.",
           "$ref": "#/$defs/unit"
