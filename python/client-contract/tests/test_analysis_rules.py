@@ -188,7 +188,9 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
                 **dict(zip(by, key, strict=True)),
                 "time_period": f"{start}/{end}",
                 "value": change,
-                "unit": _PERCENT_CHANGE if relative else _difference_unit(first["unit"]),
+                "unit": _PERCENT_CHANGE
+                if relative
+                else _difference_unit(first["unit"]),
             }
         )
     return rows
