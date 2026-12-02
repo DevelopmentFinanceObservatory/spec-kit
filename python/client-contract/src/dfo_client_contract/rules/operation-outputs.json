@@ -349,6 +349,118 @@
       ]
     },
     {
+      "name": "compare-of-sdg-percents-in-percentage-points",
+      "description": "A unit counts as per cent by the kind the unit registry reads it as: compare of two sides in SDG_PERCENT gives their difference in PercentagePoints.",
+      "verb": "compare",
+      "arguments": {
+        "on": {
+          "destination": "observationAbout"
+        }
+      },
+      "data": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 300.0,
+          "unit": "SDG_PERCENT"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": 250.0,
+          "unit": "SDG_PERCENT"
+        }
+      ],
+      "other": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2022",
+          "value": 280.0,
+          "unit": "SDG_PERCENT"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2023",
+          "value": 265.5,
+          "unit": "SDG_PERCENT"
+        }
+      ],
+      "rows": [
+        {
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 20.0,
+          "unit": "PercentagePoints"
+        },
+        {
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": -15.5,
+          "unit": "PercentagePoints"
+        }
+      ]
+    },
+    {
+      "name": "compare-of-dcid-percents-in-percentage-points",
+      "description": "A unit counts as per cent by its kind whatever its spelling: compare of two sides in dcid:Percent gives their difference in PercentagePoints.",
+      "verb": "compare",
+      "arguments": {
+        "on": {
+          "destination": "observationAbout"
+        }
+      },
+      "data": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 300.0,
+          "unit": "dcid:Percent"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": 250.0,
+          "unit": "dcid:Percent"
+        }
+      ],
+      "other": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2022",
+          "value": 280.0,
+          "unit": "dcid:Percent"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2023",
+          "value": 265.5,
+          "unit": "dcid:Percent"
+        }
+      ],
+      "rows": [
+        {
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 20.0,
+          "unit": "PercentagePoints"
+        },
+        {
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": -15.5,
+          "unit": "PercentagePoints"
+        }
+      ]
+    },
+    {
       "name": "sum-of-paired",
       "description": "sum_of adds the paired rows of two readings over the periods both hold, in the unit both share.",
       "verb": "sum_of",

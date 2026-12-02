@@ -11,7 +11,9 @@ or a client replays it.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -34,12 +36,26 @@ _NOT_ROLES = frozenset(
 _PERCENT = "Percent"
 _PERCENT_CHANGE = "PercentChange"
 _PERCENTAGE_POINTS = "PercentagePoints"
+# The kind of each typed unit ref, from the canonical unit registry.
+_UNIT_KINDS = {
+    row["ref"]: row["kind"]
+    for row in json.loads(
+        (Path(__file__).resolve().parents[3] / "registries" / "units.json").read_text()
+    )["units"]
+}
+_PER_CENT_KINDS = frozenset({"percent", "percent_change"})
 
 
 def _difference_unit(unit: Any) -> Any:
-    """The unit of a difference of two values in `unit`: `PercentagePoints` for a value in
-    `Percent` or `PercentChange`, else `unit`."""
-    return _PERCENTAGE_POINTS if unit in (_PERCENT, _PERCENT_CHANGE) else unit
+    """The unit of a difference of two values in `unit`: `PercentagePoints` for a unit the
+    unit registry reads as kind `percent` or `percent_change`, a `dcid:` prefix dropped, else
+    `unit`."""
+    if (
+        isinstance(unit, str)
+        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) in _PER_CENT_KINDS
+    ):
+        return _PERCENTAGE_POINTS
+    return unit
 
 
 class RuleError(Exception):
