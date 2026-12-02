@@ -34,8 +34,7 @@ _NOT_ROLES = frozenset(
     }
 )
 _PERCENT = "Percent"
-_PERCENT_CHANGE = "PercentChange"
-_PERCENTAGE_POINTS = "PercentagePoints"
+_RELATIVE_CHANGE = "RelativeChange"
 # The kind of each typed unit ref, from the canonical unit registry.
 _UNIT_KINDS = {
     row["ref"]: row["kind"]
@@ -43,21 +42,6 @@ _UNIT_KINDS = {
         (Path(__file__).resolve().parents[3] / "registries" / "units.json").read_text()
     )["units"]
 }
-_PER_CENT_KINDS = frozenset({"percent", "percent_change"})
-# The kinds of a change of a value, which no share divides.
-_CHANGE_KINDS = frozenset({"percent_change", "percentage_points"})
-
-
-def _difference_unit(unit: Any) -> Any:
-    """The unit of a difference of two values in `unit`: `PercentagePoints` for a unit the
-    unit registry reads as kind `percent` or `percent_change`, a `dcid:` prefix dropped, else
-    `unit`."""
-    if (
-        isinstance(unit, str)
-        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) in _PER_CENT_KINDS
-    ):
-        return _PERCENTAGE_POINTS
-    return unit
 
 
 class RuleError(Exception):
@@ -169,9 +153,8 @@ def _paired(
 
 
 def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each member's change over the window, a relative one in per cent of its start under
-    `PercentChange`, an absolute one in the input's unit or, over a per-cent input, in
-    `PercentagePoints`. Two rows of one member in one
+    """Each member's change over the window, a relative one a fraction of its start under
+    `RelativeChange`, an absolute one in the input's unit. Two rows of one member in one
     period of the window refuse with `role_ambiguous`. A member is left out
     without a value at both ends (`endpoint_missing`), for a relative change
     with a zero or sign-crossing base (`zero_or_sign_crossing_base`), and
@@ -197,7 +180,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
         base, final = first["value"], last["value"]
         if relative and (base == 0 or final == 0 or (base < 0) != (final < 0)):
             continue
-        change = (final - base) / base * 100.0 if relative else final - base
+        change = (final - base) / base if relative else final - base
         if not math.isfinite(change):
             continue
         rows.append(
@@ -206,9 +189,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
                 **dict(zip(by, key, strict=True)),
                 "time_period": f"{start}/{end}",
                 "value": change,
-                "unit": _PERCENT_CHANGE
-                if relative
-                else _difference_unit(first["unit"]),
+                "unit": _RELATIVE_CHANGE if relative else first["unit"],
             }
         )
     return rows
@@ -239,7 +220,7 @@ def operation_output(vector: dict[str, Any]) -> list[dict[str, Any]]:
         return _growth(vector)
     if verb == "share_of" and any(
         isinstance(unit := row.get("unit"), str)
-        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) in _CHANGE_KINDS
+        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) == "relative_change"
         for row in (*vector["data"], *vector.get("other", ()))
     ):
         raise RuleError("quotient_of_side_unit_unsupported")
@@ -264,7 +245,7 @@ def operation_output(vector: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         value, unit = {
             "share_of": (row["value"] / match["value"] * 100.0, _PERCENT),
-            "compare": (row["value"] - match["value"], _difference_unit(row["unit"])),
+            "compare": (row["value"] - match["value"], row["unit"]),
             "sum_of": (row["value"] + match["value"], row["unit"]),
         }[verb]
         rows.append({**keys, "time_period": period, "value": value, "unit": unit})
