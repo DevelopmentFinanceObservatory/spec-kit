@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:57:14Z"
+    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
+    "recorded_at": "2026-12-02T23:02:59Z"
   },
   "call": [
     {
@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "d42fadcb53ec4d2484407f2e0ac6f2a7"
+          "x-dfo-trace-id": "43b48570b49e47d39162de9b00517f56"
         },
         "json": {
           "schema_version": 1,
@@ -42,22 +42,25 @@
             "entry_path": "raw_text",
             "raw_query": "what data do you have?",
             "normalized_query": "what data do you have?",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "d42fadcb53ec4d2484407f2e0ac6f2a7",
+            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
+            "trace_id": "43b48570b49e47d39162de9b00517f56",
             "warnings": [],
             "timing_ms": {
-              "total": 1,
+              "total": 638,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 1
+                "extract": 636,
+                "exclusion_read": 542,
+                "entity_check": 0,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 2749,
+              "output_tokens": 36,
               "cached_tokens": 0
             },
             "timed_out": false
@@ -82,7 +85,7 @@
       "error": {
         "class": "DeclinedError",
         "code": "answer_declined",
-        "trace_id": "d42fadcb53ec4d2484407f2e0ac6f2a7"
+        "trace_id": "43b48570b49e47d39162de9b00517f56"
       }
     }
   ]

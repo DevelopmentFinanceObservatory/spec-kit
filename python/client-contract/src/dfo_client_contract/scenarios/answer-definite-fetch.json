@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:55:53Z"
+    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
+    "recorded_at": "2026-12-02T23:00:03Z"
   },
   "call": [
     {
@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "93c818be88804a20ae134375e4b026c1"
+          "x-dfo-trace-id": "ce0cd02b63c74a9cab04929c2473c39d"
         },
         "json": {
           "schema_version": 1,
@@ -45,21 +45,22 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "93c818be88804a20ae134375e4b026c1",
+            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
+            "trace_id": "ce0cd02b63c74a9cab04929c2473c39d",
             "warnings": [],
             "timing_ms": {
-              "total": 1451,
+              "total": 3144,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
-                "exclusion_read": 0,
+                "extract": 913,
+                "exclusion_read": 675,
+                "sources": 11,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 2757,
+              "output_tokens": 169,
               "cached_tokens": 0,
               "jev_input_tokens": 6695,
               "jev_output_tokens": 2088
@@ -72,34 +73,34 @@
               "variable_text": "ODA disbursements for basic health care",
               "warnings": [],
               "timing_ms": {
-                "total": 1442,
+                "total": 2215,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 268,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 1,
+                  "shape_arcs": 3,
                   "shape_probe_coverage": 8,
-                  "shape_probe": 121,
-                  "shape_groups": 218,
+                  "shape_probe": 168,
+                  "shape_groups": 264,
                   "shape_labels": 1,
                   "shape_admission": 2,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 67,
-                  "shape_rank": 111,
-                  "shape": 591,
+                  "shape_denominators": 0,
+                  "shape_quantity": 66,
+                  "shape_rank": 192,
+                  "shape": 783,
                   "phase_prune_and_rank": 0,
-                  "bind": 210,
-                  "phase_bind": 77,
-                  "phase_settle": 83,
-                  "phase_place_bindings": 39,
+                  "bind": 211,
+                  "phase_bind": 156,
+                  "phase_settle": 124,
+                  "phase_place_bindings": 84,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 25,
-                  "phase_materialise": 210,
-                  "answer": 46,
-                  "options": 92,
-                  "phase_outcome": 67
+                  "materialise": 26,
+                  "phase_materialise": 211,
+                  "answer": 45,
+                  "options": 177,
+                  "phase_outcome": 130
                 }
               },
               "restatement": {
@@ -551,7 +552,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+                  "coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
                   "facets": {
                     "provenance": {
                       "basis": "fallback",
@@ -1212,7 +1213,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_b1cb62bab89aac01",
+                    "capability_version": "cap_0d0cc60764944802",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3663,7 +3664,93 @@
                     "ledger": []
                   }
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "FinancialFlow",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "financialFlowType",
+                    "value": "Disbursement",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "nettingBasis",
+                    "value": "Gross",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "all",
+                "excluded_datasets": []
+              },
+              "sources": [
+                {
+                  "key": "provenance/OECDCreditorReportingSystem",
+                  "label": "OECD Creditor Reporting System (CRS)",
+                  "kind": "equivalent",
+                  "current": true,
+                  "status": "offered",
+                  "measure_label": "gross disbursements",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 1995,
+                    "last": 2024
+                  },
+                  "series": 3
+                },
+                {
+                  "key": "provenance/OECDDAC1",
+                  "label": "OECD DAC1",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "role_not_published",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2A",
+                  "label": "OECD DAC2a",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "not_declared",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2B",
+                  "label": "OECD DAC2b",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "not_declared",
+                  "measure_differs": false
+                },
+                {
+                  "key": "dataset/InternationalAidTransparencyInitiative",
+                  "label": "IATI",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_data",
+                  "measure_differs": false,
+                  "caveats": [
+                    "overlapping_reporters"
+                  ]
+                }
+              ]
             }
           ],
           "rendered_sentence": "Germany's gross ODA disbursements to Nigeria for basic health care, 1995 to 2024. Current US dollars · OECD Creditor Reporting System (CRS).",
@@ -3974,7 +4061,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "a3391b9281054931bc7d675bea2316ac"
+          "x-dfo-trace-id": "7caf3a1083cc414d823753bf6a1a6825"
         },
         "json": {
           "schema_version": 1,
@@ -4377,8 +4464,8 @@
             "family_member_digest": "9fd3643bbde505d9542fd3d090ddd549349765d12b6bad95b17271cbf297ea8c",
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261011T194155Z-80081f08",
-            "served_from": "head",
-            "confirmed_at": "2026-12-01T19:55:56.085626+00:00"
+            "served_from": "materialise",
+            "confirmed_at": "2026-12-02T23:00:08.331131+00:00"
           },
           "warnings": [
             {
@@ -4424,7 +4511,7 @@
           ],
           "series_count": 5,
           "output_options": {
-            "capability_version": "dset_bee6246093f1d80a",
+            "capability_version": "dset_d7a214030ad2b801",
             "columns": [
               {
                 "name": "stat_var",
@@ -4721,7 +4808,7 @@
               ]
             }
           },
-          "series_coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+          "series_coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
           "retention": {
             "pinned": true
           }
@@ -4738,7 +4825,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A421efacc2dc010af38112a087b0b49ff5539f61d2afd12a88272b27e99b5f5db?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "08060d2a4ea345868288adc5e88729c6"
+          "x-dfo-trace-id": "c0d782e94a62470aa04a3fe97d994ee2"
         }
       }
     },

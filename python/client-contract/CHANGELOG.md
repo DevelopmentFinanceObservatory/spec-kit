@@ -14,6 +14,7 @@ All notable changes to the `dfo-spec-kit-client-contract` Python package will be
 
 ### Added
 
+- `served/openapi.json` captured at apis `f6ce0211b`, which adds `PartSources` (`sources` on a definite part: `PartSource` rows of kind equivalent or other, each offered, greyed or current, with the `dataset_resubmit` request that settles on an offered row), `asked`, `origin`, `dataset_options`, and the `excluded_sources` and `excluded_datasets` request members. The recorded scenarios are recaptured at that commit, and `search-sources-offered` records the sources of "ODA to Kenya in 2022" with an IATI row among the offered ones. The scenario format has no step that posts an offered row's request, so the scenario holds the first ask alone.
 - `recipe_outdated` in `actions.json` with action `fix_request`: the caller builds the frame again from its question, since a recipe saving a threshold over a value recorded on an earlier scale does not compute.
 - `financingExtender_label` and `financingExtender` in the provider slot of `reading-order.json`, after the provider's pair, so an IATI frame reads its extender column where a CRS frame reads its provider. The `extender-frame-reads-in-the-provider-slot` vector pins it.
 - `financingExtender` in `columns` of `role-keys.json` and `rules.schema.json`, mapped to the `origin` role key, with a `column-financing-extender` vector, so a party-totals entry whose role column is `financingExtender` has the role key `origin`.

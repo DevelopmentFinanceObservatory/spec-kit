@@ -1829,6 +1829,67 @@
         }
       }
     },
+    "/api/datasets/{id}/renderings/{content_version}": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Get Rendering Name",
+        "operationId": "datasets_get_rendering_name",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "content_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Content Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderingNameModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the request body or parameters failed validation (request_invalid)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/datasets/{id}/{content_version}": {
       "get": {
         "tags": [
@@ -2370,7 +2431,7 @@
           "Datasets"
         ],
         "summary": "Post Publish",
-        "description": "Publish a validated body under the permit the route class took for this request.",
+        "description": "Publish a derived frame. The route class serves this route with `_serve_publish`,\nso this function documents the request and response and never runs.",
         "operationId": "datasets_post_publish",
         "requestBody": {
           "content": {
@@ -5550,7 +5611,7 @@
               }
             ],
             "title": "Summary",
-            "description": "the facts of the tree's top step: the verb, its canonical parameters, the result's shape and exclusions, and the engine result's own fields. Absent when the request states `include` without `summary`"
+            "description": "the facts of the tree's top step: the verb, its canonical parameters, the result's shape and exclusions, and under `bounded` the engine result's own fields, bounded by the client contract's `analysis_summary` rule: each list cut to at most `list_cap`, `named_cap` or `period_cap` entries with the count of the whole list beside it. A summary past the rule's byte ceiling states `detail_omitted` in place of `bounded`, and its minimal envelope past it again. Absent when the request states `include` without `summary`"
           },
           "rows": {
             "type": "integer",
@@ -5570,14 +5631,37 @@
             "title": "Stat Var Count"
           },
           "exclusions": {
-            "items": {
-              "additionalProperties": {
-                "$ref": "#/components/schemas/JsonValue"
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
               },
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Exclusions"
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusions",
+            "description": "each set of rows the result leaves out, with its reason, side and the entities it names; null when `summary` is its minimal envelope, where `exclusion_counts` states them"
+          },
+          "exclusion_counts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExclusionCount"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Counts",
+            "description": "present when `exclusions` is null: the rows the result leaves out per reason and side, in the order each pair first appears"
           },
           "time": {
             "additionalProperties": {
@@ -5768,6 +5852,7 @@
             "type": "string",
             "enum": [
               "same",
+              "rendering_unproven",
               "different",
               "not_stored",
               "roots_unavailable"
@@ -5901,6 +5986,17 @@
             },
             "type": "array",
             "title": "Unavailable Roots"
+          },
+          "unproven_roots": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Unproven Roots",
+            "description": "the dataset pair of each root an expanded recipe marks rendering_shared, whose recorded options may be another request's"
           }
         },
         "additionalProperties": false,
@@ -5917,7 +6013,8 @@
           "execution_identity",
           "refusal_code",
           "refusal_reason",
-          "unavailable_roots"
+          "unavailable_roots",
+          "unproven_roots"
         ],
         "title": "AnalysisVerified",
         "description": "A tree computed again at the versions it names, beside the frame stored under its pair\n(`analysis.Verification`)."
@@ -6068,6 +6165,18 @@
             ],
             "title": "Enrichment Stamp",
             "description": "the digest of the code index's party kinds, classes and whole-total markers this file's party cells ({role}_kind, or {role}_party_kind, {role}_party_class and {role}_party_whole) were read under. Present on a file whose frame holds a party role and whose layout writes party cells (a long-layout file, or one whose columns name a party field), when it was rendered under the serving code index. Absent on every other file, including a pinned or older-layout file rendered under an earlier index, whose kinds may be out of date. A caller naming a frame by this file's rendering adds the stamp to the name, so a change to a party's kind names a new frame"
+          },
+          "move_facts": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the facts that guard analysis calls over the frame this frame-layout file holds (`MoveFactsModel`), stored with its link, nulls kept. Stated on each entry of `GET /api/datasets/{id}/{content_version}`, so a reader picks the facts of one rendering by its `artifact_digest` when the version's files state different ones and the manifest's own `move_facts` is absent. Absent on an entry whose file states none and on every entry of the other doors, whose manifests list the one rendering they served"
           }
         },
         "additionalProperties": false,
@@ -6082,6 +6191,40 @@
           "url"
         ],
         "title": "ArtifactEntryModel"
+      },
+      "AskedMeasure": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Axis",
+            "description": "the measure axis: a shape field (populationType, measuredProperty, measurementQualifier) or a constraint property the code index declares a measure axis (financialFlowType, financialObligationType, nettingBasis)"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Value",
+            "description": "the value dcid the answer's identity holds on the axis: the shape's own field, or the value its slot on the axis binds"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "named",
+              "elected"
+            ],
+            "title": "Kind",
+            "description": "'named' when the request asked for this value: the question's words name it ('net' names Net, 'commitments' names FinancialObligation), a stated or carried measure-basis entry binds it, or a posted identity binds it. 'elected' when the measure election chose it among the values the series publishes, by the axis's declared preference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "value",
+          "kind"
+        ],
+        "title": "AskedMeasure",
+        "description": "One measure-axis value an answer reads, and whether the request named it or the\nmeasure election chose it."
       },
       "Assumption": {
         "properties": {
@@ -6893,6 +7036,17 @@
             "type": "array",
             "title": "Assumptions",
             "description": "every value the engine filled that the request did not ask for, in clause order. Declared defaults come first, in the order of the Spec's trace.slot_filters, then open roles, then the place scope. A declared default is a slot the request left open that its code system's or shape's declared default fixed, named by the bound code's full label. An open role is a flow role no request word asked for, read across every entity on it with data. It is either a role the role scope default filled (resolved.scope on that axis), whatever its member count, served as one series per member where the shape declares the role, or a role the heading states with no entity of its own ('from 164 providers', 'owed to all creditors'), served as the total over its members. A role the identity binds in entities or lists in open_roles, that one of the part's operations runs over ('top 5 donors'), or that the request's words asked every member of ('all donors'), is asked. The place scope is a request that named no place, read across every place with data. Every door fills assumptions. A definite part reads them from its Spec, a candidates part carries the items every list in CandidatesPart.reading_assumptions holds alike, text included, and no_data and unsupported parts carry []. A dataset_resubmit identity entry posts every slot bound, so its part states the items of the entry's assumptions echo that still hold (see ResubmitIdentityEntry.assumptions), and a candidates entry reads each reading with its candidate's echo (see ResubmitCandidate.assumptions). The sentence that carries this part closes with them as one segment='assumption' clause ('Assumed: official development assistance; every provider.'), after its departures. [] when the answer fills nothing"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer this part was switched from, echoed from the dataset_resubmit identity entry that rebuilt it (ResubmitIdentityEntry.origin), so the next switch, the way back included, starts from that first answer. Left out on a part that is its own origin: every part a question answers directly, and every part rebuilt from an entry that posts none. A part that is its own origin reads its origin from its own Spec.definition.identity, Spec.resolved.entity_groups, assumptions and asked"
           },
           "status": {
             "type": "string",
@@ -8497,6 +8651,60 @@
             "title": "Period Mode",
             "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "the first period of the window the card draws, a period label in the frame's own grain: a line or period-mode bar chart's resolved axis window, a table's first row period, an entity-mode bar chart's one period, a stat card's period or the earlier of its change's basis periods. Null for a note and a source card"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "the last period of the window the card draws, in the same grain as `period_start`. Null exactly when `period_start` is null"
+          },
+          "latest_periods": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Periods",
+            "description": "how many periods the card draws when its window is the latest N periods: both window sides relative, the end at offset 0, on a line chart, a period-mode bar chart or a table that draws a value, or a window from offset 0 to 0 on a stat card or an entity-mode bar chart, which is 1. It counts periods of `period_grain`, so a window from offset -4 to 0 is 5. A table states it only when its rows span exactly that many periods. Null for any other card, including a window with a stated or omitted side, no window, and a stat card or entity-mode bar chart over a wider window"
+          },
+          "period_grain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "year",
+                  "month",
+                  "day"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Grain",
+            "description": "the grain of `period_start` and `period_end`: year, month or day. Null when the card draws no period or its two sides differ in grain"
+          },
           "retention": {
             "anyOf": [
               {
@@ -8520,7 +8728,11 @@
           "stored_intent",
           "fact_summary",
           "resolved_payload",
-          "period_mode"
+          "period_mode",
+          "period_start",
+          "period_end",
+          "latest_periods",
+          "period_grain"
         ],
         "title": "ComponentReadResponse",
         "description": "`GET /api/presentation/components/{component_id}`'s 200 body."
@@ -9617,6 +9829,69 @@
             "title": "Resolved Payload",
             "description": "the revision's stored resolved payload, verbatim: the catalogue envelope {schema_version, catalog_version, component_id, revision, provenance, component}, validated against the catalogue release's envelope schema (dfo-spec-kit envelope.schema.json) when minted. GET /api/presentation/release serves the pinned release's envelope_schema and the component_schemas its component field $refs by $id; every payload this door serves carries that pinned catalog_version."
           },
+          "period_mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "rolling"
+            ],
+            "title": "Period Mode",
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "the first period of the window the card draws, a period label in the frame's own grain: a line or period-mode bar chart's resolved axis window, a table's first row period, an entity-mode bar chart's one period, a stat card's period or the earlier of its change's basis periods. Null for a note and a source card"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "the last period of the window the card draws, in the same grain as `period_start`. Null exactly when `period_start` is null"
+          },
+          "latest_periods": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Periods",
+            "description": "how many periods the card draws when its window is the latest N periods: both window sides relative, the end at offset 0, on a line chart, a period-mode bar chart or a table that draws a value, or a window from offset 0 to 0 on a stat card or an entity-mode bar chart, which is 1. It counts periods of `period_grain`, so a window from offset -4 to 0 is 5. A table states it only when its rows span exactly that many periods. Null for any other card, including a window with a stated or omitted side, no window, and a stat card or entity-mode bar chart over a wider window"
+          },
+          "period_grain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "year",
+                  "month",
+                  "day"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Grain",
+            "description": "the grain of `period_start` and `period_end`: year, month or day. Null when the card draws no period or its two sides differ in grain"
+          },
           "affordance": {
             "type": "string",
             "title": "Affordance",
@@ -9662,6 +9937,11 @@
           "changed",
           "fact_summary",
           "resolved_payload",
+          "period_mode",
+          "period_start",
+          "period_end",
+          "latest_periods",
+          "period_grain",
           "affordance",
           "write_token"
         ],
@@ -10052,6 +10332,48 @@
           "dataset"
         ],
         "title": "DatasetNode"
+      },
+      "DatasetOption": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/GraphRef",
+            "description": "the dataset the option answers the part from, as its catalogue Dataset ref and display name, the row's `key` and `label`, such as dataset/InternationalAidTransparencyInitiative, International Aid Transparency Initiative"
+          },
+          "measure_label": {
+            "type": "string",
+            "title": "Measure Label",
+            "description": "the row's `measure_label`, the measure an answer from the dataset shows, such as 'gross disbursements'. Clients must not parse it"
+          },
+          "measure_differs": {
+            "type": "boolean",
+            "title": "Measure Differs",
+            "description": "the row's `measure_differs`"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years",
+            "description": "every year from the row's first year to its last, ascending"
+          },
+          "input": {
+            "$ref": "#/components/schemas/DatasetResubmitInput",
+            "description": "the row's `request`, the complete input of /api/search/resolve to post unchanged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset",
+          "measure_label",
+          "measure_differs",
+          "years",
+          "input"
+        ],
+        "title": "DatasetOption",
+        "description": "Deprecated: read `PartSource`. One offered equivalent row of a part's `sources` that\ncarries a request, in the shape clients read before `sources`. One entry of\nDefinitePart.dataset_options or NoDataPart.dataset_options.",
+        "deprecated": true
       },
       "DatasetResubmitInput": {
         "properties": {
@@ -10508,6 +10830,17 @@
             "title": "Assumptions",
             "description": "every value the engine filled that the request did not ask for, in clause order. Declared defaults come first, in the order of the Spec's trace.slot_filters, then open roles, then the place scope. A declared default is a slot the request left open that its code system's or shape's declared default fixed, named by the bound code's full label. An open role is a flow role no request word asked for, read across every entity on it with data. It is either a role the role scope default filled (resolved.scope on that axis), whatever its member count, served as one series per member where the shape declares the role, or a role the heading states with no entity of its own ('from 164 providers', 'owed to all creditors'), served as the total over its members. A role the identity binds in entities or lists in open_roles, that one of the part's operations runs over ('top 5 donors'), or that the request's words asked every member of ('all donors'), is asked. The place scope is a request that named no place, read across every place with data. Every door fills assumptions. A definite part reads them from its Spec, a candidates part carries the items every list in CandidatesPart.reading_assumptions holds alike, text included, and no_data and unsupported parts carry []. A dataset_resubmit identity entry posts every slot bound, so its part states the items of the entry's assumptions echo that still hold (see ResubmitIdentityEntry.assumptions), and a candidates entry reads each reading with its candidate's echo (see ResubmitCandidate.assumptions). The sentence that carries this part closes with them as one segment='assumption' clause ('Assumed: official development assistance; every provider.'), after its departures. [] when the answer fills nothing"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer this part was switched from, echoed from the dataset_resubmit identity entry that rebuilt it (ResubmitIdentityEntry.origin), so the next switch, the way back included, starts from that first answer. Left out on a part that is its own origin: every part a question answers directly, and every part rebuilt from an entry that posts none. A part that is its own origin reads its origin from its own Spec.definition.identity, Spec.resolved.entity_groups, assumptions and asked"
+          },
           "status": {
             "type": "string",
             "const": "definite",
@@ -10517,6 +10850,43 @@
           "spec": {
             "$ref": "#/components/schemas/Spec",
             "description": "the resolved Spec answering this part. Parts whose specs share a spec_id are one reading of the data, the same series, entities and years. A later part that folds into an earlier part's spec carries binding_folded. A part posted with separate: true never folds and keeps its own part, so two separate parts can carry one spec_id by request. Parts sharing a spec_id can differ in assumptions, so a client never dedupes parts by spec_id"
+          },
+          "asked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartAsked"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what the request asked of the answer's measure and window: each measure-axis value the identity holds, named by the request or elected, and whether the request named its years, asked for the latest year or named no date. Outside the identity and its spec_id, so two parts with one spec_id can differ here. Every definite part the engine builds carries it. A part rebuilt from a dataset_resubmit identity entry reads every measure value as named, since the entry posts each, unless the entry posts an origin: then a value reads as named where the origin named the same value on the same axis, and the window reads as latest where the origin's did"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PartSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "the sources of this answer, minted from the part's first answer (`origin`, or the part itself when it carries none) with no model call: one equivalent row per dataset the code index declares to publish its quantity, in the datasets' serving order, the origin's own included, then one same_series row per other publisher of the answer's StatVars that no equivalent row names: those the origin's Spec listed in its provenance facet_options (`origin.publishers`), then any other the Spec's own lists. The same list follows every switch, with `current` moved. On SSE with include_option_coverage the Spec's facet_options stream after the response, so the list holds no same_series rows; the provenance facet_options event carries the part's complete list instead, which replaces this one. Empty where the origin pins a StatVar or measures no declared quantity and its Spec lists no other publisher. Left out when empty"
+          },
+          "dataset_options": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetOption"
+            },
+            "type": "array",
+            "title": "Dataset Options",
+            "description": "Deprecated: read `sources`. The offered equivalent rows of `sources` that carry a request, each in the shape clients read before `sources` (DatasetOption), in list order. Kept until clients read `sources`. Left out when empty",
+            "deprecated": true
+          },
+          "excluded_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Excluded Sources",
+            "description": "the provenances this part's sources exclude that a declared composite reads as a component table, sorted. A scope option binding such a composite is unavailable with source_excluded. A client posting this part's identity, or a scope switch over it, as a dataset_resubmit identity entry echoes them as the entry's excluded_sources, so the switch offers what this part offered. Left out when empty"
           }
         },
         "additionalProperties": false,
@@ -10826,6 +11196,18 @@
             "title": "Left Out Complete",
             "description": "false when the steps dropped more series than `left_out` lists"
           },
+          "move_facts": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the facts that guard analysis calls over this frame (`manifest_models.MoveFactsModel`), stored with the frame's file by the last analysis run that computed it. Null when no run computing it under the serving code index, answer format and engine stored them, as for a frame a client published, when that run's result stated none, when the stored record is one this build cannot read, and when the pair serves no frame file"
+          },
           "warnings": {
             "items": {
               "$ref": "#/components/schemas/WarningModel"
@@ -10847,7 +11229,8 @@
           "resolved_periods",
           "anchor",
           "left_out",
-          "left_out_complete"
+          "left_out_complete",
+          "move_facts"
         ],
         "title": "DerivedManifest",
         "description": "What a client builds a derived Dataset from. See the module docstring."
@@ -10896,6 +11279,15 @@
       },
       "DerivedRecipe": {
         "properties": {
+          "schema_version": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Schema Version",
+            "description": "the stored recipe's schema version: 2 for a recipe in the canonical form the analysis route stores, 1 for one in the form its writer sent"
+          },
           "normal_form_hash": {
             "type": "string",
             "title": "Normal Form Hash"
@@ -10923,11 +11315,24 @@
             "type": "array",
             "title": "Roots",
             "description": "how the recipe read each root dataset"
+          },
+          "frozen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen",
+            "description": "on a schema version 1 recipe its owner accepted as never computed again, the reason the migration left it at that version; the analysis route then refuses to compute it again with recipe_frozen. Absent on every other recipe"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "schema_version",
           "normal_form_hash",
           "replay_key",
           "execution_identity",
@@ -12096,6 +12501,39 @@
         ],
         "title": "Exclusion",
         "description": "A provenance a base source holds that this deployment does not admit, because\nanother Data Commons supersedes it."
+      },
+      "ExclusionCount": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "side",
+          "rows"
+        ],
+        "title": "ExclusionCount",
+        "description": "The rows a result leaves out for one reason on one side\n(`dfo_client_contract.analysis_summary.exclusion_counts`)."
       },
       "Expansion": {
         "properties": {
@@ -14243,6 +14681,19 @@
               }
             ],
             "description": "how long this version can still be fetched: the retention of the frame every file renders from (a derived version's base frame). Each door sets it on its response"
+          },
+          "move_facts": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the facts that guard analysis calls over the frame the listed frame-layout file holds: its rows, periods, units, StatVars and roles, and the refusal codes of a summed re-read and of the rank and aggregate calls over each role. Stored with the file's link, so a later serve of the file states them. Stated only when every listed bare frame-layout Parquet file states the same facts: absent when none is listed, when one states none (one linked before files stored them, or whose read states none) and when two state different ones; each entry the snapshot route lists then states its own (`ArtifactEntryModel.move_facts`)",
+            "readOnly": true
           }
         },
         "additionalProperties": false,
@@ -14758,6 +15209,138 @@
         ],
         "title": "MissingEntityModel"
       },
+      "MoveFactsModel": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 2,
+            "title": "Version",
+            "description": "the shape of these facts (`MOVE_FACTS_VERSION`); version 2 states `calls` in place of each role's `rank` code"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows",
+            "description": "the rows of the frame described"
+          },
+          "periods": {
+            "$ref": "#/components/schemas/PeriodFactsModel"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units",
+            "description": "the distinct declared units"
+          },
+          "stat_vars": {
+            "type": "integer",
+            "title": "Stat Vars",
+            "description": "the distinct StatVars of the frame described, one for a summed read"
+          },
+          "facets_uniform": {
+            "type": "boolean",
+            "title": "Facets Uniform",
+            "description": "whether each facet axis holds at most one declared value"
+          },
+          "additive_across_entities": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additive Across Entities",
+            "description": "whether the measure's values add across entities; null where no source says"
+          },
+          "dimensionless": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensionless",
+            "description": "whether the measure is dimensionless; null where no source says"
+          },
+          "ordinal": {
+            "type": "boolean",
+            "title": "Ordinal",
+            "description": "whether the values are ranks"
+          },
+          "composed_unit": {
+            "type": "boolean",
+            "title": "Composed Unit",
+            "description": "whether a declared unit is a composed unit"
+          },
+          "summed_read": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummedReadModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "whether the file's StatVars read summed; null for a file of one StatVar and for a file an analysis root reads unsummed, as one rendered with a `groupby` is"
+          },
+          "sum_all": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sum All",
+            "description": "the refusal code of the analysis `aggregate` with `group_by` [time_period] and `aggregation` sum over this frame, null when the call passes every check made before a value is computed (the StatVar, column, place-level, party-kind, unit, facet and composed-unit checks, a rank's window and the coverage floor); a non-finite total is not checked"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleMoveFactsModel"
+            },
+            "type": "array",
+            "title": "Roles",
+            "description": "each entity role, in column order"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/StatedCallModel"
+            },
+            "type": "array",
+            "title": "Calls",
+            "description": "the windowed calls checked over this frame, each ending at `periods.complete_through`, none when that is null or no calendar year: a `rank` per role, `rank_by` [role] over that year, with `aggregation` sum only when `additive_across_entities` is true, then at most one `growth` from `periods.first` to it over every role of more than one value, its `change` the first the verb computes (`relative` first only when `dimensionless` is false), or the first tried, with its code, when neither computes. A call whose `code` is null runs as stated"
+          },
+          "checked": {
+            "type": "boolean",
+            "title": "Checked",
+            "description": "false when no check ran over the frame's rows, for a frame past `MOVE_FACTS_MAX_CELLS` cells: `calls` is empty, and `sum_all` and each role's `sum_over` are null without a check. Every other fact reads the frame's columns. Absent when true",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "rows",
+          "periods",
+          "units",
+          "stat_vars",
+          "facets_uniform",
+          "additive_across_entities",
+          "dimensionless",
+          "ordinal",
+          "composed_unit",
+          "summed_read",
+          "sum_all",
+          "roles",
+          "calls"
+        ],
+        "title": "DatasetsMoveFacts",
+        "description": "`dfo_analysis_engine.engine.move_facts.MoveFacts` on the wire, field by field, over\nthe frame an analysis root reads of a frame-layout file (`datasets_api.move_facts`): the\nfile's frame, or its summed read when the root reads it summed. A test holds the two\nfield sets equal."
+      },
       "NationalCurrency": {
         "properties": {
           "currencies": {
@@ -15179,7 +15762,7 @@
             },
             "type": "array",
             "title": "Options",
-            "description": "one ready request per choice of an entity_ambiguous, source_ambiguous, source_code_ambiguous, role_not_resolved or unit_not_resolved refusal, in query then candidate order. An entity option pins the candidate on every row with the ambiguous wording and every entity that resolved to one node; named groups, sets read as members and other ambiguous wordings stay unpinned, so a second ambiguity refuses again with the first pick kept. A candidate that is a group's own node, asked for its members, posts the group's registry name with no dcid, and has no option when no registry name resolves to the group alone. A source option sets the candidate's ref on the ambiguous mention; a source-code option names the holding provenance as the part's only included source. A role option states a direction for every name the question left unstated, so that every axis the shape declares a role on and the part does not ask open holds a place, offered while that gives at most six readings. A unit option names one of unit_alternatives in place of the ambiguous currency words. A no_observations refusal for years after the last its series' datasets publish carries one option when a dataset declared to answer such years answers the part on another measure, such as IATI's gross disbursements beside DAC2a's net ODA: the part with a source naming that dataset by its ref. An option whose part breaks the ParsedPart bounds, or states a direction its own wording contradicts, is left out. Empty for other reasons; when the part's inputs exceed the ParsedPart bounds; on a role_not_resolved refusal with more than six readings, with no reading that leaves a place on every such axis, whose readings were all read with none holding data, or that the shape refused before placing names; and on a unit_not_resolved refusal without unit_alternatives"
+            "description": "one ready request per choice of an entity_ambiguous, source_ambiguous, source_code_ambiguous, role_not_resolved or unit_not_resolved refusal, in query then candidate order. An entity option pins the candidate on every row with the ambiguous wording and every entity that resolved to one node; named groups, sets read as members and other ambiguous wordings stay unpinned, so a second ambiguity refuses again with the first pick kept. A candidate that is a group's own node, asked for its members, posts the group's registry name with no dcid, and has no option when no registry name resolves to the group alone. A source option sets the candidate's ref on the ambiguous mention; a source-code option names the holding provenance as the part's only included source. A role option states a direction for every name the question left unstated, so that every axis the shape declares a role on and the part does not ask open holds a place, offered while that gives at most six readings. A unit option names one of unit_alternatives in place of the ambiguous currency words. A no_observations refusal offers its sources in NoDataPart.sources. An option whose part breaks the ParsedPart bounds, or states a direction its own wording contradicts, is left out. Empty for other reasons; when the part's inputs exceed the ParsedPart bounds; on a role_not_resolved refusal with more than six readings, with no reading that leaves a place on every such axis, whose readings were all read with none holding data, or that the shape refused before placing names; and on a unit_not_resolved refusal without unit_alternatives"
           }
         },
         "additionalProperties": false,
@@ -15233,7 +15816,7 @@
           "label": {
             "type": "string",
             "title": "Label",
-            "description": "the choice in words for a menu: the candidate's display name, prefixed 'Excluding' for a source the part excludes; for role_not_resolved the direction the option reads, such as 'France to Germany' or 'To Kenya and Uganda'; for a role currency the role's currency, such as \"recipient's currency\"; for no_observations the later dataset and the measure it shows, such as 'International Aid Transparency Initiative: gross disbursements'. Clients must not parse it"
+            "description": "the choice in words for a menu: the candidate's display name, prefixed 'Excluding' for a source the part excludes; for role_not_resolved the direction the option reads, such as 'France to Germany' or 'To Kenya and Uganda'; for a role currency the role's currency, such as \"recipient's currency\". Clients must not parse it"
           },
           "data_query": {
             "$ref": "#/components/schemas/ParsedInput",
@@ -15372,6 +15955,17 @@
             "title": "Assumptions",
             "description": "every value the engine filled that the request did not ask for, in clause order. Declared defaults come first, in the order of the Spec's trace.slot_filters, then open roles, then the place scope. A declared default is a slot the request left open that its code system's or shape's declared default fixed, named by the bound code's full label. An open role is a flow role no request word asked for, read across every entity on it with data. It is either a role the role scope default filled (resolved.scope on that axis), whatever its member count, served as one series per member where the shape declares the role, or a role the heading states with no entity of its own ('from 164 providers', 'owed to all creditors'), served as the total over its members. A role the identity binds in entities or lists in open_roles, that one of the part's operations runs over ('top 5 donors'), or that the request's words asked every member of ('all donors'), is asked. The place scope is a request that named no place, read across every place with data. Every door fills assumptions. A definite part reads them from its Spec, a candidates part carries the items every list in CandidatesPart.reading_assumptions holds alike, text included, and no_data and unsupported parts carry []. A dataset_resubmit identity entry posts every slot bound, so its part states the items of the entry's assumptions echo that still hold (see ResubmitIdentityEntry.assumptions), and a candidates entry reads each reading with its candidate's echo (see ResubmitCandidate.assumptions). The sentence that carries this part closes with them as one segment='assumption' clause ('Assumed: official development assistance; every provider.'), after its departures. [] when the answer fills nothing"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer this part was switched from, echoed from the dataset_resubmit identity entry that rebuilt it (ResubmitIdentityEntry.origin), so the next switch, the way back included, starts from that first answer. Left out on a part that is its own origin: every part a question answers directly, and every part rebuilt from an entry that posts none. A part that is its own origin reads its origin from its own Spec.definition.identity, Spec.resolved.entity_groups, assumptions and asked"
+          },
           "status": {
             "type": "string",
             "const": "no_data",
@@ -15381,6 +15975,23 @@
           "no_data": {
             "$ref": "#/components/schemas/NoData",
             "description": "the reason"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PartSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "on a no_observations refusal whose elected series is in no_data.flagged_match, and on a part a switch rebuilt (`origin`), the equivalent rows DefinitePart.sources lists for the same origin, minted from the flagged series or the origin. Left out when empty"
+          },
+          "dataset_options": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetOption"
+            },
+            "type": "array",
+            "title": "Dataset Options",
+            "description": "Deprecated: read `sources`. The offered equivalent rows of `sources` that carry a request, each in the shape clients read before `sources` (DatasetOption), in list order. Kept until clients read `sources`. Left out when empty",
+            "deprecated": true
           }
         },
         "additionalProperties": false,
@@ -16206,7 +16817,8 @@
                   "contributions_counted",
                   "multilateral_destination",
                   "part_outside_whole",
-                  "coverage_unknown"
+                  "coverage_unknown",
+                  "source_excluded"
                 ]
               },
               {
@@ -16222,7 +16834,7 @@
             },
             "type": "object",
             "title": "Detail",
-            "description": "the code's parameters: `why` for provider_not_offered, with `slot`, the property at fault, where why is slot_not_served, and `pointer`, the identity member at fault, where why is composite_not_servable, `dataset` for basis_not_published and contributions_counted, `destination` for multilateral_destination, the multilateral agency the part names as recipient, whose flows are core contributions, `entry` and `cause` for conflicts_with"
+            "description": "the code's parameters: `why` for provider_not_offered, with `slot`, the property at fault, where why is slot_not_served, `pointer`, the identity member at fault, where why is composite_not_servable, `source` for source_excluded, the table the part excludes that the option's composite reads, `dataset` for basis_not_published and contributions_counted, `destination` for multilateral_destination, the multilateral agency the part names as recipient, whose flows are core contributions, `entry` and `cause` for conflicts_with"
           }
         },
         "additionalProperties": false,
@@ -16534,6 +17146,30 @@
         ],
         "title": "OriginCounts",
         "description": "`Counts` split by origin. An indicator, dataset or publisher held by\nmore than one group counts in each, so the groups can sum to more than\nthe global figure. The global `indicators` is the union of the groups'\nindicators."
+      },
+      "OriginPublisher": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Ref",
+            "description": "the provenance or dataset ref"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Label",
+            "description": "its display name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "label"
+        ],
+        "title": "OriginPublisher",
+        "description": "One publisher of a first answer's StatVars, as its Spec's provenance facet options\nlisted it."
       },
       "OriginSplit": {
         "properties": {
@@ -17028,6 +17664,104 @@
         "title": "ParsedPart",
         "description": "One variable ask within a parsed request, with its own entities, time, unit, and source."
       },
+      "PartAsked": {
+        "properties": {
+          "measure": {
+            "items": {
+              "$ref": "#/components/schemas/AskedMeasure"
+            },
+            "type": "array",
+            "title": "Measure",
+            "description": "each measure axis the identity holds a value on, in the code index's measure axis order, with whether the request named that value. [] for an identity that pins a StatVar, and for one holding no measure-axis value"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "named",
+              "latest",
+              "all"
+            ],
+            "title": "Window",
+            "description": "'named' when the request stated a year or a range of years, 'latest' when it asked for the most recent year with data, 'all' when it named no date. A 'latest' part's identity can hold a one-year range: an answer counting bilateral flows through a provider composite reads the year that composite elects, since the Datasets mint refuses a composite's latest window. This field is the one record that such a part asked for the latest year"
+          },
+          "excluded_datasets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Excluded Datasets",
+            "description": "the declared datasets the request's source mentions excluded, sorted: each dataset one of whose member provenances an exclusion removes. The sources listed beside the answer grey each one source_excluded. [] when the request excluded none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "window"
+        ],
+        "title": "PartAsked",
+        "description": "What the request asked of an answer's measure and window, and the datasets it\nexcluded, beside what the answer reads. Kept outside the identity and its `spec_id`."
+      },
+      "PartOrigin": {
+        "properties": {
+          "identity": {
+            "$ref": "#/components/schemas/BaseIdentity",
+            "description": "the first answer's Spec.definition.identity"
+          },
+          "entity_groups": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/EntityGroup"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "observationAbout",
+                    "origin",
+                    "destination"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Groups",
+            "description": "the named group each role's entities were asked for as, keyed by entity role key. Post a prior Spec's resolved.entity_groups beside any identity derived from that Spec. A group is kept when it posts a dcid and the graph's members of that node are exactly the identity's entities on the role; any other group, including one on a role the identity binds no entity on, is dropped"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "type": "array",
+            "maxItems": 67,
+            "title": "Assumptions",
+            "description": "the first answer's assumptions, [] when it assumed nothing"
+          },
+          "asked": {
+            "$ref": "#/components/schemas/PartAsked",
+            "description": "what the first answer's request asked of its measure and window"
+          },
+          "publishers": {
+            "items": {
+              "$ref": "#/components/schemas/OriginPublisher"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Publishers",
+            "description": "the publishers of the first answer's StatVars its Spec listed in its provenance facet_options, in their order, which a part rebuilt on one of them lists again as its same_series sources. [] when it listed none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identity",
+          "asked"
+        ],
+        "title": "PartOrigin",
+        "description": "The answer a part was first given, before a switch to another source rebuilt it:\nthe first answer's identity, the groups its roles were asked for as, its assumptions\nand what its request asked of its measure and window. The API writes it into each\nready request that switches a part (`ResubmitIdentityEntry.origin`), and the part that\nrequest rebuilds carries it back (`_PartBase.origin`), so every later switch, the way\nback included, starts from the same first answer. A client posts it as received."
+      },
       "PartScope": {
         "properties": {
           "id": {
@@ -17104,6 +17838,159 @@
         ],
         "title": "PartScope",
         "description": "Every scope choice of one part, the entries that settled them and the identity they\ncompile to."
+      },
+      "PartSource": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "the source's ref, unique within the list: 'default' for the default row, the declared dataset's ref for an equivalent row, such as dataset/InternationalAidTransparencyInitiative, and the provenance ref for a same_series row"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "the source's display name, such as 'International Aid Transparency Initiative'"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "default",
+              "equivalent",
+              "same_series"
+            ],
+            "title": "Kind",
+            "description": "'default' for the publisher the origin's election reads, listed first and only on a part a same_series switch pinned to another publisher; a part whose question named a dataset lists none, since its equivalent rows offer every other dataset of its quantity; 'equivalent' for a dataset the code index declares to publish the quantity of the part's first answer (its origin), whose StatVars can differ; 'same_series' for another publisher of the answer's own StatVars, from the Spec's facet_options entry with axis 'provenance'"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "true on the row the part's answer reads: the origin's own dataset on a part that is its own origin, else the row whose request answers the part's Spec. At most one row is current"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "offered",
+              "greyed"
+            ],
+            "title": "Status",
+            "description": "'offered' when the row carries a request, or is current; 'greyed' when the source cannot answer the question, with the reason in `reason`"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "source_excluded",
+                  "role_not_published",
+                  "no_counterpart",
+                  "not_declared",
+                  "measure_not_published",
+                  "facet_not_available",
+                  "no_data",
+                  "mint_failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "why a greyed row offers no request: source_excluded (the origin's asked.excluded_datasets hold the dataset), role_not_published (no figure on a side the origin binds a place or party on, or on a side its question asked to break down by member, as 'by recipient' asks), no_counterpart (a bound code reads as a concept the dataset declares absent), not_declared (a bound code reads as no concept declared for the dataset), measure_not_published (the question named a measure value the dataset does not publish), facet_not_available (the answer's facet pins, a unit, method or provenance, admit none of the dataset's series of the request), no_data (no series of the request in the coverage snapshot) or mint_failed (the row failed to build). Left out on an offered row"
+          },
+          "measure_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure Label",
+            "description": "the measure an answer from this row shows, as the answered Spec.resolved.measure_label names it, such as 'gross disbursements'; on a same_series row, the answer's own. Left out on a greyed row. Clients must not parse it"
+          },
+          "measure_differs": {
+            "type": "boolean",
+            "title": "Measure Differs",
+            "description": "true when the row's measure is not the origin's: the dataset publishes no figure on a measure the origin's measure election chose, and its own election chose another, such as gross disbursements beside net ODA. False on a same_series row",
+            "default": false
+          },
+          "years": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartSourceYears"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first and last year the coverage snapshot holds for the row's request within the question's window, counting the series its facet pins admit, or for a composite the years its components serve. Left out on a greyed row and on a same_series row"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series",
+            "description": "the series the coverage snapshot holds for the row's request in the last of those years, the series the answer's headline counts, a composite's over every component serving that year. Left out where the snapshot does not count them, on a greyed row and on a same_series row"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caveats",
+            "description": "machine codes for how the row's figures differ from the origin's beyond the measure: the codes the code index declares for the dataset on the quantity, such as overlapping_reporters, and concept_narrower, concept_broader or concept_overlapping where a translated code, or the dataset's whole table, covers less, more or other than the origin's. Left out when empty"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatasetResubmitInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the complete input of /api/search/resolve that answers the response with this part from this source: one dataset_resubmit entry per response part, in part order. This part posts as an identity entry carrying `origin`, so the part it rebuilds offers the same rows; the origin's own row posts the origin's identity, groups and assumptions. Every other part posts the entry that keeps its answer: a definite part its identity, entity groups, operations, assumptions and origin, or its own pre-merge identity where it shares this part's spec_id; a candidates part its candidate set; a no_data or unsupported part a parsed entry of its restatement, or a placeholder carrying its origin when it has none. The default row posts the origin's identity with its provenance pin removed, carrying the origin. Post it unchanged. Left out on the current row, on a greyed row, and on every row when a part sharing this part's spec_id has no entry of its own"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "current",
+          "status"
+        ],
+        "title": "PartSource",
+        "description": "One source of a part's answer: a dataset the code index declares to publish the\nquantity the part's first answer showed, or another publisher of the answer's own\nStatVars. One entry of DefinitePart.sources or NoDataPart.sources."
+      },
+      "PartSourceYears": {
+        "properties": {
+          "first": {
+            "type": "integer",
+            "title": "First",
+            "description": "the first year it holds within the question's window"
+          },
+          "last": {
+            "type": "integer",
+            "title": "Last",
+            "description": "the last year it holds within the question's window"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "PartSourceYears",
+        "description": "The first and last year a source holds for a part's question."
       },
       "PartyBlock": {
         "properties": {
@@ -17238,6 +18125,61 @@
         ],
         "title": "PeriodCoverage",
         "description": "How many entities one period's total covers."
+      },
+      "PeriodFactsModel": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "the distinct periods the frame holds"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First",
+            "description": "the earliest period, null for a frame of no rows"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last",
+            "description": "the latest period, null for a frame of no rows"
+          },
+          "complete_through": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complete Through",
+            "description": "the last period before the first one the frame serves partly reported or projected (`coverage.held_back` runs with `served` true), `last` when it serves none, and null when its first period is partial, it holds no rows, or its version states no partial periods (one minted before versions stated them)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count",
+          "first",
+          "last",
+          "complete_through"
+        ],
+        "title": "DatasetsPeriodFacts",
+        "description": "`dfo_analysis_engine.engine.move_facts.PeriodFacts` on the wire."
       },
       "PinRequest": {
         "properties": {
@@ -17584,9 +18526,12 @@
         "properties": {
           "schema_version": {
             "type": "integer",
-            "const": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Schema Version",
-            "description": "recipe schema version; exactly 1"
+            "description": "recipe schema version: 2 for a recipe in the canonical form the analysis route stores, which the store refuses for any other recipe (`recipe_store.form_faults`), and 1 for a recipe in the form its writer sent"
           },
           "normal_form_hash": {
             "type": "string",
@@ -17638,6 +18583,11 @@
             "type": "null",
             "title": "Left Out",
             "description": "null: the series a frame's steps dropped for a data gap are derived by the run that computes it, and a posted recipe that states them is refused"
+          },
+          "frozen": {
+            "type": "null",
+            "title": "Frozen",
+            "description": "null: only the migration writes the mark, so a posted recipe states none"
           }
         },
         "additionalProperties": false,
@@ -17651,7 +18601,7 @@
           "roots"
         ],
         "title": "PostedRecipe",
-        "description": "A recipe a client posts, with its frame (`PublishFrameRequest.recipe`) or alone (`PUT\n/api/datasets/frames/{spec_id}/{content_version}/recipe`). `left_out` is the output of the\nrun that computes the frame (`analysis.left_out_of`). The seams that take a posted recipe\nhold the frame and its recipe, which is all they can judge, so a posted recipe that states\n`left_out` is refused at `left_out`. A recipe holds no `warnings`: the store keeps a run's\nwarnings apart from the recipe (`recipe_store.RunWarnings`), and `extra=\"forbid\"` refuses a\nposted `warnings` at `warnings`."
+        "description": "A recipe a client posts, with its frame (`PublishFrameRequest.recipe`) or alone (`PUT\n/api/datasets/frames/{spec_id}/{content_version}/recipe`). `left_out` is the output of the\nrun that computes the frame (`analysis.left_out_of`). The seams that take a posted recipe\nhold the frame and its recipe, which is all they can judge, so a posted recipe that states\n`left_out` is refused at `left_out`. A recipe holds no `warnings`: the store keeps a run's\nwarnings apart from the recipe (`recipe_store.RunWarnings`), and `extra=\"forbid\"` refuses a\nposted `warnings` at `warnings`. Only `maintenance normalise-recipes --accept` writes\n`frozen`, so a posted recipe stating it is refused there."
       },
       "PriceBasisRoute": {
         "properties": {
@@ -18256,6 +19206,17 @@
           },
           "published": {
             "$ref": "#/components/schemas/PublishedFrameCoordinates"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedRecipeHashes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the hashes the frame's stored recipe holds, as PUT .../recipe answers them; null when the publish carried no recipe"
           }
         },
         "additionalProperties": false,
@@ -18294,6 +19255,27 @@
           "created"
         ],
         "title": "PublishedFrameCoordinates"
+      },
+      "PublishedRecipeHashes": {
+        "properties": {
+          "normal_form_hash": {
+            "type": "string",
+            "title": "Normal Form Hash",
+            "description": "the normal_form_hash the frame's stored recipe holds, which names its cards"
+          },
+          "replay_key": {
+            "type": "string",
+            "title": "Replay Key",
+            "description": "the replay_key the frame's stored recipe holds, under which the replays route finds the frame; for a recipe sent at schema_version 1, that of its canonical form"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "normal_form_hash",
+          "replay_key"
+        ],
+        "title": "PublishedRecipeHashes"
       },
       "QueryEcho": {
         "properties": {
@@ -18379,9 +19361,12 @@
         "properties": {
           "schema_version": {
             "type": "integer",
-            "const": 1,
+            "enum": [
+              1,
+              2
+            ],
             "title": "Schema Version",
-            "description": "recipe schema version; exactly 1"
+            "description": "recipe schema version: 2 for a recipe in the canonical form the analysis route stores, which the store refuses for any other recipe (`recipe_store.form_faults`), and 1 for a recipe in the form its writer sent"
           },
           "normal_form_hash": {
             "type": "string",
@@ -18439,6 +19424,19 @@
               }
             ],
             "description": "the series each step dropped for a data gap, as the run that stored the recipe computed them; null for a recipe stored without them"
+          },
+          "frozen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen",
+            "description": "on a schema version 1 recipe its owner accepted as never computed again, the reason the migration left it at that version; the analysis route then refuses to compute it again with recipe_frozen. Left out on every other recipe"
           }
         },
         "additionalProperties": false,
@@ -18637,7 +19635,17 @@
           "created": {
             "type": "boolean",
             "title": "Created",
-            "description": "true when this call stored the recipe; false when the frame already held a recipe with the same normal_form_hash and replay_key"
+            "description": "true when this call stored the recipe; false when the frame already held a recipe with the same normal_form_hash and replay_key, or one naming the same recipe in canonical form"
+          },
+          "normal_form_hash": {
+            "type": "string",
+            "title": "Normal Form Hash",
+            "description": "the normal_form_hash the frame's stored recipe holds, which names its cards"
+          },
+          "replay_key": {
+            "type": "string",
+            "title": "Replay Key",
+            "description": "the replay_key the frame's stored recipe holds"
           }
         },
         "additionalProperties": false,
@@ -18645,7 +19653,9 @@
         "required": [
           "spec_id",
           "content_version",
-          "created"
+          "created",
+          "normal_form_hash",
+          "replay_key"
         ],
         "title": "RecipeWriteResponse"
       },
@@ -18920,6 +19930,72 @@
           "content_version"
         ],
         "title": "RenderFrame"
+      },
+      "RenderingNameModel": {
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id"
+          },
+          "frame_version": {
+            "type": "string",
+            "title": "Frame Version",
+            "description": "the content_version a frame read from the artifact is held under: the version's own content_version for a rendering with no columns, groupby or party-totals cut, else `cv_` and 32 hex digits of the SHA-256 of its rendering, digest and stamp"
+          },
+          "content_version": {
+            "type": "string",
+            "title": "Content Version",
+            "description": "the dataset version the mint's manifest named"
+          },
+          "rendering": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Rendering",
+            "description": "the members of the artifact's rendering the name was computed from: `columns`, `groupby` and a true `without_party_totals`, each absent when unset"
+          },
+          "artifact_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Digest",
+            "description": "the digest of the file the frame is read from; null for the version's own pair"
+          },
+          "enrichment_stamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enrichment Stamp",
+            "description": "the file's enrichment_stamp when its columns ask for a party's kind, class or whole cells and it carries one; null otherwise"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "when the first mint to list the rendering named it"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "frame_version",
+          "content_version",
+          "rendering",
+          "artifact_digest",
+          "enrichment_stamp",
+          "created_at"
+        ],
+        "title": "RenderingNameModel"
       },
       "ReplayedFrameResponse": {
         "properties": {
@@ -20626,6 +21702,26 @@
             "title": "Assumptions",
             "description": "the assumptions of the part this entry rebuilds, echoed as the response gave them. For a definite part these are its assumptions. For a reading picked from a candidates part they are that part's reading_assumptions under the reading's spec_id. The rebuilt part states the echoed items that still hold, each worded from the rebuilt answer: a declared_default whose slot (binding_ref) still binds the echoed refs, an open_role whose axis the answer still reads across every member with no entity of the identity's, and a place_scope on an answer that still names no place. An item the echo lacks is not stated, since the posted identity or its edit asked for it. An edit of a defaulted slot to another value therefore drops that default, and [], the echo of a part that stated none, states none. None, the default, means the client echoes nothing, and the part states what a fresh request would: no declared default, since the posted identity binds every slot, and the open roles and place scope the answer reads. The engine cannot tell an echoed default from one the caller writes for a slot it chose itself, and states such an item while the slot binds its refs. An echo shapes only the caller's own response"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer of the part this entry switches to another source, as the API wrote it into the ready request; post it as received. The rebuilt part carries it back as its own origin, whatever its status. None, the default, makes the rebuilt part its own origin"
+          },
+          "excluded_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Excluded Sources",
+            "description": "the excluded_sources of the part this entry rebuilds, echoed as the response gave them: the provenances its sources exclude that a declared composite reads as a component table. A scope option binding such a composite is unavailable with source_excluded, and an identity binding one is served the table it stacks on, as the part's own search served it. [], the default, excludes none"
+          },
           "scope_entries": {
             "anyOf": [
               {
@@ -20772,6 +21868,26 @@
             "maxItems": 8,
             "title": "Operations",
             "description": "the operations the question asks for over this part's data, in query order; the engine echoes them onto the part it resolves. Empty when the question asks for none"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer a no_data part's sources mint from, which the API writes into a ready request that restates the part as a placeholder. The rebuilt part carries it back as `origin` and lists its sources again, its requests built beside this response's other parts. A client posts it as received"
+          },
+          "excluded_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Excluded Sources",
+            "description": "the provenances the restated no_data part's sources exclude that a declared composite reads as a component table, which the rebuilt part keeps, so the requests of its sources post them again. [], the default, excludes none"
           }
         },
         "additionalProperties": false,
@@ -20876,6 +21992,41 @@
         ],
         "title": "RoleAxisFact",
         "description": "One directional role axis (origin or destination) a role-bearing\nSpec's query left open, and what this Spec's own confirmation already\nknows about its member scope (see ResolvedSpec.role_axis_facts).\n\nUnlike OpenConstraintAxisFact, a role axis has no declared value of its\nown that could vary across served members -- the axis is a place a flow\nentity binds, not a constraint members assert -- so this carries no\nvaries/undeclared_count of its own; it carries only what a role axis\ngenuinely has: a population size and whether that population is known."
+      },
+      "RoleMoveFactsModel": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column",
+            "description": "the entity role column"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "the distinct values the column holds"
+          },
+          "sum_over": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sum Over",
+            "description": "the refusal code of the analysis `aggregate` with `group_by` [column, time_period] and `aggregation` sum over this frame, null when the call passes every check made before a value is computed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "count",
+          "sum_over"
+        ],
+        "title": "DatasetsRoleMoveFacts",
+        "description": "`dfo_analysis_engine.engine.move_facts.RoleMoveFacts` on the wire."
       },
       "RootEntry": {
         "properties": {
@@ -23475,6 +24626,60 @@
             "title": "Period Mode",
             "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "the first period of the window the card draws, a period label in the frame's own grain: a line or period-mode bar chart's resolved axis window, a table's first row period, an entity-mode bar chart's one period, a stat card's period or the earlier of its change's basis periods. Null for a note and a source card"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "the last period of the window the card draws, in the same grain as `period_start`. Null exactly when `period_start` is null"
+          },
+          "latest_periods": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Periods",
+            "description": "how many periods the card draws when its window is the latest N periods: both window sides relative, the end at offset 0, on a line chart, a period-mode bar chart or a table that draws a value, or a window from offset 0 to 0 on a stat card or an entity-mode bar chart, which is 1. It counts periods of `period_grain`, so a window from offset -4 to 0 is 5. A table states it only when its rows span exactly that many periods. Null for any other card, including a window with a stated or omitted side, no window, and a stat card or entity-mode bar chart over a wider window"
+          },
+          "period_grain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "year",
+                  "month",
+                  "day"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Grain",
+            "description": "the grain of `period_start` and `period_end`: year, month or day. Null when the card draws no period or its two sides differ in grain"
+          },
           "retention": {
             "anyOf": [
               {
@@ -23520,6 +24725,10 @@
           "fact_summary",
           "resolved_payload",
           "period_mode",
+          "period_start",
+          "period_end",
+          "latest_periods",
+          "period_grain",
           "frame",
           "freshness"
         ],
@@ -25510,6 +26719,58 @@
         "title": "StatVarsSummed",
         "description": "A root whose groupby summed its StatVars into one series, the version it summed into\nand how many StatVars with data it summed (its `sum_variables` step's `summed.count`)."
       },
+      "StatedCallModel": {
+        "properties": {
+          "verb": {
+            "type": "string",
+            "enum": [
+              "rank",
+              "growth"
+            ],
+            "title": "Verb",
+            "description": "the analysis verb"
+          },
+          "arguments": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Arguments",
+            "description": "every argument of the call but `verb` and its frame slot, as the analysis route's step nodes take them; the call sends exactly these"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "the refusal code the analysis route gives this exact call over this frame, null when it runs: for a `rank`, every check made before a value is computed and the coverage floor; for a `growth`, the verb's own run"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verb",
+          "arguments",
+          "code"
+        ],
+        "title": "DatasetsStatedCall",
+        "description": "`dfo_analysis_engine.engine.move_facts.StatedCall` on the wire."
+      },
       "StatedScopeEntry": {
         "properties": {
           "axis": {
@@ -26105,6 +27366,35 @@
         "title": "Summed",
         "description": "A sum at mint: how many variables were summed, and up to 64 of them."
       },
+      "SummedReadModel": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal",
+            "description": "the `rollup_not_summable` precondition the summed read of this definition (`groupby` {\"by\": [\"time_period\"], \"op\": \"sum\"}), which an analysis root of several StatVars reads, refuses with, before it sums a row (`provenance_disagreement`, `index_gap`, `stat_var_ambiguous` or `no_summable_axis`) or as it sums (such as `facet_homogeneity` or `missing_members`); null when it sums, and the other facts then describe the summed frame"
+          },
+          "stat_vars": {
+            "type": "integer",
+            "title": "Stat Vars",
+            "description": "the StatVars the summed read adds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refusal",
+          "stat_vars"
+        ],
+        "title": "DatasetsSummedRead",
+        "description": "`dfo_analysis_engine.engine.move_facts.SummedRead` on the wire."
+      },
       "TextOrigin": {
         "properties": {
           "kind": {
@@ -26219,7 +27509,7 @@
           "total"
         ],
         "title": "Timing",
-        "description": "Latency breakdown, reused at two scopes: the envelope's own\ndiagnostics.timing_ms, where total is the whole request's wall-clock\nelapsed time and by_step names the steps that run once per request,\nshared across every part (coverage; extract; cache_lookup on a raw-text\nrequest with the response cache active; entity_check on a request that\nruns the place check), and a part's own timing_ms, where total sums\nthat part's own by_step values and by_step names the steps that part\nran plus a phase_<name> entry for each phase it ran, holding the time\nno step booked, excluding the shared steps already reported on the\nenvelope. A part's shape_arcs, shape_probe, shape_probe_coverage,\nshape_labels, shape_groups, shape_admission, shape_denominators,\nshape_quantity, shape_rank and shape_availability steps are nested inside\nits shape step, so its total leaves them out."
+        "description": "Latency breakdown, reused at two scopes: the envelope's own\ndiagnostics.timing_ms, where total is the whole request's wall-clock\nelapsed time and by_step names the steps that run once per request,\nshared across every part (coverage; extract; cache_lookup on a raw-text\nrequest with the response cache active; entity_check on a request that\nruns the place check; sources on a resolution, the time its parts' sources took\nto mint), and a part's own timing_ms, where total sums\nthat part's own by_step values and by_step names the steps that part\nran plus a phase_<name> entry for each phase it ran, holding the time\nno step booked, excluding the shared steps already reported on the\nenvelope. A part's shape_arcs, shape_probe, shape_probe_coverage,\nshape_labels, shape_groups, shape_admission, shape_denominators,\nshape_quantity, shape_rank and shape_availability steps are nested inside\nits shape step, so its total leaves them out."
       },
       "TraceConversion": {
         "properties": {
@@ -26962,6 +28252,17 @@
             "title": "Assumptions",
             "description": "every value the engine filled that the request did not ask for, in clause order. Declared defaults come first, in the order of the Spec's trace.slot_filters, then open roles, then the place scope. A declared default is a slot the request left open that its code system's or shape's declared default fixed, named by the bound code's full label. An open role is a flow role no request word asked for, read across every entity on it with data. It is either a role the role scope default filled (resolved.scope on that axis), whatever its member count, served as one series per member where the shape declares the role, or a role the heading states with no entity of its own ('from 164 providers', 'owed to all creditors'), served as the total over its members. A role the identity binds in entities or lists in open_roles, that one of the part's operations runs over ('top 5 donors'), or that the request's words asked every member of ('all donors'), is asked. The place scope is a request that named no place, read across every place with data. Every door fills assumptions. A definite part reads them from its Spec, a candidates part carries the items every list in CandidatesPart.reading_assumptions holds alike, text included, and no_data and unsupported parts carry []. A dataset_resubmit identity entry posts every slot bound, so its part states the items of the entry's assumptions echo that still hold (see ResubmitIdentityEntry.assumptions), and a candidates entry reads each reading with its candidate's echo (see ResubmitCandidate.assumptions). The sentence that carries this part closes with them as one segment='assumption' clause ('Assumed: official development assistance; every provider.'), after its departures. [] when the answer fills nothing"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the first answer this part was switched from, echoed from the dataset_resubmit identity entry that rebuilt it (ResubmitIdentityEntry.origin), so the next switch, the way back included, starts from that first answer. Left out on a part that is its own origin: every part a question answers directly, and every part rebuilt from an entry that posts none. A part that is its own origin reads its origin from its own Spec.definition.identity, Spec.resolved.entity_groups, assumptions and asked"
+          },
           "status": {
             "type": "string",
             "const": "unsupported",
@@ -27444,6 +28745,19 @@
             "title": "Member Count",
             "description": "coverage_below_scope only, when it names a group member: how many series the group requested"
           },
+          "reporting_organisation_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporting Organisation Count",
+            "description": "reporters_summed only, on an Analysis answer: the most reporting organisations whose overlapping accounts one value of the answer's final step adds together; absent when that step adds none and the warning comes from an earlier step or a root's own sum"
+          },
           "off_cadence_members": {
             "anyOf": [
               {
@@ -27563,7 +28877,7 @@
           "message"
         ],
         "title": "WarningModel",
-        "description": "One manifest warning. Only `stat_vars_summed` sets its three structured fields, a\ngroup's `coverage_below_scope` its four member fields, `coverage_below_scope`\n`unserved_entities`, `requested_years` and `served_years`, `currency_unmapped_omitted`\n`omitted_entities`, `deflator_missing_omitted` `omitted_entity_years`, and\n`withheld_by_registry` `unserved_entities`, `withheld_members` and `withheld_provenances`, and\n`un_system_unavailable` `unserved_entities`. A stored warning can lack a field its code carries: a `withheld_by_registry` warning can\nwithhold with none of its three. A `None` field is left out of every dump, so other codes'\nwarnings, on the wire and in stored version bodies, stay exactly `{code, severity,\nmessage}`."
+        "description": "One manifest warning. Only `stat_vars_summed` sets its three structured fields, a\ngroup's `coverage_below_scope` its four member fields, `coverage_below_scope`\n`unserved_entities`, `requested_years` and `served_years`, `currency_unmapped_omitted`\n`omitted_entities`, `deflator_missing_omitted` `omitted_entity_years`, and\n`withheld_by_registry` `unserved_entities`, `withheld_members` and `withheld_provenances`, and\n`un_system_unavailable` `unserved_entities`, and an Analysis answer's `reporters_summed`\n`reporting_organisation_count`. A stored warning can lack a field its code carries: a `withheld_by_registry` warning can\nwithhold with none of its three. A `None` field is left out of every dump, so other codes'\nwarnings, on the wire and in stored version bodies, stay exactly `{code, severity,\nmessage}`."
       },
       "WholeRequest": {
         "properties": {
@@ -27793,6 +29107,69 @@
             "type": "object",
             "title": "Resolved Payload",
             "description": "the revision's stored resolved payload, verbatim: the catalogue envelope {schema_version, catalog_version, component_id, revision, provenance, component}, validated against the catalogue release's envelope schema (dfo-spec-kit envelope.schema.json) when minted. GET /api/presentation/release serves the pinned release's envelope_schema and the component_schemas its component field $refs by $id; every payload this door serves carries that pinned catalog_version."
+          },
+          "period_mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "rolling"
+            ],
+            "title": "Period Mode",
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start",
+            "description": "the first period of the window the card draws, a period label in the frame's own grain: a line or period-mode bar chart's resolved axis window, a table's first row period, an entity-mode bar chart's one period, a stat card's period or the earlier of its change's basis periods. Null for a note and a source card"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End",
+            "description": "the last period of the window the card draws, in the same grain as `period_start`. Null exactly when `period_start` is null"
+          },
+          "latest_periods": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Periods",
+            "description": "how many periods the card draws when its window is the latest N periods: both window sides relative, the end at offset 0, on a line chart, a period-mode bar chart or a table that draws a value, or a window from offset 0 to 0 on a stat card or an entity-mode bar chart, which is 1. It counts periods of `period_grain`, so a window from offset -4 to 0 is 5. A table states it only when its rows span exactly that many periods. Null for any other card, including a window with a stated or omitted side, no window, and a stat card or entity-mode bar chart over a wider window"
+          },
+          "period_grain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "year",
+                  "month",
+                  "day"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Grain",
+            "description": "the grain of `period_start` and `period_end`: year, month or day. Null when the card draws no period or its two sides differ in grain"
           }
         },
         "additionalProperties": false,
@@ -27805,7 +29182,12 @@
           "composition_revision",
           "changed",
           "fact_summary",
-          "resolved_payload"
+          "resolved_payload",
+          "period_mode",
+          "period_start",
+          "period_end",
+          "latest_periods",
+          "period_grain"
         ],
         "title": "WriteReplyResponse",
         "description": "`PATCH /api/presentation/components/{component_id}`'s 200 body. A\ncreate reply carries this same shape plus `affordance`\n(`CreateReplyResponse` below). A revise reply carries no `affordance`\nkey."

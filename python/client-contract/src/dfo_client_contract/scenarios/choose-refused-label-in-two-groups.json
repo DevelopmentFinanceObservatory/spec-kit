@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "cf7490b82bf3465093874ef5b3ba1bb7"
+          "x-dfo-trace-id": "14f8a8653ccf4e73a87574a196dd6c63"
         },
         "json": {
           "schema_version": 1,
@@ -42,22 +42,25 @@
             "entry_path": "raw_text",
             "raw_query": "aid from Congo to Congo",
             "normalized_query": "aid from Congo to Congo",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "cf7490b82bf3465093874ef5b3ba1bb7",
+            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
+            "trace_id": "14f8a8653ccf4e73a87574a196dd6c63",
             "warnings": [],
             "timing_ms": {
-              "total": 1,
+              "total": 1022,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 0
+                "extract": 1014,
+                "exclusion_read": 547,
+                "sources": 0,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 2747,
+              "output_tokens": 176,
               "cached_tokens": 0
             },
             "timed_out": false
@@ -68,9 +71,9 @@
               "variable_text": "aid",
               "warnings": [],
               "timing_ms": {
-                "total": 1,
+                "total": 2,
                 "by_step": {
-                  "recall": 1,
+                  "recall": 2,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }

@@ -1396,6 +1396,7 @@ CANDIDATES = "mortality in Kenya from 2013 to 2022"
 MIXED = "debt service of Kenya and the price of tea in Kenya"
 FOLDED = "ODA disbursements for health and for education from Germany to Kenya, and GDP of Kenya"
 PLACE = "ODA disbursements from Germany to Congo in 2018"
+SOURCES = "ODA to Kenya in 2022"
 TWO_PLACES = "Congo's GDP, and ODA disbursements from Germany to Congo"
 PLACE_TWICE = "aid from Congo to Congo"
 DECLINED = "should donors give more aid to Kenya?"
@@ -1904,6 +1905,22 @@ def _statuses(answer: Answer) -> list[str]:
     return [part.get("status") for part in answer.parts]
 
 
+def _search_sources(s: Session, ctx: Context) -> None:
+    answer = s.search(SOURCES)
+    require(_statuses(answer) == ["definite"], "one definite part")
+    (part,) = answer.parts
+    offered = [
+        row
+        for row in part.get("sources", [])
+        if row["status"] == "offered" and not row["current"]
+    ]
+    require(bool(offered), "the part offers at least one other source")
+    require(
+        all(row["request"]["kind"] == "dataset_resubmit" for row in offered),
+        "each offered row carries the request that settles on it",
+    )
+
+
 def _search_warning_top5(s: Session, ctx: Context) -> None:
     answer = s.search(TOP5)
     require(_statuses(answer) == ["definite"], "one definite part")
@@ -2294,6 +2311,15 @@ RECORDED = (
         "A question about what data exists answers catalogue, with no parts and no sentence, "
         "and is not complete. Fetching it raises DeclinedError with no request.",
         _answer_kind(CATALOGUE, "catalogue"),
+    ),
+    Recorded(
+        "search-sources-offered",
+        "A question one source answers definite carries the part's sources: the answering "
+        "source's row and one offered row per other source declared equivalent, each offered other "
+        "row holding the dataset_resubmit request that settles on it. The scenario format "
+        "has no step that posts an offered row's request, so the recording holds the first "
+        "ask alone.",
+        _search_sources,
     ),
     Recorded(
         "search-place-ambiguous",
@@ -4177,7 +4203,8 @@ def _derived_manifest(
     """The derived manifest of the frame `body` names, as
     `GET /datasets/derived/{spec_id}/{content_version}` answers it: held for
     _WORKING_RETENTION from the record's time, with the recipe the answer's
-    ref names over the tree `tree` holds, and no series left out."""
+    ref names over the tree `tree` holds in the canonical form (schema version 2), no
+    series left out, and no move facts, as a frame no analysis run computed states."""
     (member,) = body["ref"]["members"]
     stored = datetime.strptime(parent["origin"]["recorded_at"], "%Y-%m-%dT%H:%M:%SZ")
     held = (stored + _WORKING_RETENTION).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -4188,6 +4215,7 @@ def _derived_manifest(
         "retention": {"pinned": False, "held_until": held},
         "citation": {"text": "Computed by DFO.", "sources": []},
         "recipe": {
+            "schema_version": 2,
             "normal_form_hash": recipe["normal_form_hash"],
             "replay_key": recipe["replay_key"],
             "execution_identity": member["execution_identity"],
@@ -4203,6 +4231,7 @@ def _derived_manifest(
         "anchor": None,
         "left_out": [],
         "left_out_complete": True,
+        "move_facts": None,
     }
 
 
