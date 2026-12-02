@@ -1294,7 +1294,7 @@
       }
     },
     "caveat": {
-      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out or summed the rows of several reporting organisations, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks. A `reporters_summed` caveat names the step whose values add the rows of two or more reporting organisations of a dataset whose members report overlapping accounts, the step's `reporters_summed`.",
+      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out or summed the rows of several reporting organisations, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks. A `reporters_summed` caveat names the step whose values add the rows of two or more reporting organisations of a dataset whose members report overlapping accounts, the step's `reporters_summed`. A `reporters_combined` caveat applies to the whole frame, which sets the figures of two or more such reporting organisations side by side with no value adding two of them, so it need name no series, entities, periods or step.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1321,6 +1321,16 @@
           "required": [
             "step"
           ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "reporters_combined"
+            }
+          },
+          "required": [
+            "kind"
+          ]
         }
       ],
       "properties": {
@@ -1330,7 +1340,8 @@
             "provisional",
             "break_in_series",
             "coverage_gap",
-            "reporters_summed"
+            "reporters_summed",
+            "reporters_combined"
           ]
         },
         "series": {
@@ -1361,7 +1372,7 @@
           "$ref": "steps.schema.json#/$defs/step_id"
         },
         "count": {
-          "description": "How many values or entities it applies to, when more than the references name.",
+          "description": "On `reporters_combined`, how many reporting organisations the frame sets side by side, at least 2, absent where a card draws part of the frame. On every other kind, how many values or entities it applies to, when more than the references name.",
           "$ref": "steps.schema.json#/$defs/count"
         },
         "text": {
@@ -1387,6 +1398,25 @@
             "required": [
               "step"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reporters_combined"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "count": {
+                "minimum": 2
+              }
+            }
           }
         }
       ]
