@@ -869,6 +869,26 @@
       "lifecycle": "active"
     },
     {
+      "code": "cross_frame_ratio_mismatch",
+      "classification": "refusal",
+      "definition": "The two sides of an analysis step are in one unit but are different ratios, such as a growth rate and a share, and combining their values would be wrong.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "cross_frame_unit_mismatch",
       "classification": "refusal",
       "definition": "The two sides of an analysis step resolve to different units, and combining their values would be wrong.",
