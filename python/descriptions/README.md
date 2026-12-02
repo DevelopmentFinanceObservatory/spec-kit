@@ -67,20 +67,20 @@ except StepsError as error:
 
 A step list runs in order. Each step has an `id` unique in its list and an `op`. A step that takes one input names it in `input`, and a step that takes several names them in `inputs` by role, such as `numerator` and `denominator` or `left` and `right`. An input is an earlier step's id or a version reference `{id, content_version, label}`, where `id` is `spec_` with a `cv_` content version or `ops_` with an `ocv_` one. A choice the DFO made while minting a version takes no input.
 
-| Member                   | Holds                                                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `policy`                 | The operation's one fixed policy for aligning periods and handling gaps                                              |
-| `params`                 | What the caller chose, such as a filter's predicate, a rank's limit or the entity a share takes                      |
-| `options`                | A retrieval's mint options                                                                                           |
-| `kept`                   | Counts of what the step kept, by name                                                                                |
-| `left_out`               | Data gaps, each `{reason, count, of}`, with `of` one of `entities`, `periods`, `entity_periods` or `pooled_entities` |
-| `period_coverage`        | How many entities each period's total covers, for share, quotient and aggregate                                      |
-| `entity_coverage`        | How many of the window's periods each ranked entity holds, for rank                                                  |
-| `choice`                 | A choice of source at mint: the source chosen, the others, and the ranking applied in order                          |
-| `summed`                 | A sum at mint: how many variables were summed, and up to 64 of them                                                  |
+| Member                   | Holds                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `policy`                 | The operation's one fixed policy for aligning periods and handling gaps                                                     |
+| `params`                 | What the caller chose, such as a filter's predicate, a rank's limit or the entity a share takes                             |
+| `options`                | A retrieval's mint options                                                                                                  |
+| `kept`                   | Counts of what the step kept, by name                                                                                       |
+| `left_out`               | Data gaps, each `{reason, count, of}`, with `of` one of `entities`, `periods`, `entity_periods` or `pooled_entities`        |
+| `period_coverage`        | How many entities each period's total covers, for share, quotient and aggregate                                             |
+| `entity_coverage`        | How many of the window's periods each ranked entity holds, for rank                                                         |
+| `choice`                 | A choice of source at mint: the source chosen, the others, and the ranking applied in order                                 |
+| `summed`                 | A sum at mint: how many variables were summed, and up to 64 of them                                                         |
 | `reporters_summed`       | `true` when a value adds rows several reporting organisations filed, of a dataset whose members report overlapping accounts |
-| `converted_from`, `unit` | The unit a conversion started from, and the unit every step produces                                                 |
-| `sides`                  | The entities each side of a two-sided operation holds, by input role; compare records it                             |
+| `converted_from`, `unit` | The unit a conversion started from, and the unit every step produces                                                        |
+| `sides`                  | The entities each side of a two-sided operation holds, by input role; compare records it                                    |
 
 A step is a fact stored once, so every label inside it is optional: a reference, a unit or a version reference needs only its `ref` or `id`. When a description is served, a reference inside a step carries the vocabulary's label, else the label stored with the step, else none and a gap. A producer with no vocabulary sends refs alone.
 
@@ -120,7 +120,7 @@ The size bound is on the stored list and `check_steps` checks it where the list 
 
 `operations.json` lists, for each operation, its kind, whether it takes one input, inputs by role or none, its one fixed policy, the rule for the unit it produces, the coverage it records, and the data gaps it can leave out with what each counts. The analysis operations carry the policy names and exclusion reasons the `ai` repo's analysis engine already uses.
 
-Each analysis operation also names its `verb`, the function a client calls, and its `output`, the shape of the rows it writes with a sentence on their values. `share` writes per cent, 100 times the ratio, under the unit `Percent`, which its unit's `ref` names. `join` writes long format, one row per side at each key and period, told apart by `stat_var`. `growth` writes one row per member with the window as its period, and a relative change as a fraction with no unit. An operation that takes inputs by role carries `arguments`: the role a client's first reading, `data`, fills, the role its second, `other`, fills, and how `on` pairs their roles. `sum` and `compare` pair by `on` as `quotient`, `share` and `join` do, and each side is one series when `on` is left out. `compare` subtracts the left series from the right, so `data` fills `right` and the client's call gives `data` minus `other`. The client contract's `operation-outputs` rule pins these units and shapes with vectors.
+Each analysis operation also names its `verb`, the function a client calls, and its `output`, the shape of the rows it writes with a sentence on their values. `share` writes per cent, 100 times the ratio, under the unit `Percent`, which its unit's `ref` names. `join` writes long format, one row per side at each key and period, told apart by `stat_var`. `growth` writes one row per member with the window as its period, and a relative change in per cent under the unit `Percent`. An operation that takes inputs by role carries `arguments`: the role a client's first reading, `data`, fills, the role its second, `other`, fills, and how `on` pairs their roles. `sum` and `compare` pair by `on` as `quotient`, `share` and `join` do, and each side is one series when `on` is left out. `compare` subtracts the left series from the right, so `data` fills `right` and the client's call gives `data` minus `other`. The client contract's `operation-outputs` rule pins these units and shapes with vectors.
 
 | `op`              | Kind            | Inputs                     | Policy                              | Unit                                | Coverage   | Known `left_out` reasons                                                               |
 | ----------------- | --------------- | -------------------------- | ----------------------------------- | ----------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
@@ -128,7 +128,7 @@ Each analysis operation also names its `verb`, the function a client calls, and 
 | `sum`             | analysis        | `left`, `right`            | `sum_of_intersect_periods`          | the inputs' shared unit             |            | `unmatched_key`, `period_unmatched`, `unit_unbound`                                    |
 | `quotient`        | analysis        | `numerator`, `denominator` | `quotient_of_intersect_periods`     | composed                            | per period | `unmatched_key`, `period_unmatched`, `zero_denominator`, `unit_unbound`, `party_total` |
 | `share`           | analysis        | `numerator`, `denominator` | `share_of_intersect_periods`        | per cent                            | per period | `unmatched_key`, `period_unmatched`, `unit_unbound`, `party_total`                     |
-| `growth`          | analysis        | one                        | `growth_endpoint_years`             | the input's, or none for a fraction |            | `endpoint_missing`, `zero_or_sign_crossing_base`, `non_finite`, `unit_unbound`         |
+| `growth`          | analysis        | one                        | `growth_endpoint_years`             | the input's, or per cent            |            | `endpoint_missing`, `zero_or_sign_crossing_base`, `non_finite`, `unit_unbound`         |
 | `rank`            | analysis        | one                        | `rank_what_is_present`              | the input's, or none for an ordinal | per entity | `party_total`, `unit_unbound`                                                          |
 | `aggregate`       | analysis        | one                        | `aggregate_skip_absent_grain_cells` | the input's                         | per period | `party_total`, `unit_unbound`                                                          |
 | `filter`          | analysis        | one                        | `filter_row_value_predicates`       | the input's                         |            |                                                                                        |

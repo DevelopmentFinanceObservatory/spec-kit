@@ -149,7 +149,8 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   client's `data` and `other` fill and how `on` pairs them, so `sum` and
   `compare` pair by role as `quotient`, `share` and `join` do. `compare` gives
   `data` minus `other`, with `data` in the `right` role. The `percent` unit
-  rule names its unit, `Percent`, in `ref`, and a relative growth has no unit.
+  rule names its unit, `Percent`, in `ref`, and a relative growth is per cent
+  under `Percent` (`same_as_input_or_percent`).
   `tools/validate_descriptions_vectors.py` checks each verb is listed once and
   the arguments fill the op's two roles.
 - `sum`, `share` and `compare` list `unmatched_key` under `left_out`, the

@@ -90,17 +90,17 @@ The key leaves out a rendering's party totals cut, `without_party_totals` or `pa
 
 A client presents a dataset's columns and rows in reading order, in every table it returns. `reading_columns` in `reading-order.json` lists nine slots in order: the time period, the provider, the recipient, the subject, the purpose, the value, the unit, the flow type and the provenance. Each slot names the long layout's label column, then the frame layout's code column, and the provider slot names the provider pair, then the extender pair (`financingExtender`, the IATI extending agency, which a frame holds in place of `financingProvider`), and the flow type slot names the CRS pair, then the DAC2a aid type pair. The first name of a slot that the dataset holds fills the slot, and a slot whose names it holds none of stays empty.
 
-| Slot        | Long layout                                      | Frame layout                                           |
-| ----------- | ------------------------------------------------ | ------------------------------------------------------ |
-| Time period | `time_period`                                    | `time_period`                                          |
-| Provider    | `financingProvider_label`, else `financingExtender_label` | `financingProvider`, else `financingExtender`  |
-| Recipient   | `financingRecipient_label`                       | `financingRecipient`                                   |
-| Subject     | `observationAbout_label`                         | `observationAbout`                                     |
-| Purpose     | `crsPurpose_label`                               | `stat_var_crsPurpose`                                  |
-| Value       | `value`                                          | `value`                                                |
-| Unit        | `unit_label`                                     | `unit`                                                 |
-| Flow type   | `crsTypeOfFlow_label`, else `dac2aAidType_label` | `stat_var_crsTypeOfFlow`, else `stat_var_dac2aAidType` |
-| Provenance  | `provenance_label`                               | `provenance`                                           |
+| Slot        | Long layout                                               | Frame layout                                           |
+| ----------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| Time period | `time_period`                                             | `time_period`                                          |
+| Provider    | `financingProvider_label`, else `financingExtender_label` | `financingProvider`, else `financingExtender`          |
+| Recipient   | `financingRecipient_label`                                | `financingRecipient`                                   |
+| Subject     | `observationAbout_label`                                  | `observationAbout`                                     |
+| Purpose     | `crsPurpose_label`                                        | `stat_var_crsPurpose`                                  |
+| Value       | `value`                                                   | `value`                                                |
+| Unit        | `unit_label`                                              | `unit`                                                 |
+| Flow type   | `crsTypeOfFlow_label`, else `dac2aAidType_label`          | `stat_var_crsTypeOfFlow`, else `stat_var_dac2aAidType` |
+| Provenance  | `provenance_label`                                        | `provenance`                                           |
 
 The columns come in four groups:
 
@@ -159,7 +159,7 @@ Two refs answer two questions. `==` in Python and `equals` in TypeScript say whe
 
 ## Operation outputs (`operation-outputs`)
 
-DFO's operations keep the units and shapes Studio's have. `share_of` gives a share in per cent, 100 times the ratio, under the unit `Percent`. With a second reading, each row of `data` is divided by the row of `other` that `on` pairs it with in the same period. With none, each member of `by` is divided by the total across every member in the same period, after its own rows add up. `join` returns the rows of both readings that `on` pairs, in long format: one row per side for each key and period both hold, told apart by `stat_var`, each keeping its own unit. `compare` gives `data` minus `other`, and `sum_of` gives `data` plus `other`, for each paired member and period both hold, in the unit both share. A relative `growth` is a fraction in the `value` column, 0.25 for 25 per cent, with no unit, and an absolute one is the change in the input's unit. A growth row's period is the window as a span, such as `2018/2022`, and a member without a value at both ends has no row. A relative growth also leaves out a member whose start or end value is zero or whose values change sign (`zero_or_sign_crossing_base`), and either growth leaves out a change that is not finite (`non_finite`). Two rows of one member in one period of the window refuse the step with `role_ambiguous`. An output keeps `data`'s names for the roles `on` pairs. `share_of`, `compare` and `sum_of` write rows under a variable of their own, whose spelling is the operation's; `join` and `growth` keep their inputs' variables. A vector gives the `verb`, its `arguments`, the rows of `data` and of `other`, and either the output `rows`, in any order and leaving `stat_var` out of a row an operation writes under its own variable, or the `error`.
+DFO's operations keep the units and shapes Studio's have. `share_of` gives a share in per cent, 100 times the ratio, under the unit `Percent`. With a second reading, each row of `data` is divided by the row of `other` that `on` pairs it with in the same period. With none, each member of `by` is divided by the total across every member in the same period, after its own rows add up. `join` returns the rows of both readings that `on` pairs, in long format: one row per side for each key and period both hold, told apart by `stat_var`, each keeping its own unit. `compare` gives `data` minus `other`, and `sum_of` gives `data` plus `other`, for each paired member and period both hold, in the unit both share. A relative `growth` is per cent in the `value` column, 25 for 25 per cent, under the unit `Percent`, as a share is, and an absolute one is the change in the input's unit. A growth row's period is the window as a span, such as `2018/2022`, and a member without a value at both ends has no row. A relative growth also leaves out a member whose start or end value is zero or whose values change sign (`zero_or_sign_crossing_base`), and either growth leaves out a change that is not finite (`non_finite`). Two rows of one member in one period of the window refuse the step with `role_ambiguous`. An output keeps `data`'s names for the roles `on` pairs. `share_of`, `compare` and `sum_of` write rows under a variable of their own, whose spelling is the operation's; `join` and `growth` keep their inputs' variables. A vector gives the `verb`, its `arguments`, the rows of `data` and of `other`, and either the output `rows`, in any order and leaving `stat_var` out of a row an operation writes under its own variable, or the `error`.
 
 ## Rolling composition (`rolling-composition`)
 

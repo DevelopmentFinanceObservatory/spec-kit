@@ -143,7 +143,8 @@ def _paired(
 
 
 def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each member's change over the window. Two rows of one member in one
+    """Each member's change over the window, a relative one in per cent under
+    `Percent`. Two rows of one member in one
     period of the window refuse with `role_ambiguous`. A member is left out
     without a value at both ends (`endpoint_missing`), for a relative change
     with a zero or sign-crossing base (`zero_or_sign_crossing_base`), and
@@ -169,7 +170,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
         base, final = first["value"], last["value"]
         if relative and (base == 0 or final == 0 or (base < 0) != (final < 0)):
             continue
-        change = (final - base) / base if relative else final - base
+        change = (final - base) / base * 100.0 if relative else final - base
         if not math.isfinite(change):
             continue
         rows.append(
@@ -178,7 +179,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
                 **dict(zip(by, key, strict=True)),
                 "time_period": f"{start}/{end}",
                 "value": change,
-                "unit": None if relative else first["unit"],
+                "unit": _PERCENT if relative else first["unit"],
             }
         )
     return rows
