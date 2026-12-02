@@ -32,6 +32,14 @@ _NOT_ROLES = frozenset(
     }
 )
 _PERCENT = "Percent"
+_PERCENT_CHANGE = "PercentChange"
+_PERCENTAGE_POINTS = "PercentagePoints"
+
+
+def _difference_unit(unit: Any) -> Any:
+    """The unit of a difference of two values in `unit`: `PercentagePoints` for a value in
+    `Percent` or `PercentChange`, else `unit`."""
+    return _PERCENTAGE_POINTS if unit in (_PERCENT, _PERCENT_CHANGE) else unit
 
 
 class RuleError(Exception):
@@ -143,8 +151,9 @@ def _paired(
 
 
 def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each member's change over the window, a relative one in per cent under
-    `Percent`. Two rows of one member in one
+    """Each member's change over the window, a relative one in per cent of its start under
+    `PercentChange`, an absolute one in the input's unit or, over a per-cent input, in
+    `PercentagePoints`. Two rows of one member in one
     period of the window refuse with `role_ambiguous`. A member is left out
     without a value at both ends (`endpoint_missing`), for a relative change
     with a zero or sign-crossing base (`zero_or_sign_crossing_base`), and
@@ -179,7 +188,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
                 **dict(zip(by, key, strict=True)),
                 "time_period": f"{start}/{end}",
                 "value": change,
-                "unit": _PERCENT if relative else first["unit"],
+                "unit": _PERCENT_CHANGE if relative else _difference_unit(first["unit"]),
             }
         )
     return rows
@@ -229,7 +238,7 @@ def operation_output(vector: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         value, unit = {
             "share_of": (row["value"] / match["value"] * 100.0, _PERCENT),
-            "compare": (row["value"] - match["value"], row["unit"]),
+            "compare": (row["value"] - match["value"], _difference_unit(row["unit"])),
             "sum_of": (row["value"] + match["value"], row["unit"]),
         }[verb]
         rows.append({**keys, "time_period": period, "value": value, "unit": unit})

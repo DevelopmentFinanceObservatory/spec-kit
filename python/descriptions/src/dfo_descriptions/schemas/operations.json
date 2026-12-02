@@ -199,8 +199,8 @@
       "policy": "growth_endpoint_years",
       "new_variable": false,
       "unit": {
-        "rule": "same_as_input_or_percent",
-        "text": "The input's unit for an absolute change; per cent, under the unit `Percent`, for a relative one."
+        "rule": "percent_change_or_difference",
+        "text": "`PercentChange` for a relative change, per cent of the start value. The input's unit for an absolute change, or `PercentagePoints` for an input in `Percent` or `PercentChange`."
       },
       "output": {
         "shape": "per_member_over_window",
@@ -346,8 +346,8 @@
       "policy": "compare_intersect_periods",
       "new_variable": true,
       "unit": {
-        "rule": "same_as_input",
-        "text": "The unit both sides share."
+        "rule": "difference",
+        "text": "The unit both sides share, or `PercentagePoints` for sides in `Percent` or `PercentChange`."
       },
       "output": {
         "shape": "per_key_and_period",

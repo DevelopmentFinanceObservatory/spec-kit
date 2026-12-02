@@ -293,6 +293,62 @@
       ]
     },
     {
+      "name": "compare-of-percents-in-percentage-points",
+      "description": "compare of two sides in Percent gives their difference in PercentagePoints.",
+      "verb": "compare",
+      "arguments": {
+        "on": {
+          "destination": "observationAbout"
+        }
+      },
+      "data": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 300.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": 250.0,
+          "unit": "Percent"
+        }
+      ],
+      "other": [
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2022",
+          "value": 280.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Amount_FinancialFlow_ODA_NetDisbursement",
+          "observationAbout": "country/KEN",
+          "time_period": "2023",
+          "value": 265.5,
+          "unit": "Percent"
+        }
+      ],
+      "rows": [
+        {
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 20.0,
+          "unit": "PercentagePoints"
+        },
+        {
+          "destination": "country/KEN",
+          "time_period": "2023",
+          "value": -15.5,
+          "unit": "PercentagePoints"
+        }
+      ]
+    },
+    {
       "name": "sum-of-paired",
       "description": "sum_of adds the paired rows of two readings over the periods both hold, in the unit both share.",
       "verb": "sum_of",
@@ -350,7 +406,7 @@
     },
     {
       "name": "growth-in-percent",
-      "description": "A relative growth is per cent in the value column, 25 for 25 per cent, under the unit Percent, its period the window as a span. Nigeria has no 2018 value, so it has no growth.",
+      "description": "A relative growth is per cent of the start value in the value column, 25 for 25 per cent, under the unit PercentChange, its period the window as a span. Nigeria has no 2018 value, so it has no growth.",
       "verb": "growth",
       "arguments": {
         "by": [
@@ -404,14 +460,14 @@
           "destination": "country/KEN",
           "time_period": "2018/2022",
           "value": 25.0,
-          "unit": "Percent"
+          "unit": "PercentChange"
         },
         {
           "stat_var": "dcid:Amount_FinancialFlow_ODA_Disbursement",
           "destination": "country/GHA",
           "time_period": "2018/2022",
           "value": -12.5,
-          "unit": "Percent"
+          "unit": "PercentChange"
         }
       ]
     },
@@ -480,6 +536,74 @@
           "time_period": "2018/2022",
           "value": -10.0,
           "unit": "USDollar"
+        }
+      ]
+    },
+    {
+      "name": "growth-of-a-percent-in-percentage-points",
+      "description": "An absolute growth of a value in per cent is in PercentagePoints, so it never pairs with the level it changes.",
+      "verb": "growth",
+      "arguments": {
+        "by": [
+          "destination"
+        ],
+        "window": [
+          "2018",
+          "2022"
+        ],
+        "change": "absolute"
+      },
+      "data": [
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/KEN",
+          "time_period": "2018",
+          "value": 200.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/KEN",
+          "time_period": "2022",
+          "value": 250.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/GHA",
+          "time_period": "2018",
+          "value": 80.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/GHA",
+          "time_period": "2022",
+          "value": 70.0,
+          "unit": "Percent"
+        },
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/NGA",
+          "time_period": "2022",
+          "value": 50.0,
+          "unit": "Percent"
+        }
+      ],
+      "rows": [
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/KEN",
+          "time_period": "2018/2022",
+          "value": 50.0,
+          "unit": "PercentagePoints"
+        },
+        {
+          "stat_var": "dcid:Share_ODA_GNI",
+          "destination": "country/GHA",
+          "time_period": "2018/2022",
+          "value": -10.0,
+          "unit": "PercentagePoints"
         }
       ]
     },
@@ -560,7 +684,7 @@
           "destination": "country/KEN",
           "time_period": "2018/2022",
           "value": 50.0,
-          "unit": "Percent"
+          "unit": "PercentChange"
         }
       ]
     },

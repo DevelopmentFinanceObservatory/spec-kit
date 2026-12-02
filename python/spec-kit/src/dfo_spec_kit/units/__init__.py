@@ -2,7 +2,8 @@
 
 A unit ref is the dcid a facet names as its unit (`CurrencyUSD`, `USDollar`,
 `Percent`, `undata/UNIT_MEASURE-CR_USD_K`). `parse_unit` reads one into a
-`Money`, `UnpricedMoney`, `Percent`, `Count`, `Rate` or `Other`. Frames keep the
+`Money`, `UnpricedMoney`, `Percent`, `PercentChange`, `PercentagePoints`, `Count`,
+`Rate` or `Other`. Frames keep the
 native ref text in their cells, and a reader types it with this module.
 
 The rules come from `registries/units.json` (canonical) through its packaged
@@ -172,6 +173,28 @@ class Percent:
 
 
 @dataclass(frozen=True, slots=True)
+class PercentChange:
+    """A relative change in per cent of its start value, so a stored 5 is a rise of 5 per
+    cent. The analysis engine writes it on a relative growth. It is another unit than
+    `Percent`, so a growth rate never pairs with a share."""
+
+    def as_json(self) -> dict[str, object]:
+        """The value as a JSON object."""
+        return {"kind": "percent_change"}
+
+
+@dataclass(frozen=True, slots=True)
+class PercentagePoints:
+    """A difference between two values in per cent (`Percent` or `PercentChange`), so a
+    stored 5 is 5 percentage points. The analysis engine writes it on an absolute growth or
+    a compare of per-cent values."""
+
+    def as_json(self) -> dict[str, object]:
+        """The value as a JSON object."""
+        return {"kind": "percentage_points"}
+
+
+@dataclass(frozen=True, slots=True)
 class Count:
     """A number of things. What is counted is on the variable."""
 
@@ -224,7 +247,16 @@ class Other:
         return {"kind": "other", "ref": self.ref}
 
 
-type Unit = Money | UnpricedMoney | Percent | Count | Rate | Other
+type Unit = (
+    Money
+    | UnpricedMoney
+    | Percent
+    | PercentChange
+    | PercentagePoints
+    | Count
+    | Rate
+    | Other
+)
 
 
 def _currency_of(
@@ -268,6 +300,15 @@ def _require_members(row: dict[str, Any], members: frozenset[str]) -> None:
         )
 
 
+# The unit kinds whose rows carry `ref`, `kind` and `evidence` only, each to its value.
+_BARE_KINDS: dict[str, type[Percent | PercentChange | PercentagePoints | Count]] = {
+    "percent": Percent,
+    "percent_change": PercentChange,
+    "percentage_points": PercentagePoints,
+    "count": Count,
+}
+
+
 def _row_to_unit(row: dict[str, Any]) -> Unit:
     match row.get("kind"):
         case "money" if row.get("prices") is None:
@@ -281,12 +322,9 @@ def _row_to_unit(row: dict[str, Any]) -> Unit:
                 base_year=row["base_year"],
                 chained=row["chained"],
             )
-        case "percent":
+        case "percent" | "percent_change" | "percentage_points" | "count" as kind:
             _require_members(row, _BARE_MEMBERS)
-            return Percent()
-        case "count":
-            _require_members(row, _BARE_MEMBERS)
-            return Count()
+            return _BARE_KINDS[kind]()
         case "rate":
             _require_members(row, _RATE_MEMBERS)
             return Rate(count_base=row["count_base"], counted=row["counted"])
@@ -365,6 +403,8 @@ __all__ = [
     "Money",
     "Other",
     "Percent",
+    "PercentChange",
+    "PercentagePoints",
     "Prices",
     "Rate",
     "Unit",
