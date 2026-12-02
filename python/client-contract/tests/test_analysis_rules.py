@@ -44,6 +44,8 @@ _UNIT_KINDS = {
     )["units"]
 }
 _PER_CENT_KINDS = frozenset({"percent", "percent_change"})
+# The kinds of a change of a value, which no share divides.
+_CHANGE_KINDS = frozenset({"percent_change", "percentage_points"})
 
 
 def _difference_unit(unit: Any) -> Any:
@@ -235,6 +237,12 @@ def operation_output(vector: dict[str, Any]) -> list[dict[str, Any]]:
     verb, arguments = vector["verb"], vector["arguments"]
     if verb == "growth":
         return _growth(vector)
+    if verb == "share_of" and any(
+        isinstance(unit := row.get("unit"), str)
+        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) in _CHANGE_KINDS
+        for row in (*vector["data"], *vector.get("other", ()))
+    ):
+        raise RuleError("quotient_of_side_unit_unsupported")
     if verb == "share_of" and "other" not in vector:
         return _share_across(vector)
     on = arguments["on"]

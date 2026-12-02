@@ -4330,6 +4330,26 @@
       "lifecycle": "active"
     },
     {
+      "code": "recipe_outdated",
+      "classification": "refusal",
+      "definition": "The stored recipe the request computes again was recorded before the current output version of a verb its tree holds, so a parameter it saved, such as a filter threshold over a growth recorded as a fraction, may read on another scale now. The refusal's fix names those verbs. Building the frame again from its question gives a recipe recorded under the current versions, which computes.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "redundant_binding_dropped",
       "classification": "warning",
       "definition": "A drafted slot binding was dropped as a redundant, never-mentioned spelling of an axis the family can already answer under its other spelling, so the query is not refused for an axis it never actually named.",
