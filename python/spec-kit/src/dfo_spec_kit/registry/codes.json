@@ -4442,6 +4442,37 @@
       "lifecycle": "active"
     },
     {
+      "code": "reporters_combined",
+      "classification": "warning",
+      "definition": "The frame sets figures from two or more reporting organisations side by side whose accounts overlap, so money one organisation passes to another can appear in the figures of both, and adding the figures together can count it twice.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.mint",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.definition",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.options",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.snapshot",
+          "channel": "manifest_warning"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "reporters_summed",
       "classification": "warning",
       "definition": "The figure sums transactions that several reporting organisations each report, so money one organisation disburses to another can be counted again when the second reports spending it.",
