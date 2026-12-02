@@ -504,6 +504,7 @@ _RANK = (
     _EXCLUSIONS,
     *_whole("window_period_count"),
     FieldBound(name="private_parties", rule="named_parties", source=("entity_ranks",)),
+    _head("pooled_parties"),
 )
 
 # Every field a bounded result states or leaves out, by summary kind (`summary_kind`).
