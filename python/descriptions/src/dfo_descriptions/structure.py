@@ -10,19 +10,19 @@ from typing import Any
 
 import rfc8785
 
+# The most steps one list may hold.
 MAX_STEPS = 64
-"""The most steps one list may hold."""
 
+# The most bytes a stored step list may take as JCS (RFC 8785) UTF-8 JSON.
 MAX_STEPS_BYTES = 65_536
-"""The most bytes a stored step list may take as JCS (RFC 8785) UTF-8 JSON."""
 
+# The most characters a description's `cite.text` may hold, the bound the
+# description schema sets on `$defs.cite.properties.text`.
 MAX_CITE_TEXT_LENGTH = 2048
-"""The most characters a description's `cite.text` may hold, the bound the
-description schema sets on `$defs.cite.properties.text`."""
 
+# The operations whose step must record `sides`. The schema defines the member
+# for any two-sided operation, and only these require it.
 _SIDES_OPS = frozenset({"compare"})
-"""The operations whose step must record `sides`. The schema defines the member
-for any two-sided operation, and only these require it."""
 
 
 class StepsErrorReason(StrEnum):
@@ -79,6 +79,19 @@ class StepsErrorReason(StrEnum):
     strictly ascending by provenance and then code: it is out of order or
     lists a `(provenance, code)` pair twice, with or without `exact`."""
 
+    REPORTER_KINDS_MIXED = "reporter_kinds_mixed"
+    """A `reporters_combined` caveat sits beside a `reporters_summed` one, or
+    a step's `reporters_combined` sits beside a step's `reporters_summed`. A
+    frame either sets reporting organisations side by side or adds their
+    rows."""
+
+    REPORTERS_COMBINED_REPEATED = "reporters_combined_repeated"
+    """A description holds two `reporters_combined` caveats."""
+
+    REPORTERS_COMBINED_NOT_LAST = "reporters_combined_not_last"
+    """A step other than the last states `reporters_combined`. The member
+    belongs to the step whose result is the frame."""
+
 
 class StepsError(ValueError):
     """A step list or description breaks the structure rules.
@@ -129,7 +142,8 @@ def check_steps(steps: Sequence[Mapping[str, Any]]) -> None:
     each step in order: its id must be new, every input that names a step
     must name an earlier one, and a compare step must carry `sides` keyed by
     exactly its input roles. An input that is a version reference always
-    passes.
+    passes. A step's `reporters_combined` may sit on the last step alone, and
+    no step of the list may then state `reporters_summed`.
 
     Args:
         steps: A step list that already validates against
@@ -148,6 +162,7 @@ def check_steps(steps: Sequence[Mapping[str, Any]]) -> None:
             detail=f"{size} bytes, at most {MAX_STEPS_BYTES}",
         )
     _check_each_step(steps)
+    _check_reporter_steps(steps)
 
 
 def check_description(description: Mapping[str, Any]) -> None:
@@ -164,7 +179,9 @@ def check_description(description: Mapping[str, Any]) -> None:
     A drawn dimension that lists `values` must list `count` of them, each
     `ref` once. Every `source_codes` list, under `about` and on each drawn
     value, must be strictly ascending by provenance and then code, which
-    sorts it and holds each pair once.
+    sorts it and holds each pair once. A `reporters_combined` caveat may not
+    sit beside a `reporters_summed` one or repeat, and the steps meet the
+    reporter rules of `check_steps`.
 
     Args:
         description: A description that already validates against
@@ -179,6 +196,7 @@ def check_description(description: Mapping[str, Any]) -> None:
         _check_count(steps)
         steps_bytes(steps)
         _check_each_step(steps)
+        _check_reporter_steps(steps)
     held = {step["id"] for step in steps or []}
     for position, caveat in enumerate(description["caveats"]):
         if "step" in caveat and caveat["step"] not in held:
@@ -195,6 +213,7 @@ def check_description(description: Mapping[str, Any]) -> None:
                 step=None,
                 detail=f"gap {gap!r} names step {segments[1]!r}",
             )
+    _check_reporter_caveats(description["caveats"])
     _check_drawn_values(description)
     _check_source_codes(description)
 
@@ -235,6 +254,47 @@ def _check_each_step(steps: Sequence[Mapping[str, Any]]) -> None:
         if step["op"] in _SIDES_OPS:
             _check_sides(step, position)
         seen.add(step_id)
+
+
+def _check_reporter_steps(steps: Sequence[Mapping[str, Any]]) -> None:
+    """`reporters_combined` sits on the last step alone, and no step of the
+    list states `reporters_summed`."""
+    combined = [
+        position for position, step in enumerate(steps) if "reporters_combined" in step
+    ]
+    if not combined:
+        return
+    if any(step.get("reporters_summed") for step in steps):
+        raise StepsError(
+            reason=StepsErrorReason.REPORTER_KINDS_MIXED,
+            step=combined[0],
+            detail="a list holds reporters_combined and reporters_summed",
+        )
+    for position in combined:
+        if position != len(steps) - 1:
+            raise StepsError(
+                reason=StepsErrorReason.REPORTERS_COMBINED_NOT_LAST,
+                step=position,
+                detail=f"step {steps[position]['id']!r} is not the last step",
+            )
+
+
+def _check_reporter_caveats(caveats: Sequence[Mapping[str, Any]]) -> None:
+    """A description holds at most one `reporters_combined` caveat, and none
+    beside a `reporters_summed` one."""
+    kinds = [caveat["kind"] for caveat in caveats]
+    if "reporters_combined" in kinds and "reporters_summed" in kinds:
+        raise StepsError(
+            reason=StepsErrorReason.REPORTER_KINDS_MIXED,
+            step=None,
+            detail="caveats hold reporters_combined and reporters_summed",
+        )
+    if kinds.count("reporters_combined") > 1:
+        raise StepsError(
+            reason=StepsErrorReason.REPORTERS_COMBINED_REPEATED,
+            step=None,
+            detail="caveats hold reporters_combined twice",
+        )
 
 
 def _check_sides(step: Mapping[str, Any], position: int) -> None:

@@ -5,7 +5,12 @@
   "description": "One language-neutral conformance fixture: a step list or a description, and whether it is accepted, rejected by its JSON Schema, or rejected by the structure rules with a reason and a step position. See the README beside this schema.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "description", "schema", "input"],
+  "required": [
+    "id",
+    "description",
+    "schema",
+    "input"
+  ],
   "properties": {
     "id": {
       "description": "Stable, unique, kebab-case id. Matches the file name stem.",
@@ -19,7 +24,10 @@
     },
     "schema": {
       "description": "`steps` checks `input` against steps.schema.json and then the structure rules. `description` checks it against description.schema.json and then the structure rules on its `steps`, when they are a list, its caveats and its gaps.",
-      "enum": ["steps", "description"]
+      "enum": [
+        "steps",
+        "description"
+      ]
     },
     "input": {
       "description": "The step list or description under test."
@@ -34,10 +42,14 @@
   },
   "oneOf": [
     {
-      "required": ["expect"]
+      "required": [
+        "expect"
+      ]
     },
     {
-      "required": ["error"]
+      "required": [
+        "error"
+      ]
     }
   ],
   "$defs": {
@@ -47,7 +59,9 @@
           "description": "The JSON Schema rejects the input.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["by"],
+          "required": [
+            "by"
+          ],
           "properties": {
             "by": {
               "const": "schema"
@@ -58,7 +72,11 @@
           "description": "The input passes its JSON Schema and breaks a structure rule of the step list or, for a description, of its caveats, gaps and drawn values.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["by", "reason", "step"],
+          "required": [
+            "by",
+            "reason",
+            "step"
+          ],
           "properties": {
             "by": {
               "const": "structure"
@@ -78,12 +96,18 @@
                 "unknown_gap_step",
                 "drawn_values_count_mismatch",
                 "duplicate_drawn_value",
-                "source_codes_not_ascending"
+                "source_codes_not_ascending",
+                "reporter_kinds_mixed",
+                "reporters_combined_repeated",
+                "reporters_combined_not_last"
               ]
             },
             "step": {
               "description": "0-based position of the step that breaks the rule, or null for a rule on the whole list or on a caveat or gap.",
-              "type": ["integer", "null"],
+              "type": [
+                "integer",
+                "null"
+              ],
               "minimum": 0
             }
           }
