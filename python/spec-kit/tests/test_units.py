@@ -14,6 +14,8 @@ from dfo_spec_kit.units import (
     Money,
     Other,
     Percent,
+    PercentagePoints,
+    PercentChange,
     Rate,
     Unit,
     UnpricedMoney,
@@ -102,6 +104,10 @@ def test_every_registry_row_parses_to_its_declared_kind() -> None:
                 assert isinstance(unit, Money), row["ref"]
             case "percent":
                 assert isinstance(unit, Percent), row["ref"]
+            case "percent_change":
+                assert isinstance(unit, PercentChange), row["ref"]
+            case "percentage_points":
+                assert isinstance(unit, PercentagePoints), row["ref"]
             case "count":
                 assert isinstance(unit, Count), row["ref"]
             case "rate":

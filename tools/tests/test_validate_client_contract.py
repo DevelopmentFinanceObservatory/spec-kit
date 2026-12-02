@@ -2065,10 +2065,10 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         (
             "rules/operation-outputs.json",
             _vector(
-                "growth-as-a-fraction",
+                "growth-in-percent",
                 lambda v: v["arguments"].update(window=["2018", "2018"]),
             ),
-            "vector 'growth-as-a-fraction' has a window that does not start before",
+            "vector 'growth-in-percent' has a window that does not start before",
         ),
         (
             "rules/rules.schema.json",
