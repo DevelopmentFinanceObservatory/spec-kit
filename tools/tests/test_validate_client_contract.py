@@ -76,43 +76,9 @@ def _posted(index: int, change: Callable[[Any], None]) -> Callable[[Any], None]:
 def _followed(
     change: Callable[[Any], None] = lambda doc: None,
 ) -> Callable[[Any], None]:
-    """Adds to the sources record a click on its first offered other row: a
-    follow_source step naming the row by key, a Search exchange posting the
-    row's request whose answer is the first one with that row current, and
-    the outcome that gives. Then applies `change` to the record."""
-
-    def edit(doc: Any) -> None:
-        first = doc["exchanges"][0]
-        rows = first["response"]["json"]["parts"][0]["sources"]
-        row = next(r for r in rows if r["status"] == "offered" and not r["current"])
-        response = copy.deepcopy(first["response"])
-        for served in response["json"]["parts"][0]["sources"]:
-            served["current"] = served["key"] == row["key"]
-            if served["current"]:
-                served.pop("request")
-        doc["call"].append({"op": "follow_source", "part": 0, "source": row["key"]})
-        doc["exchanges"].append(
-            {
-                "request": {
-                    "method": "POST",
-                    "path": "/search/resolve",
-                    "json": {
-                        "schema_version": 1,
-                        "input": copy.deepcopy(row["request"]),
-                    },
-                },
-                "response": response,
-            }
-        )
-        outcome = copy.deepcopy(doc["expect"][0])
-        outcome["answer"]["followed"] = {
-            "current_source": row["key"],
-            "changed_parts": [],
-        }
-        doc["expect"].append(outcome)
-        change(doc)
-
-    return edit
+    """Applies `change` to the sources record, whose step 1 follows the first
+    offered other row of the one-part question's answer."""
+    return change
 
 
 def _followed_input(change: Callable[[Any], None]) -> Callable[[Any], None]:
@@ -2395,8 +2361,18 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         ),
         (
             _SOURCES,
-            _followed(lambda doc: doc["call"][1].update(source="provenance/OECDDAC2A")),
-            "the steps never make exchanges 1 to 1",
+            _followed(
+                lambda doc: doc["call"][1].update(
+                    source=next(
+                        row["key"]
+                        for row in doc["exchanges"][0]["response"]["json"]["parts"][0][
+                            "sources"
+                        ]
+                        if row["current"]
+                    )
+                )
+            ),
+            "the exchanges do not fit the steps",
         ),
     ],
     ids=[

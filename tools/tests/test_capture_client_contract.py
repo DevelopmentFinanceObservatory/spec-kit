@@ -842,8 +842,8 @@ def test_a_long_build_scan_starts_after_the_recorded_year(
 
 
 def test_the_long_build_scans_start_after_the_recorded_picks() -> None:
-    """The records hold the DAC and OECD picks at 1966."""
-    assert capture.long_build_starts(SCENARIOS) == {"DAC": 1967, "OECD": 1967}
+    """The records hold the DAC and OECD picks at 1967."""
+    assert capture.long_build_starts(SCENARIOS) == {"DAC": 1968, "OECD": 1968}
 
 
 def test_a_long_build_scan_skips_a_year_without_an_estimate(
