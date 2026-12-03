@@ -48,6 +48,7 @@ from dfo_frame_grammar.content_version import (
     stream_frame_sha256,
 )
 from dfo_frame_grammar.frame import (
+    CANONICAL_SLICE_ROWS,
     Frame,
     canonical_frame_bytes,
     canonical_frame_schema,
@@ -59,6 +60,7 @@ from dfo_frame_grammar.grammar import (
     DEFLATION_BASES,
     FACET_IDENTITY_COLUMNS,
     FRAME_VERSION,
+    REPORTING_ORGANISATION_COLUMN,
     STAT_VAR_COLUMN,
     STATUS_COLUMN,
     TIME_PERIOD_COLUMN,
@@ -93,10 +95,12 @@ from dfo_frame_grammar.version import FRAME_GRAMMAR_VERSION
 __all__ = [
     "ANCHOR_RULE",
     "ANCHOR_SHARE",
+    "CANONICAL_SLICE_ROWS",
     "DEFLATION_BASES",
     "FACET_IDENTITY_COLUMNS",
     "FRAME_GRAMMAR_VERSION",
     "FRAME_VERSION",
+    "REPORTING_ORGANISATION_COLUMN",
     "STATUS_COLUMN",
     "STAT_VAR_COLUMN",
     "TIME_PERIOD_COLUMN",

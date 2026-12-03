@@ -9,6 +9,21 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Package scaffolding (uv, ruff, ty, pytest).
+- The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
+  exported from the package root), between `provenance` and `status`: the
+  member provenance that reported a row of a declared dataset that groups
+  several publisher provenances, null or a non-empty NFC string.
+  `Frame.build` carries it when any row holds the key, `build_frame_from_arrow`
+  and `read_frame_csv` when the table or CSV has the column, and
+  `grammar.derive_columns(role_keys, reporting_organisation=True)` gives the
+  column order. `Frame.from_table` and `widen_frame_table` accept tables with
+  or without it. It is outside the grain: `row_sort_key` and the columnar sort
+  skip it, and two rows that differ only there raise `duplicate_row_key`. A
+  role key named `reporting_organisation` raises `schema_violation`. The frame
+  vector `frame-reporting-organisation-attribute` and three negative vectors
+  pin it. `FRAME_GRAMMAR_VERSION` moves to `1.3.0`, an additive minor change:
+  a frame without the column keeps its bytes, `frame_sha256` and
+  `content_version`, and a reader on `1.2.0` refuses a frame that carries it.
 - The frame grammar implementation: `Frame` construction, canonical frame
   bytes, `content_version` minting and recompute, and collection-level
   `content_version` minting, conformance-tested against its packaged golden
@@ -202,5 +217,22 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text, and a unit request is serialised once per distinct request in each
   slice of 8,192 rows. Bytes, digests, refusal categories and messages are
   unchanged.
+- `stream_canonical_frame_bytes`, and so `canonical_frame_bytes`,
+  `frame_sha256` and `stream_frame_sha256`, serialise each slice of 8,192 rows
+  a column at a time and join the cells with Arrow string kernels, in place of
+  one `rfc8785.dumps` per row. String and `unit` cells take one
+  `rfc8785.dumps` per distinct value. A `value` is `0` for either zero,
+  Python's `repr` less a trailing `.0` for 1e-4 \<= |x| < 1e16, and
+  `rfc8785.dumps` otherwise; an interpreter whose `sys.float_repr_style` is
+  not `"short"` takes `rfc8785.dumps` for every value. Row order is checked
+  with Arrow comparisons over `collation_sort_keys`. Bytes, digests, refusals
+  and the bytes yielded before a refusal are unchanged. Hashing a
+  1,000,000-row frame takes 0.8 s, down from 5.0 s.
+- `CANONICAL_SLICE_ROWS`, exported from `dfo_frame_grammar.frame` and the
+  package root, is the most rows one piece of `stream_canonical_frame_bytes`
+  holds, whatever the chunk sizes, so a writer that gathers pieces holds at
+  most one slice beyond its own buffer. It moves from 8,192 to 16,384:
+  hashing a 1,000,000-row frame takes 0.52 s, against 0.55 s at 8,192 and
+  0.48 s with one slice spanning the frame, and its largest piece is 1.9 MiB.
 
 [unreleased]: https://github.com/DevelopmentFinanceObservatory/spec-kit/commits/main/python

@@ -1,0 +1,1819 @@
+"""The bounded summary of an analysis answer: the rule that turns the full summary of
+a verb call into the bounded one `POST /datasets/analysis` serves.
+
+A full summary states its engine result under `result`, every list whole. Its bounded
+form (`bound_result`) states the result under `bounded`, each field declared in
+`SUMMARY_TABLE` for the summary's kind and bounded by the field's rule, and carries
+the three caps under `CAP_STAMPS`. A field the table does not declare is not stated,
+so every list in a bounded summary has a declared bound. Every other member of the
+summary is kept as given.
+
+The caps:
+
+- `LIST_CAP` (20) entries of a per-row list, and of a list with one entry per column,
+  role or party;
+- `NAMED_CAP` (5) entries of a list of what a two-sided or paired result leaves out;
+- `PERIOD_CAP` (100) periods of a list with one entry per period, rank blocks
+  included, and shares per key of a keyed `share_of`.
+
+The rules, each `FieldBound.rule`:
+
+- `whole`: stated as the full result states it. Never a list.
+- `every`: the list stated whole. Only `warnings`, one entry per condition.
+- `dropped`: not stated. `exclusions` is stated at the top level of the summary.
+- `head`: the first `cap` entries.
+- `largest`: the `LIST_CAP` entries of largest `abs` of the entry's `measure` (for a
+  join's `larger_side`, the larger of `abs(left_value)` and `abs(right_value)`), ties
+  going to the earlier entry, kept in list order.
+- `period_window`: the first entry and the latest `PERIOD_CAP - 1`, in list order
+  (`period_window`).
+- `key_periods`: a keyed `share_of`'s shares of the `LIST_CAP` keys whose largest
+  `abs(percent)` is largest, ties going to the earlier key, and of each such key its
+  first share, its largest share (the earliest of equal ones) and its latest shares up
+  to `PERIOD_CAP`, in list order. `key_share_counts` gives each shown key's whole share
+  count. An un-keyed `share_of` keeps its `LIST_CAP` largest shares and states its
+  first and latest share apart (`first_share`, `latest_share`).
+- `rank_blocks`: a rank's ranks within `limit` fall in blocks, one per period under
+  `per_period` and one otherwise. `rank_blocks` states `PERIOD_CAP` of them, the first
+  period and the latest `PERIOD_CAP - 1`, and `rank_block_count` all of them. A shown
+  block states its `count` of ranks and shows its first `LIST_CAP`; under
+  `partition_by` it shows the ranks `preview_counts` shares across its partitions,
+  states `partition_count` and `omitted_partition_count`, and names its first
+  `LIST_CAP` shown and omitted partitions with each one's count. `entity_ranks` holds
+  the ranks the shown blocks show, in list order, and `kept_rank_count` counts the
+  ranks within `limit`.
+- `pairs`: the (key, periods) pairs one side alone reports, each stated as
+  `{key, period_count, first, last}` with no period list, the first `NAMED_CAP` of
+  them. A `share_of` or `quotient_of` pair is first cut to the periods the other side
+  reports under some key (`source`), and dropped when none is left.
+- `unmatched_periods`: the periods of `source[0]` that `source[1]` does not report,
+  the first `NAMED_CAP` in list order.
+- `named_parties`: a rank's private parties, those the shown ranks and the named
+  omitted partitions name.
+- `stated`: a fact the bound states and the full result does not: a count, or an
+  entry of a list the bound picks out.
+
+A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
+number of the result's cells whose left row and right row carry the same StatVar. A cell
+is one result row, a period of an un-keyed call or a (member, period) of a paired one, so
+the count reads against the result's cell count (`period_comparison_count`,
+`period_sum_count` or `cell_count`): every cell pairs one StatVar with itself when the count
+equals the cell count, none when it is 0, and some otherwise. `left_stat_vars` and `right_stat_vars`
+cannot state it, cut or whole: two sides holding the same StatVars can pair them
+crosswise.
+
+Every list a rule cuts is stated with the length of the whole list under its `count`,
+so a list is cut exactly when it holds fewer entries than its count. A field the full
+result does not state is not stated, nor its count.
+
+A summary takes one of four envelopes (`envelope_kind`), each defined by the members it
+requires and the members it forbids, so no summary fits two:
+
+- `full`: `result`, and none of `bounded`, `detail_omitted`, the stamps, top-level
+  `warnings`, `warning_count`, `role_key_count` or `exclusion_counts`;
+- `normal`: `bounded` and the stamps, and none of `result`, `detail_omitted`, top-level
+  `warnings`, `warning_count`, `role_key_count` or `exclusion_counts`;
+- `omitted`: `detail_omitted`, the result's `warnings` and the stamps, and none of
+  `bounded`, `result`, `warning_count`, `role_key_count` or `exclusion_counts`;
+- `minimal`: `detail_omitted`, `warnings`, `warning_count`, `exclusion_counts` and the
+  stamps, `role_key_count` when the summary states role keys, and no member outside
+  those and `MINIMAL_HEADER_MEMBERS`.
+
+The last three are the bounded envelopes, the ones `POST /datasets/analysis` serves.
+
+Bounding and the byte ceiling are separate steps. `bound_result` turns a full summary
+into its normal envelope and applies no ceiling. `fit_summary` measures a bounded
+envelope's compact UTF-8 JSON (`summary_bytes`) and, past `SUMMARY_MAX_BYTES`, states it
+by its header alone: every member but `bounded`, the result's `warnings`, and
+`detail_omitted: {"code": "summary_over_budget"}`. A header that still passes the
+ceiling, such as one whose `exclusions` names keys of megabytes, is stated by its
+minimal header: `MINIMAL_HEADER_MEMBERS` as given, `role_key_count`, the first
+`LIST_CAP` warnings each cut to `WARNING_TEXT_CAP` characters with `warning_count`,
+`exclusion_counts` in place of `exclusions`, one `{reason, side, rows}` per reason and
+side (`exclusion_counts`), `detail_omitted` and the stamps. `fit_summary` is the only
+builder of the omitted and minimal envelopes, measures every summary it is given,
+stamped or not, and returns a summary within the ceiling unchanged. `bound_summary` is
+the two in turn.
+
+`check_wire_summary` validates a summary as served and changes nothing: its envelope,
+its stamps, the ceiling, and what `SUMMARY_TABLE` implies for a normal envelope's
+`bounded` (each list a rule cuts holds the entries the rule gives for its count, and
+each rank block shows the partitions and ranks `preview_counts` gives). A summary
+`fit_summary` returns passes it by construction.
+
+`bound_result` reads only the field each cut ranks or groups on from the entries it
+leaves out, and copies only those it keeps. A list may be any sequence and an entry any
+mapping, so a producer can pass views that build an entry when it is read.
+"""
+
+from __future__ import annotations
+
+import heapq
+import json
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Literal, TypeGuard
+
+__all__ = [
+    "BOUNDED_MEMBER",
+    "CAP_STAMPS",
+    "DETAIL_OMITTED_MEMBER",
+    "FULL_MEMBER",
+    "LIST_CAP",
+    "MINIMAL_HEADER_MEMBERS",
+    "NAMED_CAP",
+    "OVER_BUDGET_CODE",
+    "PAIRED",
+    "PERIOD_CAP",
+    "SUMMARY_MAX_BYTES",
+    "SUMMARY_TABLE",
+    "WARNING_TEXT_CAP",
+    "EnvelopeKind",
+    "FieldBound",
+    "MalformedSummaryError",
+    "SummaryErrorCode",
+    "bound_result",
+    "bound_summary",
+    "check_wire_summary",
+    "envelope_kind",
+    "exclusion_counts",
+    "fit_summary",
+    "is_bounded",
+    "period_window",
+    "preview_counts",
+    "summary_bytes",
+    "summary_kind",
+]
+
+LIST_CAP = 20
+NAMED_CAP = 5
+PERIOD_CAP = 100
+SUMMARY_MAX_BYTES = 4 * 1024 * 1024
+
+# The stamps a bounded summary carries, each cap under its name.
+CAP_STAMPS: Mapping[str, int] = {
+    "list_cap": LIST_CAP,
+    "named_cap": NAMED_CAP,
+    "period_cap": PERIOD_CAP,
+}
+
+# The summary member of a full result, and of a bounded one.
+FULL_MEMBER = "result"
+BOUNDED_MEMBER = "bounded"
+
+# The member, and its code, that replace `bounded` past `SUMMARY_MAX_BYTES`.
+DETAIL_OMITTED_MEMBER = "detail_omitted"
+OVER_BUDGET_CODE = "summary_over_budget"
+
+# The members of a summary its minimal header keeps as given: identity and counts.
+MINIMAL_HEADER_MEMBERS = (
+    "verb",
+    "spec_id",
+    "content_version",
+    "frame_content_version",
+    "execution_identity",
+    "rows",
+    "stat_var_count",
+    "dropped_key_count",
+    "right_dropped_key_count",
+    "ranked_before_limit",
+)
+
+# The most characters of one warning a minimal header states.
+WARNING_TEXT_CAP = 200
+
+# The kind of a `compare` or `sum_of` whose parameters set `on`: its result pairs
+# members of the two sides and is bounded under this kind in place of its verb.
+PAIRED = "paired"
+
+type Rule = Literal[
+    "whole",
+    "every",
+    "dropped",
+    "head",
+    "largest",
+    "period_window",
+    "key_periods",
+    "rank_blocks",
+    "pairs",
+    "unmatched_periods",
+    "named_parties",
+    "stated",
+    "object",
+]
+
+type KeyPairs = tuple[tuple[str, str], ...]
+
+
+type EnvelopeKind = Literal["full", "normal", "omitted", "minimal"]
+
+# Why a summary is refused, `MalformedSummaryError.code`:
+# - `summary_malformed`: a full result the bound cannot read;
+# - `envelope_invalid`: the summary's members fit no envelope (`envelope_kind`);
+# - `envelope_unexpected`: an envelope the operation does not take;
+# - `cap_stamp_invalid`: a stamp is not its cap (`CAP_STAMPS`);
+# - `summary_too_large`: the summary passes `SUMMARY_MAX_BYTES`;
+# - `field_undeclared`: `bounded` states a field the table does not declare or drops;
+# - `list_cut_invalid`: a cut list holds other than the entries its rule gives;
+# - `partition_cut_invalid`: a rank block shows other partitions than its rule gives.
+type SummaryErrorCode = Literal[
+    "summary_malformed",
+    "envelope_invalid",
+    "envelope_unexpected",
+    "cap_stamp_invalid",
+    "summary_too_large",
+    "field_undeclared",
+    "list_cut_invalid",
+    "partition_cut_invalid",
+]
+
+
+class MalformedSummaryError(ValueError):
+    """A summary the rule cannot read or that breaks it, at `loc` within the summary,
+    refused for `code` (`SummaryErrorCode`)."""
+
+    def __init__(
+        self,
+        loc: tuple[str | int, ...],
+        message: str,
+        *,
+        code: SummaryErrorCode = "summary_malformed",
+    ) -> None:
+        self.loc = loc
+        self.code = code
+        super().__init__(f"{'/'.join(map(str, loc))}: {message}")
+
+
+@dataclass(frozen=True, kw_only=True)
+class FieldBound:
+    """How a bounded summary states one field of a result: its `rule` (see the module
+    docstring), the member stating the whole list's length (`count`), the most entries
+    the bounded list holds (`cap`), the entry field a `largest` cut ranks on
+    (`measure`), the fields a rule reads beside its own (`source`), and an `object`'s
+    own fields (`fields`)."""
+
+    name: str
+    rule: Rule
+    count: str | None = None
+    cap: int | None = None
+    measure: str | None = None
+    source: tuple[str, ...] = ()
+    fields: tuple[FieldBound, ...] = ()
+
+
+def _whole(*names: str) -> tuple[FieldBound, ...]:
+    return tuple(FieldBound(name=name, rule="whole") for name in names)
+
+
+def _head(name: str, cap: int = LIST_CAP, count: str | None = None) -> FieldBound:
+    return FieldBound(name=name, rule="head", count=count or f"{name}_count", cap=cap)
+
+
+def _heads(*names: str) -> tuple[FieldBound, ...]:
+    return tuple(_head(name) for name in names)
+
+
+def _window(*names: str) -> tuple[FieldBound, ...]:
+    return tuple(
+        FieldBound(
+            name=name, rule="period_window", count=f"{name}_count", cap=PERIOD_CAP
+        )
+        for name in names
+    )
+
+
+def _largest(name: str, count: str, measure: str) -> FieldBound:
+    return FieldBound(
+        name=name, rule="largest", count=count, cap=LIST_CAP, measure=measure
+    )
+
+
+def _stated(
+    name: str, *source: str, cap: int | None = None, count: str | None = None
+) -> FieldBound:
+    return FieldBound(name=name, rule="stated", cap=cap, count=count, source=source)
+
+
+_WARNINGS = FieldBound(name="warnings", rule="every")
+_EXCLUSIONS = FieldBound(name="exclusions", rule="dropped")
+
+
+def _pairs(name: str, count: str, other: str | None) -> FieldBound:
+    return FieldBound(
+        name=name,
+        rule="pairs",
+        count=count,
+        cap=NAMED_CAP,
+        source=() if other is None else (other,),
+    )
+
+
+def _unmatched(own: str, other: str, side: str) -> FieldBound:
+    return FieldBound(
+        name=f"{side}_unmatched_periods",
+        rule="unmatched_periods",
+        count=f"{side}_unmatched_period_count",
+        cap=NAMED_CAP,
+        source=(own, other),
+    )
+
+
+_AGGREGATE = (
+    *_whole("resolved_unit"),
+    _head("facet_selections"),
+    _WARNINGS,
+    *_whole(
+        "realised_coverage_fraction",
+        "skipped_cell_count",
+        "expected_cell_count",
+        "present_cell_count",
+    ),
+    _largest("group_summaries", "group_summary_count", "value"),
+    *_window("collapsed_periods"),
+    *_whole("period_label", "entity_count"),
+    *_window("period_entities"),
+    _EXCLUSIONS,
+    _head("pooled_parties"),
+)
+
+_GROWTH = (
+    *_whole("resolved_unit"),
+    _head("facet_selections"),
+    _WARNINGS,
+    *_whole("window_start", "window_end"),
+    _largest("entity_growths", "entity_growth_count", "growth_rate"),
+    *_window("observed_periods"),
+    *_whole("change"),
+    _EXCLUSIONS,
+    *_whole("entities_left_out"),
+)
+
+# What each side of a `compare` or `sum_of` measures and holds. `same_stat_var_cell_count`
+# counts the result's cells whose two sides carry one StatVar (see the module docstring).
+_SIDES = (
+    *_heads("left_stat_vars", "right_stat_vars"),
+    *_whole("same_stat_var_cell_count", "left_entities", "right_entities"),
+)
+
+_COMPARE = (
+    *_whole("stat_var"),
+    *_SIDES,
+    *_whole("left_resolved_unit", "right_resolved_unit"),
+    *_heads("left_facet_selections", "right_facet_selections"),
+    _WARNINGS,
+    *_window("left_periods", "right_periods", "intersected_periods"),
+    *_whole("left_coverage_fraction", "right_coverage_fraction"),
+    _largest("period_comparisons", "period_comparison_count", "delta"),
+    _EXCLUSIONS,
+)
+
+_SUM_OF = (
+    *_whole("stat_var"),
+    *_SIDES,
+    *_whole("unit"),
+    *_heads("facet_selections", "left_facet_selections", "right_facet_selections"),
+    _WARNINGS,
+    *_window("left_periods", "right_periods", "intersected_periods"),
+    *_whole("left_coverage_fraction", "right_coverage_fraction"),
+    _largest("period_sums", "period_sum_count", "value"),
+    _head("left_out", LIST_CAP, "left_out_count"),
+    _EXCLUSIONS,
+)
+
+_TWO_SIDED = (
+    *_whole(
+        "stat_var",
+        "numerator_stat_var",
+        "denominator_stat_var",
+        "numerator_resolved_unit",
+        "denominator_resolved_unit",
+    ),
+    *_heads("numerator_facet_selections", "denominator_facet_selections"),
+    _WARNINGS,
+    *_window("numerator_periods", "denominator_periods", "matched_periods"),
+    *_whole("numerator_coverage_fraction", "denominator_coverage_fraction"),
+    _head("unmatched_keys", NAMED_CAP, "unmatched_key_count"),
+    _head("keys_without_shared_period", NAMED_CAP, "key_without_shared_period_count"),
+    _pairs("numerator_only_periods", "numerator_only_key_count", "denominator_periods"),
+    _pairs(
+        "denominator_only_periods", "denominator_only_key_count", "numerator_periods"
+    ),
+    FieldBound(
+        name="coverage",
+        rule="object",
+        fields=(
+            *_whole("entities", "entities_with_fewer_periods", "periods"),
+            *_window("period_entities"),
+        ),
+    ),
+    _EXCLUSIONS,
+    *_heads("numerator_pooled", "denominator_pooled"),
+    _unmatched("numerator_periods", "denominator_periods", "numerator"),
+    _unmatched("denominator_periods", "numerator_periods", "denominator"),
+)
+
+_SHARE_OF = (
+    *_TWO_SIDED,
+    FieldBound(
+        name="period_shares",
+        rule="key_periods",
+        count="period_share_count",
+        cap=LIST_CAP * PERIOD_CAP,
+        measure="percent",
+    ),
+    _stated("key_count", "period_shares"),
+    _stated("key_share_counts", "period_shares", cap=LIST_CAP),
+    _stated("first_share", "period_shares"),
+    _stated("latest_share", "period_shares"),
+)
+
+_QUOTIENT_OF = (
+    *_TWO_SIDED,
+    *_whole("unit"),
+    _head("facet_selections"),
+    _largest("period_quotients", "period_quotient_count", "quotient"),
+    _stated("key_count", "period_quotients"),
+    _head("keys_with_zero_denominator", NAMED_CAP, "key_with_zero_denominator_count"),
+    FieldBound(name="zero_denominator_cells", rule="dropped"),
+    _stated("zero_denominator_cell_count", "zero_denominator_cells"),
+    _stated(
+        "zero_denominator_periods",
+        "zero_denominator_cells",
+        cap=NAMED_CAP,
+        count="zero_denominator_period_count",
+    ),
+)
+
+_JOIN = (
+    *_whole("left_resolved_unit", "right_resolved_unit"),
+    *_heads("left_facet_selections", "right_facet_selections"),
+    _WARNINGS,
+    *_heads("join_keys", "right_key_columns"),
+    _largest("matched_keys", "matched_key_count", "larger_side"),
+    *_whole(
+        "left_dropped_key_count",
+        "right_dropped_key_count",
+        "left_unmatched_entity_count",
+        "right_unmatched_entity_count",
+    ),
+    _EXCLUSIONS,
+)
+
+_FILTER = (
+    *_whole("total_row_count", "kept_row_count", "dropped_row_count"),
+    _largest("kept_row_summaries", "kept_row_summary_count", "value"),
+    _EXCLUSIONS,
+    *_heads("units", "unmatched_breakdown_values"),
+)
+
+_PAIRED = (
+    *_whole("stat_var", "data_side"),
+    *_SIDES,
+    *_whole("unit", "left_resolved_unit", "right_resolved_unit"),
+    *_heads("facet_selections", "left_facet_selections", "right_facet_selections"),
+    _WARNINGS,
+    *_window("left_periods", "right_periods", "intersected_periods"),
+    *_whole("left_coverage_fraction", "right_coverage_fraction"),
+    _largest("cells", "cell_count", "value"),
+    _head("left_unmatched_keys", NAMED_CAP, "left_unmatched_key_count"),
+    _head("right_unmatched_keys", NAMED_CAP, "right_unmatched_key_count"),
+    _head("keys_without_shared_period", NAMED_CAP, "key_without_shared_period_count"),
+    _pairs("left_only_periods", "left_only_key_count", None),
+    _pairs("right_only_periods", "right_only_key_count", None),
+    _EXCLUSIONS,
+    _stated("member_count", "cells", "keys_without_shared_period"),
+)
+
+_RANK = (
+    *_whole("resolved_unit"),
+    _head("facet_selections"),
+    _WARNINGS,
+    *_whole("aggregation", "window_start", "window_end"),
+    *_window("periods_in_window"),
+    *_whole("expected_cell_count", "present_cell_count", "overall_coverage_fraction"),
+    FieldBound(
+        name="entity_ranks",
+        rule="rank_blocks",
+        count="entity_rank_count",
+        cap=PERIOD_CAP * LIST_CAP,
+        source=("per_period", "limit"),
+    ),
+    _stated("kept_rank_count", "entity_ranks"),
+    _stated("rank_blocks", "entity_ranks", cap=PERIOD_CAP, count="rank_block_count"),
+    *_whole("per_period", "limit"),
+    _EXCLUSIONS,
+    *_whole("window_period_count"),
+    FieldBound(name="private_parties", rule="named_parties", source=("entity_ranks",)),
+    _head("pooled_parties"),
+)
+
+# Every field a bounded result states or leaves out, by summary kind (`summary_kind`).
+SUMMARY_TABLE: Mapping[str, tuple[FieldBound, ...]] = {
+    "aggregate": _AGGREGATE,
+    "growth": _GROWTH,
+    "compare": _COMPARE,
+    "sum_of": _SUM_OF,
+    "share_of": _SHARE_OF,
+    "quotient_of": _QUOTIENT_OF,
+    "join": _JOIN,
+    "filter": _FILTER,
+    "rank": _RANK,
+    PAIRED: _PAIRED,
+}
+
+_PAIRED_VERBS = frozenset({"compare", "sum_of"})
+
+
+def summary_kind(summary: Mapping[str, Any]) -> str:
+    """The `SUMMARY_TABLE` kind `summary` is bounded under: `PAIRED` for a `compare`
+    or `sum_of` whose parameters set `on`, else its verb."""
+    verb = summary.get("verb")
+    parameters = summary.get("parameters")
+    if (
+        verb in _PAIRED_VERBS
+        and isinstance(parameters, Mapping)
+        and parameters.get("on")
+    ):
+        return PAIRED
+    return str(verb)
+
+
+# The counts only a minimal envelope states, in place of its lists.
+_HEADER_COUNTS = ("warning_count", "role_key_count", "exclusion_counts")
+
+
+@dataclass(frozen=True, kw_only=True)
+class _Envelope:
+    """The members an envelope requires, those it forbids, and, when not `None`, the
+    only members it may state."""
+
+    required: tuple[str, ...]
+    forbidden: tuple[str, ...] = ()
+    allowed: frozenset[str] | None = None
+
+
+_ENVELOPES: Mapping[EnvelopeKind, _Envelope] = {
+    "full": _Envelope(
+        required=(FULL_MEMBER,),
+        forbidden=(
+            BOUNDED_MEMBER,
+            DETAIL_OMITTED_MEMBER,
+            *CAP_STAMPS,
+            "warnings",
+            *_HEADER_COUNTS,
+        ),
+    ),
+    "normal": _Envelope(
+        required=(BOUNDED_MEMBER, *CAP_STAMPS),
+        forbidden=(FULL_MEMBER, DETAIL_OMITTED_MEMBER, "warnings", *_HEADER_COUNTS),
+    ),
+    "omitted": _Envelope(
+        required=(DETAIL_OMITTED_MEMBER, "warnings", *CAP_STAMPS),
+        forbidden=(FULL_MEMBER, BOUNDED_MEMBER, *_HEADER_COUNTS),
+    ),
+    "minimal": _Envelope(
+        required=(
+            DETAIL_OMITTED_MEMBER,
+            "warnings",
+            "warning_count",
+            "exclusion_counts",
+            *CAP_STAMPS,
+        ),
+        allowed=frozenset(
+            {
+                *MINIMAL_HEADER_MEMBERS,
+                DETAIL_OMITTED_MEMBER,
+                "warnings",
+                *_HEADER_COUNTS,
+                *CAP_STAMPS,
+            }
+        ),
+    ),
+}
+
+
+def _claimed_kind(summary: Mapping[str, Any]) -> EnvelopeKind | None:
+    """The envelope the member that tells the envelopes apart names, `None` when the
+    summary states none of them."""
+    if FULL_MEMBER in summary:
+        return "full"
+    if BOUNDED_MEMBER in summary:
+        return "normal"
+    if "warning_count" in summary or "exclusion_counts" in summary:
+        return "minimal"
+    if DETAIL_OMITTED_MEMBER in summary:
+        return "omitted"
+    return None
+
+
+def envelope_kind(summary: Mapping[str, Any]) -> EnvelopeKind:
+    """The envelope `summary` takes: `full`, `normal`, `omitted` or `minimal` (see the
+    module docstring). The envelopes share no summary, so at most one fits.
+
+    Raises:
+        MalformedSummaryError: `envelope_invalid`: the summary's members fit no
+            envelope. The envelope it claims is the one its `result`, else its
+            `bounded`, else its `warning_count` or `exclusion_counts`, else its
+            `detail_omitted` names, and the error is at the first member that keeps it
+            from that envelope: a required member missing, in the envelope's order,
+            else a forbidden one stated, in the envelope's order, else, for a minimal
+            envelope, the first other member by name.
+    """
+    kind = _claimed_kind(summary)
+    if kind is None:
+        raise MalformedSummaryError(
+            (),
+            f"a summary states {FULL_MEMBER}, {BOUNDED_MEMBER} or "
+            f"{DETAIL_OMITTED_MEMBER}",
+            code="envelope_invalid",
+        )
+    envelope = _ENVELOPES[kind]
+    for name in envelope.required:
+        if name not in summary:
+            raise MalformedSummaryError(
+                (name,), f"a {kind} summary states {name}", code="envelope_invalid"
+            )
+    stated = [name for name in envelope.forbidden if name in summary]
+    if envelope.allowed is not None:
+        stated += sorted(name for name in summary if name not in envelope.allowed)
+    if stated:
+        raise MalformedSummaryError(
+            (stated[0],),
+            f"a {kind} summary states no {stated[0]}",
+            code="envelope_invalid",
+        )
+    return kind
+
+
+def is_bounded(summary: Mapping[str, Any]) -> bool:
+    """Whether `summary` is bounded: it states `bounded`, or `detail_omitted` in its
+    place. `envelope_kind` tells which envelope, and refuses a summary that fits
+    none."""
+    return BOUNDED_MEMBER in summary or DETAIL_OMITTED_MEMBER in summary
+
+
+def summary_bytes(summary: Mapping[str, Any]) -> int:
+    """The length of `summary` as compact UTF-8 JSON, which `SUMMARY_MAX_BYTES`
+    bounds."""
+    text = json.dumps(summary, ensure_ascii=False, separators=(",", ":"))
+    return len(text.encode("utf-8"))
+
+
+def period_window(count: int, cap: int = PERIOD_CAP) -> list[int]:
+    """The positions a `period_window` cut keeps of `count` entries: every one when
+    `count` is at most `cap`, else the first and the latest `cap - 1`."""
+    if count <= cap:
+        return list(range(count))
+    return [0, *range(count - cap + 1, count)]
+
+
+def preview_counts(sizes: Sequence[int], cap: int) -> list[int]:
+    """How many of each partition's `sizes` entries a preview of `cap` shows: each
+    partition's first entry in order while the cap allows, then each one's next, and so
+    on, so every rank depth is shown across partitions before the next."""
+    counts = [0] * len(sizes)
+    left = cap
+    while left:
+        grown = False
+        for index, size in enumerate(sizes):
+            if left and counts[index] < size:
+                counts[index] += 1
+                left -= 1
+                grown = True
+        if not grown:
+            break
+    return counts
+
+
+def bound_result(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """`summary`, a full summary, in its normal envelope: its result under `bounded`,
+    each field bounded by its rule (see the module docstring), and `CAP_STAMPS`. No
+    byte ceiling applies; `fit_summary` applies it.
+
+    Raises:
+        MalformedSummaryError: The summary is no full summary (`envelope_invalid` or
+            `envelope_unexpected`), or `summary_malformed`: it names no kind
+            `SUMMARY_TABLE` holds, its result is not an object, the result states a
+            fact only a bounded result states, or a field a cut reads is not of its
+            type.
+    """
+    if (kind := envelope_kind(summary)) != "full":
+        raise MalformedSummaryError(
+            (),
+            f"bound_result takes a full summary, not a {kind} one",
+            code="envelope_unexpected",
+        )
+    table_kind = summary_kind(summary)
+    table = SUMMARY_TABLE.get(table_kind)
+    if table is None:
+        raise MalformedSummaryError(
+            ("verb",), f"no bounded form for the kind {table_kind!r}"
+        )
+    result = summary[FULL_MEMBER]
+    if not isinstance(result, Mapping):
+        raise MalformedSummaryError((FULL_MEMBER,), "the result is an object")
+    if stated := [name for name in _bounded_only(table) if name in result]:
+        raise MalformedSummaryError(
+            (FULL_MEMBER, stated[0]), "a full result states a fact of a bounded one"
+        )
+    parameters = summary.get("parameters")
+    partition_by = (
+        _partition_by(parameters)
+        if table_kind == "rank" and isinstance(parameters, Mapping)
+        else ()
+    )
+    try:
+        bounded = _bounded(result, table, partition_by=partition_by)
+    except _MalformedError as exc:
+        raise MalformedSummaryError((FULL_MEMBER, *exc.loc), exc.message) from None
+    header = {name: value for name, value in summary.items() if name != FULL_MEMBER}
+    return {**header, BOUNDED_MEMBER: bounded, **CAP_STAMPS}
+
+
+def fit_summary(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """`summary`, a bounded envelope of any kind, within `SUMMARY_MAX_BYTES`: as given
+    when it is within, else its omitted envelope, else its minimal one (see the module
+    docstring). Every summary is measured, stamped or not, so the result is the same
+    whether it was fitted before or not: `fit_summary(fit_summary(s)) ==
+    fit_summary(s)`.
+
+    Raises:
+        MalformedSummaryError: The summary is full (`envelope_unexpected`) or fits no
+            envelope (`envelope_invalid`); `summary_too_large`: its minimal envelope
+            still passes the ceiling, its identity members alone; or
+            `summary_malformed`: a member the smaller envelope reads is not of its
+            type.
+    """
+    kind = envelope_kind(summary)
+    if kind == "full":
+        raise MalformedSummaryError(
+            (FULL_MEMBER,),
+            "fit_summary takes a bounded summary; bound_result bounds a full one",
+            code="envelope_unexpected",
+        )
+    if summary_bytes(summary) <= SUMMARY_MAX_BYTES:
+        return dict(summary)
+    if kind == "normal":
+        summary = _omitted(summary)
+        if summary_bytes(summary) <= SUMMARY_MAX_BYTES:
+            return summary
+        kind = "omitted"
+    if kind == "omitted":
+        summary = _minimal_header(summary)
+        if summary_bytes(summary) <= SUMMARY_MAX_BYTES:
+            return summary
+    raise MalformedSummaryError(
+        (), "the minimal header passes SUMMARY_MAX_BYTES", code="summary_too_large"
+    )
+
+
+def bound_summary(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """`summary` bounded and fitted: a full summary through `bound_result` then
+    `fit_summary`, a bounded one through `fit_summary`. The summary returned never
+    passes `SUMMARY_MAX_BYTES`.
+
+    Raises:
+        MalformedSummaryError: As `bound_result` and `fit_summary` raise.
+    """
+    if envelope_kind(summary) == "full":
+        summary = bound_result(summary)
+    return fit_summary(summary)
+
+
+def check_wire_summary(summary: Mapping[str, Any]) -> EnvelopeKind:
+    """The envelope of `summary`, a bounded summary as served, once it is checked
+    against the rule; it changes nothing. The checks: the envelope (`envelope_kind`),
+    each stamp its cap, `detail_omitted` its code, the byte ceiling, and what
+    `SUMMARY_TABLE` implies for a normal envelope's `bounded` or a minimal envelope's
+    warnings: no field the table does not state, each list a rule cuts holding the
+    entries the rule gives for its count, and each rank block showing the partitions
+    and ranks `preview_counts` gives.
+
+    Raises:
+        MalformedSummaryError: At the first member that breaks the rule, with its
+            `code` (`SummaryErrorCode`).
+    """
+    kind = envelope_kind(summary)
+    if kind == "full":
+        raise MalformedSummaryError(
+            (FULL_MEMBER,),
+            "a served summary is bounded",
+            code="envelope_unexpected",
+        )
+    for name, cap in CAP_STAMPS.items():
+        stamp = summary[name]
+        if isinstance(stamp, bool) or stamp != cap:
+            raise MalformedSummaryError(
+                (name,), f"{name} is {cap}", code="cap_stamp_invalid"
+            )
+    if kind != "normal" and summary[DETAIL_OMITTED_MEMBER] != {
+        "code": OVER_BUDGET_CODE
+    }:
+        raise MalformedSummaryError(
+            (DETAIL_OMITTED_MEMBER,),
+            f"detail_omitted is {{'code': {OVER_BUDGET_CODE!r}}}",
+            code="envelope_invalid",
+        )
+    if summary_bytes(summary) > SUMMARY_MAX_BYTES:
+        raise MalformedSummaryError(
+            (), "the summary passes SUMMARY_MAX_BYTES", code="summary_too_large"
+        )
+    if not _is_list(summary.get("warnings", [])):
+        raise MalformedSummaryError(
+            ("warnings",), "warnings is a JSON array", code="envelope_invalid"
+        )
+    try:
+        if kind == "normal":
+            _check_normal(summary)
+        elif kind == "minimal":
+            _check_exclusion_counts(summary["exclusion_counts"])
+            _check_minimal_warnings(summary["warnings"], summary["warning_count"])
+    except _MalformedError as exc:
+        raise MalformedSummaryError(exc.loc, exc.message, code=exc.code) from None
+    return kind
+
+
+def _omitted(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """A normal envelope's omitted envelope: every member but `bounded`, the result's
+    `warnings`, `detail_omitted` and the stamps."""
+    bounded = summary[BOUNDED_MEMBER]
+    if not isinstance(bounded, Mapping):
+        raise MalformedSummaryError(
+            (BOUNDED_MEMBER,), "the bounded result is an object"
+        )
+    header = {
+        name: value
+        for name, value in summary.items()
+        if name != BOUNDED_MEMBER and name not in CAP_STAMPS
+    }
+    return {
+        **header,
+        "warnings": bounded.get("warnings", []),
+        DETAIL_OMITTED_MEMBER: {"code": OVER_BUDGET_CODE},
+        **CAP_STAMPS,
+    }
+
+
+def _minimal_header(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """An omitted envelope's minimal one: `MINIMAL_HEADER_MEMBERS` as given, the count
+    of its role keys, its first `LIST_CAP` warnings cut to `WARNING_TEXT_CAP`
+    characters, and its exclusions as rows per reason and side."""
+    warnings = summary["warnings"]
+    if not _is_list(warnings):
+        raise MalformedSummaryError(("warnings",), "warnings is a JSON array")
+    minimal = {
+        name: summary[name] for name in MINIMAL_HEADER_MEMBERS if name in summary
+    }
+    role_keys = summary.get("role_keys")
+    if _is_list(role_keys):
+        minimal["role_key_count"] = len(role_keys)
+    return {
+        **minimal,
+        "warnings": [
+            str(warning)[:WARNING_TEXT_CAP] for warning in warnings[:LIST_CAP]
+        ],
+        "warning_count": len(warnings),
+        "exclusion_counts": exclusion_counts(summary.get("exclusions") or ()),
+        DETAIL_OMITTED_MEMBER: {"code": OVER_BUDGET_CODE},
+        **CAP_STAMPS,
+    }
+
+
+def exclusion_counts(exclusions: object) -> list[dict[str, Any]]:
+    """The rows `exclusions`, a summary's exclusions, leaves out per reason and side,
+    `{reason, side, rows}` in the order each pair first appears: the minimal
+    envelope's `exclusion_counts`.
+
+    Raises:
+        MalformedSummaryError: `exclusions` is not a list of objects each naming its
+            reason, side and rows.
+    """
+    if not _is_list(exclusions):
+        raise MalformedSummaryError(("exclusions",), "exclusions is a JSON array")
+    rows: dict[tuple[object, object], int] = {}
+    for position, exclusion in enumerate(exclusions):
+        loc = ("exclusions", position)
+        if not isinstance(exclusion, Mapping):
+            raise MalformedSummaryError(loc, "an exclusion is an object")
+        reason, side = exclusion.get("reason"), exclusion.get("side")
+        if not isinstance(reason, str) or not (side is None or isinstance(side, str)):
+            raise MalformedSummaryError(loc, "an exclusion names its reason and side")
+        try:
+            counted = _row_count(exclusion.get("rows"), (*loc, "rows"))
+        except _MalformedError as exc:
+            raise MalformedSummaryError(exc.loc, exc.message) from None
+        rows[reason, side] = rows.get((reason, side), 0) + counted
+    return [
+        {"reason": reason, "side": side, "rows": count}
+        for (reason, side), count in rows.items()
+    ]
+
+
+def _bounded_only(table: Iterable[FieldBound]) -> list[str]:
+    """The members only a bounded result states: each count and each stated fact."""
+    names: list[str] = []
+    for bound in table:
+        if bound.rule in ("stated", "unmatched_periods"):
+            names.append(bound.name)
+        if bound.count is not None:
+            names.append(bound.count)
+    return names
+
+
+def _partition_by(parameters: Mapping[str, Any]) -> tuple[str, ...]:
+    partition_by = parameters.get("partition_by") or ()
+    if not isinstance(partition_by, list | tuple) or not all(
+        isinstance(column, str) for column in partition_by
+    ):
+        raise MalformedSummaryError(
+            ("parameters", "partition_by"), "partition_by is a list of columns"
+        )
+    return tuple(partition_by)
+
+
+class _MalformedError(Exception):
+    """A value at `loc` the rule cannot read, or that breaks it for `code`."""
+
+    def __init__(
+        self,
+        loc: tuple[str | int, ...],
+        message: str,
+        code: SummaryErrorCode = "summary_malformed",
+    ) -> None:
+        self.loc = loc
+        self.message = message
+        self.code: SummaryErrorCode = code
+        super().__init__(message)
+
+
+# --- reading the full result -------------------------------------------------------
+
+
+def _plain(value: Any) -> Any:
+    """`value` as plain JSON: a mapping a dict, a sequence other than text a list."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain(item) for key, item in value.items()}
+    if isinstance(value, Sequence) and not isinstance(value, str | bytes):
+        return [_plain(item) for item in value]
+    return value
+
+
+def _is_list(value: object) -> TypeGuard[Sequence[Any]]:
+    return isinstance(value, Sequence) and not isinstance(value, str | bytes)
+
+
+def _listed(result: Mapping[str, Any], name: str) -> Sequence[Any]:
+    value = result[name]
+    if not _is_list(value):
+        raise _MalformedError((name,), "a list of a result is a JSON array")
+    return value
+
+
+def _entry(listed: Sequence[Any], name: str, position: int) -> Mapping[str, Any]:
+    entry = listed[position]
+    if not isinstance(entry, Mapping):
+        raise _MalformedError(
+            (name, position), "an entry of a result's list is an object"
+        )
+    return entry
+
+
+def _number(value: object, loc: tuple[str | int, ...]) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise _MalformedError(loc, "the value is a JSON number")
+    return value
+
+
+def _integer(value: object, loc: tuple[str | int, ...]) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise _MalformedError(loc, "the value is an integer")
+    return value
+
+
+def _row_count(value: object, loc: tuple[str | int, ...]) -> int:
+    count = _integer(value, loc)
+    if count < 0:
+        raise _MalformedError(loc, "a count of rows is an integer of at least 0")
+    return count
+
+
+def _text(value: object, loc: tuple[str | int, ...]) -> str:
+    if not isinstance(value, str):
+        raise _MalformedError(loc, "the value is a string")
+    return value
+
+
+def _field(listed: Sequence[Any], name: str, position: int, field_name: str) -> object:
+    return _entry(listed, name, position).get(field_name)
+
+
+def _numbers(listed: Sequence[Any], name: str, field_name: str) -> list[float]:
+    return [
+        _number(
+            _field(listed, name, position, field_name), (name, position, field_name)
+        )
+        for position in range(len(listed))
+    ]
+
+
+def _pair(value: object, loc: tuple[str | int, ...]) -> tuple[str, str]:
+    if not _is_list(value) or len(value) != 2:
+        raise _MalformedError(loc, "a key pair is a [column, value] array")
+    column, cell = value
+    return _text(column, loc), _text(cell, loc)
+
+
+def _key(value: object, loc: tuple[str | int, ...]) -> KeyPairs:
+    if not _is_list(value):
+        raise _MalformedError(loc, "a key is an array of [column, value] pairs")
+    return tuple(_pair(pair, loc) for pair in value)
+
+
+def _entry_key(
+    listed: Sequence[Any], name: str, position: int, field_name: str
+) -> KeyPairs:
+    """The key `field_name` of `name`'s entry at `position`, `()` when absent."""
+    entry = _entry(listed, name, position)
+    return _key(entry.get(field_name, ()), (name, position, field_name))
+
+
+def _period_list(result: Mapping[str, Any], name: str) -> list[str]:
+    listed = _listed(result, name)
+    return [_text(period, (name, position)) for position, period in enumerate(listed)]
+
+
+def _largest_positions(sizes: Sequence[float], cap: int) -> list[int]:
+    """The positions of the `cap` largest `sizes`, ties going to the earlier, in order.
+    `heapq.nlargest` breaks ties as a stable descending sort does."""
+    if len(sizes) <= cap:
+        return list(range(len(sizes)))
+    return sorted(heapq.nlargest(cap, range(len(sizes)), key=sizes.__getitem__))
+
+
+def _key_json(key: KeyPairs) -> list[list[str]]:
+    return [list(pair) for pair in key]
+
+
+# --- the rules ---------------------------------------------------------------------
+
+
+@dataclass(kw_only=True)
+class _Context:
+    """What one rule passes to a later one: the key pairs a rank's shown ranks and named
+    partitions name, for `named_parties`."""
+
+    partition_by: tuple[str, ...]
+    named: set[tuple[str, str]] = field(default_factory=set)
+
+
+def _bounded(
+    result: Mapping[str, Any],
+    table: Sequence[FieldBound],
+    *,
+    partition_by: tuple[str, ...],
+) -> dict[str, Any]:
+    context = _Context(partition_by=partition_by)
+    bounded: dict[str, Any] = {}
+    for bound in table:
+        if bound.rule in ("stated", "unmatched_periods"):
+            if all(name in result for name in bound.source):
+                bounded |= _RULES[bound.rule](result, bound, context)
+        elif bound.name in result:
+            bounded |= _RULES[bound.rule](result, bound, context)
+    return bounded
+
+
+def _rule_whole(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    value = result[bound.name]
+    if _is_list(value):
+        raise _MalformedError((bound.name,), "the field is stated whole and is no list")
+    return {bound.name: _plain(value)}
+
+
+def _rule_every(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    return {bound.name: _plain(_listed(result, bound.name))}
+
+
+def _rule_dropped(
+    _result: Mapping[str, Any], _bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    return {}
+
+
+def _kept(
+    listed: Sequence[Any], bound: FieldBound, positions: Iterable[int]
+) -> dict[str, Any]:
+    assert bound.count is not None
+    return {
+        bound.name: [_plain(listed[position]) for position in positions],
+        bound.count: len(listed),
+    }
+
+
+def _rule_head(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    listed = _listed(result, bound.name)
+    assert bound.cap is not None
+    return _kept(listed, bound, range(min(bound.cap, len(listed))))
+
+
+def _rule_window(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    listed = _listed(result, bound.name)
+    return _kept(listed, bound, period_window(len(listed)))
+
+
+def _sizes(listed: Sequence[Any], name: str, measure: str) -> list[float]:
+    if measure == "larger_side":
+        lefts = _numbers(listed, name, "left_value")
+        rights = _numbers(listed, name, "right_value")
+        return [
+            max(abs(left), abs(right))
+            for left, right in zip(lefts, rights, strict=True)
+        ]
+    return [abs(value) for value in _numbers(listed, name, measure)]
+
+
+def _rule_largest(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    listed = _listed(result, bound.name)
+    assert bound.measure is not None
+    kept = (
+        range(len(listed))
+        if len(listed) <= LIST_CAP
+        else _largest_positions(_sizes(listed, bound.name, bound.measure), LIST_CAP)
+    )
+    return _kept(listed, bound, kept)
+
+
+def _key_window(positions: Sequence[int], sizes: Sequence[float]) -> list[int]:
+    """Of one key's shares at `positions`, those a `key_periods` cut keeps: every one up
+    to `PERIOD_CAP`, else the first, the largest (the earliest of equal ones), and the
+    latest up to `PERIOD_CAP`, in list order."""
+    if len(positions) <= PERIOD_CAP:
+        return list(positions)
+    largest = max(range(len(positions)), key=lambda i: (sizes[positions[i]], -i))
+    chosen = {0, largest}
+    at = len(positions) - 1
+    while len(chosen) < PERIOD_CAP:
+        chosen.add(at)
+        at -= 1
+    return [positions[i] for i in sorted(chosen)]
+
+
+def _rule_key_periods(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    name = bound.name
+    shares = _listed(result, name)
+    keys = [
+        _entry_key(shares, name, position, "key") for position in range(len(shares))
+    ]
+    stated: dict[str, Any] = {"key_count": len(set(keys))}
+    sizes = [abs(value) for value in _numbers(shares, name, "percent")]
+    if not any(keys):
+        kept = _largest_positions(sizes, LIST_CAP)
+        if shares:
+            stated |= {
+                "first_share": _plain(shares[0]),
+                "latest_share": _plain(shares[-1]),
+            }
+        return _kept(shares, bound, kept) | stated | {"key_share_counts": []}
+    by_key: dict[KeyPairs, list[int]] = {}
+    for position, key in enumerate(keys):
+        by_key.setdefault(key, []).append(position)
+    ordered = list(by_key)
+    largest = [
+        max(0.0, *(sizes[position] for position in by_key[key])) for key in ordered
+    ]
+    shown = [ordered[i] for i in _largest_positions(largest, LIST_CAP)]
+    kept = sorted(
+        position for key in shown for position in _key_window(by_key[key], sizes)
+    )
+    counts = [{"key": _key_json(key), "count": len(by_key[key])} for key in shown]
+    return _kept(shares, bound, kept) | stated | {"key_share_counts": counts}
+
+
+def _rule_pairs(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    """Each (key, periods) pair of `bound.name` as its facts, cut first to the periods
+    `bound.source` reports when it names a list."""
+    name = bound.name
+    other = set(_period_list(result, bound.source[0])) if bound.source else None
+    facts: list[dict[str, Any]] = []
+    count = 0
+    for position, pair in enumerate(_listed(result, name)):
+        if not _is_list(pair) or len(pair) != 2:
+            raise _MalformedError(
+                (name, position), "a one-sided pair is a [key, periods] array"
+            )
+        key = _key(pair[0], (name, position, 0))
+        if not _is_list(pair[1]):
+            raise _MalformedError(
+                (name, position, 1), "a one-sided pair's periods are an array"
+            )
+        periods = [
+            _text(period, (name, position, 1, i)) for i, period in enumerate(pair[1])
+        ]
+        if other is not None:
+            periods = [period for period in periods if period in other]
+        if not periods:
+            continue
+        count += 1
+        if len(facts) < NAMED_CAP:
+            facts.append(
+                {
+                    "key": _key_json(key),
+                    "period_count": len(periods),
+                    "first": min(periods),
+                    "last": max(periods),
+                }
+            )
+    assert bound.count is not None
+    return {name: facts, bound.count: count}
+
+
+def _rule_unmatched(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    own, other = bound.source
+    reported = set(_period_list(result, other))
+    unmatched = [
+        period for period in _period_list(result, own) if period not in reported
+    ]
+    assert bound.count is not None
+    return {bound.name: unmatched[:NAMED_CAP], bound.count: len(unmatched)}
+
+
+def _rule_object(
+    result: Mapping[str, Any], bound: FieldBound, context: _Context
+) -> dict[str, Any]:
+    value = result[bound.name]
+    if not isinstance(value, Mapping):
+        raise _MalformedError((bound.name,), "the field is an object")
+    try:
+        inner = _bounded(value, bound.fields, partition_by=context.partition_by)
+    except _MalformedError as exc:
+        raise _MalformedError((bound.name, *exc.loc), exc.message) from None
+    return {bound.name: inner}
+
+
+def _rank_block(
+    keys: Mapping[int, KeyPairs],
+    positions: Sequence[int],
+    *,
+    period: str | None,
+    within: frozenset[str],
+) -> tuple[dict[str, Any], list[int], set[tuple[str, str]]]:
+    """One rank block's facts as JSON, the positions of the ranks it shows, and the key
+    pairs its named omitted partitions name. Unpartitioned, a block shows its first
+    `LIST_CAP` ranks; partitioned, the ranks `preview_counts` shares across its
+    partitions, and names the first `LIST_CAP` partitions it omits."""
+    block: dict[str, Any] = {"time_period": period, "count": len(positions)}
+    if not within:
+        return block, list(positions[:LIST_CAP]), set()
+    groups: dict[KeyPairs, list[int]] = {}
+    for position in positions:
+        key = tuple(pair for pair in keys[position] if pair[0] in within)
+        groups.setdefault(key, []).append(position)
+    counts = preview_counts([len(group) for group in groups.values()], LIST_CAP)
+    shown: list[int] = []
+    partitions: list[dict[str, Any]] = []
+    omitted: list[dict[str, Any]] = []
+    named: set[tuple[str, str]] = set()
+    for (key, group), count in zip(groups.items(), counts, strict=True):
+        if count:
+            shown.extend(group[:count])
+            partitions.append({"key": _key_json(key), "count": len(group)})
+            continue
+        if len(omitted) < LIST_CAP:
+            named.update(key)
+        omitted.append({"key": _key_json(key), "count": len(group)})
+    block |= {
+        "partition_count": len(groups),
+        "partitions": partitions,
+        "omitted_partitions": omitted[:LIST_CAP],
+        "omitted_partition_count": len(omitted),
+    }
+    return block, shown, named
+
+
+def _rule_rank_blocks(
+    result: Mapping[str, Any], bound: FieldBound, context: _Context
+) -> dict[str, Any]:
+    """The ranks within `limit` in blocks, one per period under `per_period` and one
+    otherwise; the first block and the latest `PERIOD_CAP - 1` by period are shown."""
+    name = bound.name
+    ranks = _listed(result, name)
+    per_period = result.get("per_period")
+    if not isinstance(per_period, bool):
+        raise _MalformedError(("per_period",), "per_period is a boolean")
+    limit = result.get("limit")
+    if limit is None:
+        kept = list(range(len(ranks)))
+    else:
+        limit = _integer(limit, ("limit",))
+        kept = [
+            position
+            for position in range(len(ranks))
+            if _integer(_field(ranks, name, position, "rank"), (name, position, "rank"))
+            <= limit
+        ]
+    by_period: dict[str | None, list[int]] = {} if per_period else {None: []}
+    for position in kept:
+        period = (
+            _text(
+                _field(ranks, name, position, "time_period"),
+                (name, position, "time_period"),
+            )
+            if per_period
+            else None
+        )
+        by_period.setdefault(period, []).append(position)
+    periods = list(by_period)
+    order = sorted(range(len(periods)), key=lambda i: periods[i] or "")
+    shown_blocks = {order[i] for i in period_window(len(order))}
+    within = frozenset(context.partition_by)
+    blocks: list[dict[str, Any]] = []
+    shown: list[int] = []
+    for index, period in enumerate(periods):
+        if index not in shown_blocks:
+            continue
+        positions = by_period[period]
+        keys = (
+            {
+                position: _entry_key(ranks, name, position, "entity_key")
+                for position in positions
+            }
+            if within
+            else {}
+        )
+        block, block_shown, named = _rank_block(
+            keys, positions, period=period, within=within
+        )
+        blocks.append(block)
+        shown.extend(block_shown)
+        context.named |= named
+    shown.sort()
+    context.named |= {
+        pair
+        for position in shown
+        for pair in _entry_key(ranks, name, position, "entity_key")
+    }
+    assert bound.count is not None
+    return {
+        name: [_plain(ranks[position]) for position in shown],
+        bound.count: len(ranks),
+        "kept_rank_count": len(kept),
+        "rank_blocks": blocks,
+        "rank_block_count": len(periods),
+    }
+
+
+def _rule_named_parties(
+    result: Mapping[str, Any], bound: FieldBound, context: _Context
+) -> dict[str, Any]:
+    parties = _listed(result, bound.name)
+    named = [
+        _key_json((pair,))[0]
+        for position, party in enumerate(parties)
+        if (pair := _pair(party, (bound.name, position))) in context.named
+    ]
+    return {bound.name: named}
+
+
+def _rule_stated(
+    result: Mapping[str, Any], bound: FieldBound, _: _Context
+) -> dict[str, Any]:
+    """A stated fact with a reading of its own. The others are stated by the rule of
+    the field they come from (`key_periods`, `rank_blocks`)."""
+    reading = _STATED.get((bound.name, bound.source[0]))
+    return {} if reading is None else reading(result)
+
+
+def _member_count(result: Mapping[str, Any]) -> dict[str, Any]:
+    cells = _listed(result, "cells")
+    for position in range(len(cells)):
+        if "key" not in _entry(cells, "cells", position):
+            raise _MalformedError(
+                ("cells", position, "key"), "a paired cell states its key"
+            )
+    keys = {
+        _entry_key(cells, "cells", position, "key") for position in range(len(cells))
+    }
+    unshared = _listed(result, "keys_without_shared_period")
+    return {"member_count": len(keys) + len(unshared)}
+
+
+def _quotient_key_count(result: Mapping[str, Any]) -> dict[str, Any]:
+    quotients = _listed(result, "period_quotients")
+    keys = {
+        _entry_key(quotients, "period_quotients", position, "key")
+        for position in range(len(quotients))
+    }
+    return {"key_count": len(keys)}
+
+
+def _zero_denominator_cells(result: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "zero_denominator_cell_count": len(_listed(result, "zero_denominator_cells"))
+    }
+
+
+def _zero_denominator_periods(result: Mapping[str, Any]) -> dict[str, Any]:
+    name = "zero_denominator_cells"
+    cells = _listed(result, name)
+    periods = sorted(
+        {
+            _text(
+                _field(cells, name, position, "time_period"),
+                (name, position, "time_period"),
+            )
+            for position in range(len(cells))
+        }
+    )
+    return {
+        "zero_denominator_periods": periods[:NAMED_CAP],
+        "zero_denominator_period_count": len(periods),
+    }
+
+
+_STATED: Mapping[tuple[str, str], Callable[[Mapping[str, Any]], dict[str, Any]]] = {
+    ("key_count", "period_quotients"): _quotient_key_count,
+    ("member_count", "cells"): _member_count,
+    ("zero_denominator_cell_count", "zero_denominator_cells"): _zero_denominator_cells,
+    ("zero_denominator_periods", "zero_denominator_cells"): _zero_denominator_periods,
+}
+
+
+_RULES: Mapping[
+    str, Callable[[Mapping[str, Any], FieldBound, _Context], dict[str, Any]]
+] = {
+    "whole": _rule_whole,
+    "every": _rule_every,
+    "dropped": _rule_dropped,
+    "head": _rule_head,
+    "largest": _rule_largest,
+    "period_window": _rule_window,
+    "key_periods": _rule_key_periods,
+    "rank_blocks": _rule_rank_blocks,
+    "pairs": _rule_pairs,
+    "unmatched_periods": _rule_unmatched,
+    "named_parties": _rule_named_parties,
+    "object": _rule_object,
+    "stated": _rule_stated,
+}
+
+
+# --- checking a served summary -----------------------------------------------------
+
+# The rules whose lists hold `min(count, cap)` entries: every rule with a count and a
+# cap but a keyed share_of's (`key_periods`) and a rank's (`rank_blocks`), whose lists
+# hold a number of entries per key or per block.
+_HELD_RULES = frozenset(
+    {"head", "largest", "period_window", "pairs", "unmatched_periods", "stated"}
+)
+
+# The members a partitioned rank block states, and only a partitioned one.
+_PARTITION_MEMBERS = (
+    "partition_count",
+    "partitions",
+    "omitted_partitions",
+    "omitted_partition_count",
+)
+
+
+def _check_normal(summary: Mapping[str, Any]) -> None:
+    """Refuse a normal envelope's `bounded` unless it holds what the table gives."""
+    bounded = summary[BOUNDED_MEMBER]
+    if not isinstance(bounded, Mapping):
+        raise _MalformedError(
+            (BOUNDED_MEMBER,), "the bounded result is an object", "envelope_invalid"
+        )
+    kind = summary_kind(summary)
+    table = SUMMARY_TABLE.get(kind)
+    if table is None:
+        raise _MalformedError(("verb",), f"no bounded form for the kind {kind!r}")
+    try:
+        _check_fields(bounded, table)
+        if kind == "rank":
+            parameters = summary.get("parameters")
+            partition_by = (
+                _partition_by(parameters) if isinstance(parameters, Mapping) else ()
+            )
+            _check_rank_blocks(bounded, frozenset(partition_by))
+    except _MalformedError as exc:
+        raise _MalformedError(
+            (BOUNDED_MEMBER, *exc.loc), exc.message, exc.code
+        ) from None
+
+
+def _check_fields(bounded: Mapping[str, Any], table: Sequence[FieldBound]) -> None:
+    """Refuse a field `table` does not state, and a list a rule cuts holding other
+    than the entries the rule gives for its count."""
+    stated = {bound.name for bound in table if bound.rule != "dropped"} | {
+        bound.count for bound in table if bound.count is not None
+    }
+    if undeclared := [name for name in bounded if name not in stated]:
+        raise _MalformedError(
+            (undeclared[0],),
+            "a bounded result states only the fields the table states",
+            "field_undeclared",
+        )
+    for bound in table:
+        if bound.rule == "object" and bound.name in bounded:
+            value = bounded[bound.name]
+            if not isinstance(value, Mapping):
+                raise _MalformedError((bound.name,), "the field is an object")
+            try:
+                _check_fields(value, bound.fields)
+            except _MalformedError as exc:
+                raise _MalformedError(
+                    (bound.name, *exc.loc), exc.message, exc.code
+                ) from None
+        elif (
+            bound.rule in _HELD_RULES
+            and bound.count is not None
+            and bound.cap is not None
+        ):
+            _check_held(bounded, bound.name, bound.count, bound.cap)
+        elif bound.rule == "key_periods" and bound.name in bounded:
+            _check_key_periods(bounded, bound)
+
+
+def _cut_list(value: object, loc: tuple[str | int, ...]) -> Sequence[Any]:
+    if not _is_list(value):
+        raise _MalformedError(loc, "a cut list is a JSON array", "list_cut_invalid")
+    return value
+
+
+def _count(value: object, loc: tuple[str | int, ...]) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise _MalformedError(
+            loc, "a count is an integer of at least 0", "list_cut_invalid"
+        )
+    return value
+
+
+def _period(value: object, loc: tuple[str | int, ...]) -> str:
+    if not isinstance(value, str):
+        raise _MalformedError(loc, "a time period is a string", "list_cut_invalid")
+    return value
+
+
+def _check_held(bounded: Mapping[str, Any], name: str, count: str, cap: int) -> None:
+    """Refuse `name` unless it is stated with `count` and holds `min(count, cap)`
+    entries."""
+    if name not in bounded and count not in bounded:
+        return
+    for member in (name, count):
+        if member not in bounded:
+            raise _MalformedError(
+                (member,),
+                f"{name} and {count} are stated together",
+                "list_cut_invalid",
+            )
+    listed = _cut_list(bounded[name], (name,))
+    whole = _count(bounded[count], (count,))
+    if len(listed) != min(whole, cap):
+        raise _MalformedError(
+            (name,),
+            f"{name} holds {len(listed)} entries, and a list of {whole} cut to {cap} "
+            f"holds {min(whole, cap)}",
+            "list_cut_invalid",
+        )
+
+
+def _key_token(key: object) -> str:
+    """A key as a hashable token: its JSON text."""
+    return json.dumps(key, sort_keys=True, default=str)
+
+
+def _check_key_periods(bounded: Mapping[str, Any], bound: FieldBound) -> None:
+    """Refuse a share_of's shares unless, keyed, they are those of `min(key_count,
+    LIST_CAP)` keys, each `min(count, PERIOD_CAP)` of its `key_share_counts` count, or,
+    un-keyed, `min(period_share_count, LIST_CAP)` of them."""
+    assert bound.count is not None
+    shares = _cut_list(bounded[bound.name], (bound.name,))
+    counts = _cut_list(bounded.get("key_share_counts", []), ("key_share_counts",))
+    if counts:
+        key_count = _count(bounded.get("key_count"), ("key_count",))
+        if len(counts) != min(key_count, LIST_CAP):
+            raise _MalformedError(
+                ("key_share_counts",),
+                f"key_share_counts names {len(counts)} keys of {key_count}",
+                "list_cut_invalid",
+            )
+        expected = 0
+        per_key: dict[str, int] = {}
+        for position, entry in enumerate(counts):
+            loc = ("key_share_counts", position, "count")
+            if not isinstance(entry, Mapping):
+                raise _MalformedError(loc[:2], "a key's share count is an object")
+            capped = min(_count(entry.get("count"), loc), PERIOD_CAP)
+            expected += capped
+            per_key[_key_token(entry.get("key"))] = capped
+        shown: dict[str, int] = {}
+        for share in shares:
+            token = _key_token(share.get("key") if isinstance(share, Mapping) else None)
+            shown[token] = shown.get(token, 0) + 1
+        if shown != {token: n for token, n in per_key.items() if n}:
+            raise _MalformedError(
+                (bound.name,),
+                f"{bound.name} holds each key's shares up to its key_share_counts "
+                f"count cut to {PERIOD_CAP}",
+                "list_cut_invalid",
+            )
+    else:
+        expected = min(_count(bounded.get(bound.count), (bound.count,)), LIST_CAP)
+    if len(shares) != expected:
+        raise _MalformedError(
+            (bound.name,),
+            f"{bound.name} holds {len(shares)} shares, and its rule gives {expected}",
+            "list_cut_invalid",
+        )
+
+
+def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> None:
+    """Refuse a rank's shown blocks unless each shows the ranks its rule gives: the
+    first `LIST_CAP` of its count, or, ranked within `within`, the first `LIST_CAP`
+    partitions and the ranks `preview_counts` gives each, and unless every shown rank
+    falls in a shown block."""
+    if "rank_blocks" not in bounded:
+        return
+    blocks = _cut_list(bounded["rank_blocks"], ("rank_blocks",))
+    ranks = _cut_list(bounded.get("entity_ranks", []), ("entity_ranks",))
+    per_period = bounded.get("per_period") is True
+    by_period: dict[object, list[int]] = {}
+    for position in range(len(ranks)):
+        period = (
+            _period(
+                _field(ranks, "entity_ranks", position, "time_period"),
+                ("entity_ranks", position, "time_period"),
+            )
+            if per_period
+            else None
+        )
+        by_period.setdefault(period, []).append(position)
+    shown = 0
+    for index, block in enumerate(blocks):
+        loc = ("rank_blocks", index)
+        if not isinstance(block, Mapping):
+            raise _MalformedError(loc, "a rank block is an object")
+        block_period = (
+            _period(block.get("time_period"), (*loc, "time_period"))
+            if per_period
+            else None
+        )
+        positions = by_period.get(block_period, [])
+        shown += len(positions)
+        stated = [name for name in _PARTITION_MEMBERS if name in block]
+        if not within:
+            if stated:
+                raise _MalformedError(
+                    (*loc, stated[0]),
+                    "a rank block of a call ranked within no partition states none",
+                    "partition_cut_invalid",
+                )
+            count = _count(block.get("count"), (*loc, "count"))
+            if len(positions) != min(count, LIST_CAP):
+                raise _MalformedError(
+                    loc,
+                    f"a rank block of {count} shows {len(positions)} ranks, not "
+                    f"{min(count, LIST_CAP)}",
+                    "list_cut_invalid",
+                )
+            continue
+        _check_partitions(block, loc)
+        _check_partition_ranks(ranks, positions, block, loc, within)
+    if shown != len(ranks):
+        raise _MalformedError(
+            ("entity_ranks",),
+            f"{len(ranks) - shown} shown ranks fall in no shown block",
+            "list_cut_invalid",
+        )
+
+
+def _check_partitions(block: Mapping[str, Any], loc: tuple[str | int, ...]) -> None:
+    """Refuse a partitioned block unless it shows its first `LIST_CAP` partitions and
+    names its first `LIST_CAP` omitted ones, the two adding to its partition count."""
+    for name in _PARTITION_MEMBERS:
+        if name not in block:
+            raise _MalformedError(
+                (*loc, name),
+                f"a rank block of a partitioned call states {name}",
+                "partition_cut_invalid",
+            )
+    partitions = _cut_list(block["partitions"], (*loc, "partitions"))
+    omitted = _cut_list(block["omitted_partitions"], (*loc, "omitted_partitions"))
+    total = _count(block["partition_count"], (*loc, "partition_count"))
+    omitted_count = _count(
+        block["omitted_partition_count"], (*loc, "omitted_partition_count")
+    )
+    if len(partitions) != min(total, LIST_CAP):
+        raise _MalformedError(
+            (*loc, "partitions"),
+            f"a rank block of {total} partitions shows {len(partitions)}, not "
+            f"{min(total, LIST_CAP)}",
+            "partition_cut_invalid",
+        )
+    if total != len(partitions) + omitted_count:
+        raise _MalformedError(
+            (*loc, "partition_count"),
+            f"partition_count is {total}, not the {len(partitions)} shown and "
+            f"{omitted_count} omitted",
+            "partition_cut_invalid",
+        )
+    if len(omitted) != min(omitted_count, LIST_CAP):
+        raise _MalformedError(
+            (*loc, "omitted_partitions"),
+            f"a rank block names {len(omitted)} of {omitted_count} omitted "
+            f"partitions, not {min(omitted_count, LIST_CAP)}",
+            "partition_cut_invalid",
+        )
+
+
+def _check_partition_ranks(
+    ranks: Sequence[Any],
+    positions: Sequence[int],
+    block: Mapping[str, Any],
+    loc: tuple[str | int, ...],
+    within: frozenset[str],
+) -> None:
+    """Refuse a partitioned block's shown ranks unless each falls in a partition it
+    shows and each partition shows the ranks `preview_counts` gives it."""
+    partitions = block["partitions"]
+    sizes: dict[KeyPairs, int] = {}
+    for index, partition in enumerate(partitions):
+        at = (*loc, "partitions", index)
+        if not isinstance(partition, Mapping):
+            raise _MalformedError(at, "a partition is an object")
+        key = _key(partition.get("key"), (*at, "key"))
+        sizes[key] = _count(partition.get("count"), (*at, "count"))
+    held: dict[KeyPairs, int] = {}
+    for position in positions:
+        key = tuple(
+            pair
+            for pair in _entry_key(ranks, "entity_ranks", position, "entity_key")
+            if pair[0] in within
+        )
+        if key not in sizes:
+            raise _MalformedError(
+                ("entity_ranks", position),
+                "a shown rank falls in no partition its block shows",
+                "partition_cut_invalid",
+            )
+        held[key] = held.get(key, 0) + 1
+    expected = preview_counts(list(sizes.values()), LIST_CAP)
+    for index, (key, wanted) in enumerate(zip(sizes, expected, strict=True)):
+        if held.get(key, 0) != wanted:
+            raise _MalformedError(
+                (*loc, "partitions", index),
+                f"a partition of {sizes[key]} shows {held.get(key, 0)} ranks, not the "
+                f"{wanted} a preview of {LIST_CAP} gives it",
+                "list_cut_invalid",
+            )
+
+
+def _check_exclusion_counts(exclusion_counts: object) -> None:
+    """Refuse a minimal envelope's `exclusion_counts` unless each entry states a
+    count of rows of at least 0, as the schema requires."""
+    if not _is_list(exclusion_counts):
+        raise _MalformedError(
+            ("exclusion_counts",),
+            "exclusion_counts is a JSON array",
+            "envelope_invalid",
+        )
+    for position, entry in enumerate(exclusion_counts):
+        loc = ("exclusion_counts", position, "rows")
+        try:
+            _row_count(entry.get("rows") if isinstance(entry, Mapping) else None, loc)
+        except _MalformedError as exc:
+            raise _MalformedError(exc.loc, exc.message, "envelope_invalid") from None
+
+
+def _check_minimal_warnings(warnings: Sequence[Any], warning_count: object) -> None:
+    """Refuse a minimal envelope's warnings unless they are the first `LIST_CAP` of
+    `warning_count`, each at most `WARNING_TEXT_CAP` characters."""
+    whole = _count(warning_count, ("warning_count",))
+    if len(warnings) != min(whole, LIST_CAP):
+        raise _MalformedError(
+            ("warnings",),
+            f"warnings holds {len(warnings)} of {whole}, not {min(whole, LIST_CAP)}",
+            "list_cut_invalid",
+        )
+    for position, warning in enumerate(warnings):
+        if not isinstance(warning, str) or len(warning) > WARNING_TEXT_CAP:
+            raise _MalformedError(
+                ("warnings", position),
+                f"a minimal warning is text of at most {WARNING_TEXT_CAP} characters",
+                "list_cut_invalid",
+            )

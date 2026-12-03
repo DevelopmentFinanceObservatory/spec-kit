@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "841c628784ff4ee682b7461d3552b8f8"
+          "x-dfo-trace-id": "c5d7b3fa423b4e048d0c219618f5f5d8"
         },
         "json": {
           "schema_version": 1,
@@ -42,27 +42,23 @@
             "entry_path": "raw_text",
             "raw_query": "ODA disbursements for health and for education from Germany to Kenya, and GDP of Kenya",
             "normalized_query": "ODA disbursements for health and for education from Germany to Kenya, and GDP of Kenya",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "ce82b4333bb88f069b6519a76b5685675cdbed9c",
-            "trace_id": "841c628784ff4ee682b7461d3552b8f8",
+            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
+            "trace_id": "c5d7b3fa423b4e048d0c219618f5f5d8",
             "warnings": [],
             "timing_ms": {
-              "total": 7823,
+              "total": 9,
               "by_step": {
                 "coverage": 0,
-                "extract": 1059,
-                "exclusion_read": 685,
-                "cache_lookup": 0
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2769,
-              "output_tokens": 193,
-              "cached_tokens": 0,
-              "jev_input_tokens": 26122,
-              "jev_output_tokens": 6124
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -72,33 +68,34 @@
               "variable_text": "ODA disbursements for health",
               "warnings": [],
               "timing_ms": {
-                "total": 6496,
+                "total": 6026,
                 "by_step": {
-                  "recall": 1997,
-                  "phase_resolve_places": 1,
+                  "recall": 763,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 1,
-                  "shape_probe_coverage": 6,
-                  "shape_probe": 164,
-                  "shape_groups": 247,
-                  "shape_labels": 39,
+                  "shape_arcs": 2,
+                  "shape_probe_coverage": 10,
+                  "shape_probe": 173,
+                  "shape_groups": 1287,
+                  "shape_labels": 29,
                   "shape_admission": 22,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 76,
-                  "shape_rank": 1,
-                  "shape": 614,
+                  "shape_denominators": 0,
+                  "shape_quantity": 372,
+                  "shape_rank": 64,
+                  "shape": 2243,
                   "phase_prune_and_rank": 0,
-                  "bind": 406,
-                  "phase_bind": 211,
-                  "phase_settle": 126,
-                  "phase_place_bindings": 59,
+                  "bind": 206,
+                  "phase_bind": 90,
+                  "phase_settle": 120,
+                  "phase_place_bindings": 46,
                   "phase_facet_requests": 0,
-                  "materialise": 1540,
-                  "phase_materialise": 207,
-                  "answer": 182,
-                  "options": 985,
-                  "phase_outcome": 168
+                  "phase_unit_hold_shape": 0,
+                  "materialise": 1393,
+                  "phase_materialise": 324,
+                  "answer": 210,
+                  "options": 473,
+                  "phase_outcome": 158
                 }
               },
               "restatement": {
@@ -381,6 +378,10 @@
                             "label": "medical service"
                           },
                           {
+                            "ref": "CRSPurposeCode12196",
+                            "label": "health statistics and data"
+                          },
+                          {
                             "ref": "CRSPurposeCode12220",
                             "label": "basic health care"
                           },
@@ -459,6 +460,10 @@
                           {
                             "ref": "CRSPurposeCode13081",
                             "label": "personnel development for population and reproductive health"
+                          },
+                          {
+                            "ref": "CRSPurposeCode13096",
+                            "label": "population statistics and data"
                           }
                         ]
                       },
@@ -630,6 +635,18 @@
                     ]
                   },
                   "facets": {
+                    "unit": {
+                      "basis": "fallback",
+                      "ref": "CurrencyUSD",
+                      "label": "US Dollar",
+                      "currency": "USD",
+                      "prices": [
+                        "current"
+                      ],
+                      "stated_prices": [
+                        "current"
+                      ]
+                    },
                     "provenance": {
                       "basis": "fallback",
                       "ref": "provenance/OECDCreditorReportingSystem",
@@ -644,18 +661,6 @@
                       },
                       "documentation": "/api/graph/documentation/provenance/OECDCreditorReportingSystem",
                       "account": "provider"
-                    },
-                    "unit": {
-                      "basis": "fallback",
-                      "ref": "CurrencyUSD",
-                      "label": "US Dollar",
-                      "currency": "USD",
-                      "prices": [
-                        "current"
-                      ],
-                      "stated_prices": [
-                        "current"
-                      ]
                     }
                   },
                   "slot_options": [
@@ -692,7 +697,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityB",
-                          "member_count": 1614,
+                          "member_count": 2319,
                           "served_rows": 25,
                           "served_rows_exact": true
                         },
@@ -706,7 +711,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityB",
-                          "member_count": 1337,
+                          "member_count": 1652,
                           "served_rows": 93,
                           "served_rows_exact": true
                         },
@@ -733,7 +738,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityC",
-                          "member_count": 7041,
+                          "member_count": 8552,
                           "served_rows": 173,
                           "served_rows_exact": true
                         },
@@ -760,7 +765,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityD",
-                          "member_count": 1600,
+                          "member_count": 1986,
                           "served_rows": 87,
                           "served_rows_exact": true
                         },
@@ -774,7 +779,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityD",
-                          "member_count": 980,
+                          "member_count": 1253,
                           "served_rows": 29,
                           "served_rows_exact": true
                         },
@@ -801,7 +806,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityE",
-                          "member_count": 819,
+                          "member_count": 842,
                           "served_rows": 19,
                           "served_rows_exact": true
                         },
@@ -815,7 +820,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityE",
-                          "member_count": 315,
+                          "member_count": 316,
                           "served_rows": 19,
                           "served_rows_exact": true
                         }
@@ -856,7 +861,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode998",
-                          "member_count": 255,
+                          "member_count": 344,
                           "served_rows": 71,
                           "served_rows_exact": true
                         },
@@ -870,7 +875,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode998",
-                          "member_count": 77,
+                          "member_count": 95,
                           "served_rows": 3,
                           "served_rows_exact": true
                         },
@@ -1324,7 +1329,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode930",
-                          "member_count": 57,
+                          "member_count": 66,
                           "served_rows": 6,
                           "served_rows_exact": true
                         },
@@ -1421,7 +1426,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSTypeOfFinance100",
-                          "member_count": 12745,
+                          "member_count": 16978,
                           "served_rows": 582,
                           "served_rows_exact": true
                         },
@@ -1448,7 +1453,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSTypeOfFinance420",
-                          "member_count": 4620,
+                          "member_count": 4760,
                           "served_rows": 11,
                           "served_rows_exact": true
                         }
@@ -1475,7 +1480,7 @@
                             "value_kind": "enum_value"
                           },
                           "relation": "root",
-                          "member_count": 14146,
+                          "member_count": 16879,
                           "served_rows": 593,
                           "served_rows_exact": true
                         }
@@ -1928,7 +1933,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_b1f3369f84d185f6",
+                    "capability_version": "cap_b1cb62bab89aac01",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -4116,7 +4121,7 @@
                         }
                       }
                     },
-                    "rule_version": "scope1:8fa547c2d7d0eaa55e822a30541be40b",
+                    "rule_version": "scope1:53882235e0394c954e2f07d945a163aa",
                     "entries": [],
                     "dropped_entries": [
                       {
@@ -4198,7 +4203,7 @@
                           },
                           {
                             "option_id": "measure_basis:grant_equivalent",
-                            "label": "grant equivalents (OECD headline), current USD",
+                            "label": "grant equivalents, current USD",
                             "binding": {
                               "kind": "shape",
                               "measured_property": "grantEquivalent",
@@ -4427,33 +4432,34 @@
                 }
               ],
               "timing_ms": {
-                "total": 5330,
+                "total": 5869,
                 "by_step": {
-                  "recall": 1996,
+                  "recall": 697,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 2,
-                  "shape_probe_coverage": 24,
-                  "shape_probe": 122,
-                  "shape_groups": 307,
-                  "shape_labels": 12,
-                  "shape_admission": 51,
+                  "shape_probe_coverage": 69,
+                  "shape_probe": 291,
+                  "shape_groups": 430,
+                  "shape_labels": 823,
+                  "shape_admission": 254,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 345,
-                  "shape_rank": 1,
-                  "shape": 913,
+                  "shape_quantity": 124,
+                  "shape_rank": 86,
+                  "shape": 2075,
                   "phase_prune_and_rank": 0,
-                  "bind": 402,
-                  "phase_bind": 116,
-                  "phase_settle": 212,
-                  "phase_place_bindings": 59,
-                  "phase_facet_requests": 1,
-                  "materialise": 714,
-                  "phase_materialise": 213,
-                  "answer": 46,
-                  "options": 212,
-                  "phase_outcome": 446
+                  "bind": 645,
+                  "phase_bind": 93,
+                  "phase_settle": 198,
+                  "phase_place_bindings": 54,
+                  "phase_facet_requests": 0,
+                  "phase_unit_hold_shape": 0,
+                  "materialise": 726,
+                  "phase_materialise": 288,
+                  "answer": 425,
+                  "options": 380,
+                  "phase_outcome": 288
                 }
               },
               "restatement": {
@@ -4736,6 +4742,10 @@
                             "label": "medical service"
                           },
                           {
+                            "ref": "CRSPurposeCode12196",
+                            "label": "health statistics and data"
+                          },
+                          {
                             "ref": "CRSPurposeCode12220",
                             "label": "basic health care"
                           },
@@ -4814,6 +4824,10 @@
                           {
                             "ref": "CRSPurposeCode13081",
                             "label": "personnel development for population and reproductive health"
+                          },
+                          {
+                            "ref": "CRSPurposeCode13096",
+                            "label": "population statistics and data"
                           }
                         ]
                       },
@@ -4985,6 +4999,18 @@
                     ]
                   },
                   "facets": {
+                    "unit": {
+                      "basis": "fallback",
+                      "ref": "CurrencyUSD",
+                      "label": "US Dollar",
+                      "currency": "USD",
+                      "prices": [
+                        "current"
+                      ],
+                      "stated_prices": [
+                        "current"
+                      ]
+                    },
                     "provenance": {
                       "basis": "fallback",
                       "ref": "provenance/OECDCreditorReportingSystem",
@@ -4999,18 +5025,6 @@
                       },
                       "documentation": "/api/graph/documentation/provenance/OECDCreditorReportingSystem",
                       "account": "provider"
-                    },
-                    "unit": {
-                      "basis": "fallback",
-                      "ref": "CurrencyUSD",
-                      "label": "US Dollar",
-                      "currency": "USD",
-                      "prices": [
-                        "current"
-                      ],
-                      "stated_prices": [
-                        "current"
-                      ]
                     }
                   },
                   "slot_options": [
@@ -5047,7 +5061,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityB",
-                          "member_count": 1614,
+                          "member_count": 2319,
                           "served_rows": 25,
                           "served_rows_exact": true
                         },
@@ -5061,7 +5075,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityB",
-                          "member_count": 1337,
+                          "member_count": 1652,
                           "served_rows": 93,
                           "served_rows_exact": true
                         },
@@ -5088,7 +5102,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityC",
-                          "member_count": 7041,
+                          "member_count": 8552,
                           "served_rows": 173,
                           "served_rows_exact": true
                         },
@@ -5115,7 +5129,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityD",
-                          "member_count": 1600,
+                          "member_count": 1986,
                           "served_rows": 87,
                           "served_rows_exact": true
                         },
@@ -5129,7 +5143,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityD",
-                          "member_count": 980,
+                          "member_count": 1253,
                           "served_rows": 29,
                           "served_rows_exact": true
                         },
@@ -5156,7 +5170,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityE",
-                          "member_count": 819,
+                          "member_count": 842,
                           "served_rows": 19,
                           "served_rows_exact": true
                         },
@@ -5170,7 +5184,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSCooperationModalityE",
-                          "member_count": 315,
+                          "member_count": 316,
                           "served_rows": 19,
                           "served_rows_exact": true
                         }
@@ -5211,7 +5225,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode998",
-                          "member_count": 255,
+                          "member_count": 344,
                           "served_rows": 71,
                           "served_rows_exact": true
                         },
@@ -5225,7 +5239,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode998",
-                          "member_count": 77,
+                          "member_count": 95,
                           "served_rows": 3,
                           "served_rows_exact": true
                         },
@@ -5679,7 +5693,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSPurposeCode930",
-                          "member_count": 57,
+                          "member_count": 66,
                           "served_rows": 6,
                           "served_rows_exact": true
                         },
@@ -5776,7 +5790,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSTypeOfFinance100",
-                          "member_count": 12745,
+                          "member_count": 16978,
                           "served_rows": 582,
                           "served_rows_exact": true
                         },
@@ -5803,7 +5817,7 @@
                           },
                           "relation": "child",
                           "parent": "CRSTypeOfFinance420",
-                          "member_count": 4620,
+                          "member_count": 4760,
                           "served_rows": 11,
                           "served_rows_exact": true
                         }
@@ -5830,7 +5844,7 @@
                             "value_kind": "enum_value"
                           },
                           "relation": "root",
-                          "member_count": 14146,
+                          "member_count": 16879,
                           "served_rows": 593,
                           "served_rows_exact": true
                         }
@@ -6283,7 +6297,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_b1f3369f84d185f6",
+                    "capability_version": "cap_b1cb62bab89aac01",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -8471,7 +8485,7 @@
                         }
                       }
                     },
-                    "rule_version": "scope1:8fa547c2d7d0eaa55e822a30541be40b",
+                    "rule_version": "scope1:53882235e0394c954e2f07d945a163aa",
                     "entries": [],
                     "dropped_entries": [
                       {
@@ -8553,7 +8567,7 @@
                           },
                           {
                             "option_id": "measure_basis:grant_equivalent",
-                            "label": "grant equivalents (OECD headline), current USD",
+                            "label": "grant equivalents, current USD",
                             "binding": {
                               "kind": "shape",
                               "measured_property": "grantEquivalent",
@@ -8782,33 +8796,34 @@
                 }
               ],
               "timing_ms": {
-                "total": 4198,
+                "total": 5395,
                 "by_step": {
-                  "recall": 732,
+                  "recall": 669,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 6,
-                  "shape_probe_coverage": 3,
-                  "shape_probe": 276,
-                  "shape_groups": 952,
-                  "shape_labels": 11,
-                  "shape_admission": 18,
+                  "shape_arcs": 3,
+                  "shape_probe_coverage": 5,
+                  "shape_probe": 109,
+                  "shape_groups": 200,
+                  "shape_labels": 16,
+                  "shape_admission": 892,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 73,
-                  "shape_rank": 8,
-                  "shape": 1390,
+                  "shape_denominators": 38,
+                  "shape_quantity": 217,
+                  "shape_rank": 225,
+                  "shape": 1812,
                   "phase_prune_and_rank": 0,
-                  "bind": 257,
-                  "phase_bind": 74,
-                  "phase_settle": 16,
-                  "phase_place_bindings": 577,
+                  "bind": 117,
+                  "phase_bind": 16,
+                  "phase_settle": 12,
+                  "phase_place_bindings": 1138,
                   "phase_facet_requests": 0,
-                  "materialise": 87,
-                  "phase_materialise": 18,
-                  "answer": 225,
-                  "options": 138,
-                  "phase_outcome": 684
+                  "phase_unit_hold_shape": 0,
+                  "materialise": 120,
+                  "phase_materialise": 53,
+                  "answer": 408,
+                  "options": 131,
+                  "phase_outcome": 919
                 }
               },
               "restatement": {
@@ -10185,7 +10200,7 @@
                       }
                     ],
                     "query_qualifiers": [],
-                    "capability_version": "cap_b1f3369f84d185f6",
+                    "capability_version": "cap_b1cb62bab89aac01",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": [
@@ -10451,7 +10466,18 @@
                           "data_date_range": {
                             "start": "1980",
                             "end": "2025"
-                          }
+                          },
+                          "source_codes": [
+                            {
+                              "provenance": "provenance/IMFWorldEconomicOutlook",
+                              "code": "NGDP"
+                            },
+                            {
+                              "provenance": "provenance/IMFWorldEconomicOutlook",
+                              "code": "NGDPD",
+                              "exact": true
+                            }
+                          ]
                         },
                         "entities": [
                           {
@@ -10478,6 +10504,17 @@
                             {
                               "label": "variables",
                               "count": 1
+                            }
+                          ],
+                          "held_back": [
+                            {
+                              "kind": "projected",
+                              "served": false,
+                              "source": "provenance/IMFWorldEconomicOutlook",
+                              "source_name": "IMF World Economic Outlook (WEO)",
+                              "start_year": 2026,
+                              "end_year": 2031,
+                              "reported_share": null
                             }
                           ]
                         },
@@ -10700,7 +10737,7 @@
                             }
                           ],
                           "query_qualifiers": [],
-                          "capability_version": "cap_b1f3369f84d185f6",
+                          "capability_version": "cap_b1cb62bab89aac01",
                           "default_reading": {
                             "applied": true,
                             "removed_stat_vars": [
@@ -12746,6 +12783,46 @@
                             "population_type": "EconomicActivity",
                             "measured_property": "amount",
                             "stat_type": "growthRate"
+                          },
+                          "slots": [
+                            {
+                              "property": "activitySource",
+                              "binding": {
+                                "state": "value",
+                                "ref": "GrossDomesticProduction"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "all"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "stat_var": {
+                        "ref": "RealValue_Amount_EconomicActivity_GrossDomesticProduction_AsAFractionOf_Annual_Amount_Emissions_CarbonDioxide",
+                        "label": "Production-based CO2 productivity, GDP per unit of energy-related CO2 emissions"
+                      },
+                      "definition": {
+                        "schema_version": 1,
+                        "spec_id": "spec_e4eae88ca3af4af4c286de95b2415e63",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "EconomicActivity",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "RealValue",
+                            "measurement_denominator": {
+                              "ref": "Annual_Amount_Emissions_CarbonDioxide"
+                            }
                           },
                           "slots": [
                             {

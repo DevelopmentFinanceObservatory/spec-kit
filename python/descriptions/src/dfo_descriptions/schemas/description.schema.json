@@ -332,6 +332,20 @@
     "title": {
       "$ref": "steps.schema.json#/$defs/text"
     },
+    "lead": {
+      "description": "One plain sentence stating the drawn frame's latest reported figure: the measure, the series, the value in words and the period. `null`, like an absent member, when the frame has no reported value, and for a note. A card drawn from a computed version names its figure by what its steps say its values are, and its lead is `null`, with `lead` in `gaps`, when its steps name none. Composed for each rendered frame, so a live card's lead follows its frame.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "$ref": "steps.schema.json#/$defs/one_line"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "about": {
       "$ref": "#/$defs/about"
     },
@@ -1280,7 +1294,7 @@
       }
     },
     "caveat": {
-      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks.",
+      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out or summed the rows of several reporting organisations, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks. A `reporters_summed` caveat names the step whose values add the rows of two or more reporting organisations of a dataset whose members report overlapping accounts, the step's `reporters_summed`. A `reporters_combined` caveat applies to the whole frame, which sets the figures of two or more such reporting organisations side by side with no value adding two of them, so it names no series, entities, periods or step, and its `count` counts them.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1307,6 +1321,16 @@
           "required": [
             "step"
           ]
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "reporters_combined"
+            }
+          },
+          "required": [
+            "kind"
+          ]
         }
       ],
       "properties": {
@@ -1315,7 +1339,9 @@
             "estimated",
             "provisional",
             "break_in_series",
-            "coverage_gap"
+            "coverage_gap",
+            "reporters_summed",
+            "reporters_combined"
           ]
         },
         "series": {
@@ -1346,7 +1372,7 @@
           "$ref": "steps.schema.json#/$defs/step_id"
         },
         "count": {
-          "description": "How many values or entities it applies to, when more than the references name.",
+          "description": "On `reporters_combined`, how many reporting organisations the rows set side by side, at least 2: a version's rows, or the rows a card draws. On every other kind, how many values or entities it applies to, when more than the references name.",
           "$ref": "steps.schema.json#/$defs/count"
         },
         "text": {
@@ -1355,7 +1381,52 @@
           "maxLength": 8192,
           "pattern": "\\S"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reporters_summed"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "step"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "reporters_combined"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "count"
+            ],
+            "properties": {
+              "count": {
+                "minimum": 2
+              },
+              "series": false,
+              "entities": false,
+              "periods": false,
+              "step": false
+            }
+          }
+        }
+      ]
     }
   }
 }

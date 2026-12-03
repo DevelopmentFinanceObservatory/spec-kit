@@ -11,7 +11,9 @@ or a client replays it.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -32,6 +34,14 @@ _NOT_ROLES = frozenset(
     }
 )
 _PERCENT = "Percent"
+_RELATIVE_CHANGE = "RelativeChange"
+# The kind of each typed unit ref, from the canonical unit registry.
+_UNIT_KINDS = {
+    row["ref"]: row["kind"]
+    for row in json.loads(
+        (Path(__file__).resolve().parents[3] / "registries" / "units.json").read_text()
+    )["units"]
+}
 
 
 class RuleError(Exception):
@@ -143,7 +153,8 @@ def _paired(
 
 
 def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each member's change over the window. Two rows of one member in one
+    """Each member's change over the window, a relative one a fraction of its start under
+    `RelativeChange`, an absolute one in the input's unit. Two rows of one member in one
     period of the window refuse with `role_ambiguous`. A member is left out
     without a value at both ends (`endpoint_missing`), for a relative change
     with a zero or sign-crossing base (`zero_or_sign_crossing_base`), and
@@ -178,7 +189,7 @@ def _growth(vector: dict[str, Any]) -> list[dict[str, Any]]:
                 **dict(zip(by, key, strict=True)),
                 "time_period": f"{start}/{end}",
                 "value": change,
-                "unit": None if relative else first["unit"],
+                "unit": _RELATIVE_CHANGE if relative else first["unit"],
             }
         )
     return rows
@@ -207,6 +218,12 @@ def operation_output(vector: dict[str, Any]) -> list[dict[str, Any]]:
     verb, arguments = vector["verb"], vector["arguments"]
     if verb == "growth":
         return _growth(vector)
+    if verb == "share_of" and any(
+        isinstance(unit := row.get("unit"), str)
+        and _UNIT_KINDS.get(unit.removeprefix("dcid:")) == "relative_change"
+        for row in (*vector["data"], *vector.get("other", ()))
+    ):
+        raise RuleError("quotient_of_side_unit_unsupported")
     if verb == "share_of" and "other" not in vector:
         return _share_across(vector)
     on = arguments["on"]
@@ -275,6 +292,23 @@ def _slots(cards: list[str], held: list[str | None]) -> list[str | None]:
     return [cards[i] if i < len(cards) else None for i in range(count)]
 
 
+# The request body's limit on cards, checked before anything about the share.
+_REQUEST_MAX_CARDS = 24
+
+
+def _card_count_fits(kind: str, cards: list[str]) -> bool:
+    return kind != "card" or len(cards) == 1
+
+
+def _kind(step: dict[str, Any]) -> str:
+    # A creation without a kind is a card share for one card and a canvas for more.
+    # A tokenless import with several cards is a canvas whatever kind it names.
+    several = len(step["cards"]) > 1
+    if step.get("tokenless", False) and several:
+        return "canvas"
+    return step.get("kind", "canvas" if several else "card")
+
+
 def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
     token = step.get("write_token")
     if token is None:
@@ -285,6 +319,7 @@ def _check_token(share: dict[str, Any], step: dict[str, Any]) -> None:
 
 def _state(share: dict[str, Any]) -> dict[str, Any]:
     return {
+        "kind": share["kind"],
         "latest": share["latest"],
         "slots": [
             {"slot": number, "card": card}
@@ -295,27 +330,55 @@ def _state(share: dict[str, Any]) -> dict[str, Any]:
 
 def publish(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     shares: dict[str, dict[str, Any]] = {}
+    taken_down: set[str] = set()
     outcomes: list[dict[str, Any]] = []
     for step in steps:
         op = step["op"]
+        tokenless = op == "share" and step.get("tokenless", False)
+        if not tokenless and len(step.get("cards", [])) > _REQUEST_MAX_CARDS:
+            outcomes.append({"error": "request_invalid"})
+            continue
         if op == "share":
+            kind = _kind(step)
+            if not tokenless and not _card_count_fits(kind, step["cards"]):
+                outcomes.append({"error": "request_invalid"})
+                continue
+            taken_down.discard(step["share"])
             share = shares[step["share"]] = {
+                "kind": kind,
                 "latest": step["latest"],
-                "has_token": not step.get("tokenless", False),
+                "has_token": not tokenless,
                 "slots": _slots(step["cards"], []),
             }
             outcomes.append({"share": _state(share)})
             continue
-        share = shares[step["share"]]
+        share = shares.get(step["share"])
+        if share is None:
+            # A share taken down answers a repeated delete by its token's holder.
+            if (
+                op == "unshare"
+                and step["share"] in taken_down
+                and step.get("write_token") == "held"
+            ):
+                outcomes.append({"removed": True})
+            else:
+                outcomes.append({"error": "not_found"})
+            continue
         try:
             if op in ("replace", "unshare"):
                 _check_token(share, step)
             if op == "replace":
                 if not share["latest"]:
                     raise RuleError("share_not_replaceable")
+                # A live card share replaced with several cards becomes a canvas.
+                if share["kind"] == "card" and len(step["cards"]) > 1:
+                    share["kind"] = "canvas"
+                if not _card_count_fits(share["kind"], step["cards"]):
+                    raise RuleError("request_invalid")
                 share["slots"] = _slots(step["cards"], share["slots"])
             if op == "unshare":
                 del shares[step["share"]]
+                taken_down.add(step["share"])
                 outcomes.append({"removed": True})
                 continue
         except RuleError as error:

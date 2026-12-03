@@ -632,6 +632,10 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"
@@ -1988,7 +1992,7 @@
     {
       "code": "frame_expired",
       "classification": "refusal",
-      "definition": "The frame a reference names was held and has aged out, and the server can still tell that it was.",
+      "definition": "The frame a reference names was held and has aged out, and the server can still tell that it was. On a share slot read, the slot's current card served the frame and the frame is past the share route's retention, so the share route refuses it. A dataset file read can renew the frame's rows while their stored bytes exist; a share client takes the newest version the slot serves.",
       "owning_contract": "mcp",
       "owner": "platform",
       "introduced_in": "v1",
@@ -1996,6 +2000,11 @@
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        },
+        {
+          "endpoint": "presentation.shares",
+          "channel": "problem_details",
+          "http_status": 410
         }
       ],
       "lifecycle": "active"
@@ -2042,6 +2051,22 @@
           "endpoint": "datasets.refresh",
           "channel": "problem_details",
           "http_status": 422
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "frame_not_served",
+      "classification": "refusal",
+      "definition": "A share slot read names a frame, a spec_id and content_version, that the slot's history never recorded for the card the slot holds now (its component id and revision). A frame recorded for a card that a replace took out of the slot answers this code.",
+      "owning_contract": "presentation",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "presentation.shares",
+          "channel": "problem_details",
+          "http_status": 404
         }
       ],
       "lifecycle": "active"
@@ -4179,6 +4204,26 @@
       "lifecycle": "active"
     },
     {
+      "code": "recipe_frozen",
+      "classification": "refusal",
+      "definition": "The stored recipe the request names can never be replayed: the owner accepted it as frozen, or its body or roots cannot be read. The refusal is permanent, so a client does not retry, and a card drawn from the frame keeps the frame it last drew.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "recipe_not_declared",
       "classification": "refusal",
       "definition": "No declared conversion recipe satisfies the requested unit natively.",
@@ -4260,6 +4305,26 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 404
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "recipe_not_migrated",
+      "classification": "refusal",
+      "definition": "The stored recipe the request names has a body at schema_version 1, which the migration sweep has not yet rewritten to the canonical form, version 2, so it cannot be replayed. A retry succeeds once the sweep rewrites the recipe.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"
@@ -4372,6 +4437,68 @@
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "reporters_combined",
+      "classification": "warning",
+      "definition": "The frame sets figures from two or more reporting organisations side by side whose accounts overlap, so money one organisation passes to another can appear in the figures of both, and adding the figures together can count it twice.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.mint",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.definition",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.options",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.snapshot",
+          "channel": "manifest_warning"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "reporters_summed",
+      "classification": "warning",
+      "definition": "The figure sums transactions that several reporting organisations each report, so money one organisation disburses to another can be counted again when the second reports spending it.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.mint",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.definition",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.analysis",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.options",
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.snapshot",
+          "channel": "manifest_warning"
         }
       ],
       "lifecycle": "active"
@@ -6262,6 +6389,10 @@
           "endpoint": "datasets.analysis",
           "channel": "problem_details",
           "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
         }
       ],
       "lifecycle": "active"
