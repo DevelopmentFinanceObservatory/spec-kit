@@ -4330,26 +4330,6 @@
       "lifecycle": "active"
     },
     {
-      "code": "recipe_outdated",
-      "classification": "refusal",
-      "definition": "The stored recipe the request computes again saves a threshold on value over a verb's output recorded on a scale the verb has since left, such as a filter of value >= 0.30 over a growth recorded as a fraction, so it would keep other rows now. A recipe whose saved parameters read no rescaled value, such as a growth alone, a rank by order or a threshold over a share, computes at the current scale. The refusal's fix names those verbs. Building the frame again from its question gives a recipe recorded at the current scale, which computes.",
-      "owning_contract": "datasets",
-      "owner": "platform",
-      "introduced_in": "v1",
-      "mappings": [
-        {
-          "endpoint": "datasets.analysis",
-          "channel": "problem_details",
-          "http_status": 422
-        },
-        {
-          "endpoint": "mcp.tools",
-          "channel": "mcp_refusal"
-        }
-      ],
-      "lifecycle": "active"
-    },
-    {
       "code": "redundant_binding_dropped",
       "classification": "warning",
       "definition": "A drafted slot binding was dropped as a redundant, never-mentioned spelling of an axis the family can already answer under its other spelling, so the query is not refused for an axis it never actually named.",

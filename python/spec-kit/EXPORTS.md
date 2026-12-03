@@ -330,14 +330,7 @@ stability = "provisional"
 reason = "bundled-data"
 
 [[export]]
-name = "PercentChange"
-module = "dfo_spec_kit.units"
-kind = "model"
-stability = "provisional"
-reason = "bundled-data"
-
-[[export]]
-name = "PercentagePoints"
+name = "RelativeChange"
 module = "dfo_spec_kit.units"
 kind = "model"
 stability = "provisional"
