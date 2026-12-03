@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-    "recorded_at": "2026-12-03T17:25:22Z"
+    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+    "recorded_at": "2026-12-03T22:01:07Z"
   },
   "call": [
     {
@@ -45,7 +45,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "c648bedab42447ac85d77040657999f4"
+          "x-dfo-trace-id": "980860d3042f43ddac35596931cc976f"
         },
         "json": {
           "schema_version": 1,
@@ -53,23 +53,28 @@
             "entry_path": "raw_text",
             "raw_query": "ODA to Kenya in 2022",
             "normalized_query": "ODA to Kenya in 2022",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "c648bedab42447ac85d77040657999f4",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "980860d3042f43ddac35596931cc976f",
             "warnings": [],
             "timing_ms": {
-              "total": 5,
+              "total": 3337,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 1
+                "extract": 1175,
+                "exclusion_read": 666,
+                "sources": 93,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cached_tokens": 0
+              "input_tokens": 2947,
+              "output_tokens": 165,
+              "cached_tokens": 0,
+              "jev_input_tokens": 8755,
+              "jev_output_tokens": 1751
             },
             "timed_out": false
           },
@@ -79,36 +84,36 @@
               "variable_text": "ODA",
               "warnings": [],
               "timing_ms": {
-                "total": 8508,
+                "total": 2154,
                 "by_step": {
-                  "recall": 1906,
+                  "recall": 3,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 13,
-                  "shape_probe": 28,
-                  "shape_groups": 491,
-                  "shape_labels": 0,
-                  "shape_admission": 974,
+                  "shape_probe_coverage": 1,
+                  "shape_probe": 92,
+                  "shape_groups": 139,
+                  "shape_labels": 1,
+                  "shape_admission": 1,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 28,
-                  "shape_quantity": 175,
-                  "shape_rank": 640,
-                  "shape": 3089,
+                  "shape_denominators": 0,
+                  "shape_quantity": 0,
+                  "shape_rank": 537,
+                  "shape": 856,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 1119,
-                  "bind": 753,
-                  "phase_bind": 151,
-                  "phase_settle": 270,
-                  "phase_place_bindings": 711,
+                  "jev_bind": 89,
+                  "bind": 427,
+                  "phase_bind": 161,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 292,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 122,
-                  "phase_materialise": 4,
-                  "answer": 30,
-                  "options": 68,
-                  "phase_outcome": 283,
-                  "composite_plans": 2
+                  "materialise": 29,
+                  "phase_materialise": 24,
+                  "answer": 17,
+                  "options": 44,
+                  "phase_outcome": 203,
+                  "composite_plans": 1
                 }
               },
               "restatement": {
@@ -4656,7 +4661,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "dc1a243c409741769d9b1b6cad046024"
+          "x-dfo-trace-id": "5e40efb1866d46e98b78541686ff97f8"
         },
         "json": {
           "schema_version": 1,
@@ -4666,14 +4671,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "dc1a243c409741769d9b1b6cad046024",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "5e40efb1866d46e98b78541686ff97f8",
             "warnings": [],
             "timing_ms": {
-              "total": 2739,
+              "total": 3305,
               "by_step": {
-                "coverage": 0,
-                "sources": 82
+                "coverage": 1,
+                "sources": 80
               }
             },
             "timed_out": false
@@ -4693,39 +4698,39 @@
                 }
               ],
               "timing_ms": {
-                "total": 2116,
+                "total": 3223,
                 "by_step": {
-                  "validate": 10,
+                  "validate": 8,
                   "phase_validate": 0,
-                  "walk": 3,
-                  "reread_arcs": 65,
-                  "phase_reread_arcs": 0,
-                  "detect_edits": 8,
+                  "walk": 4,
+                  "reread_arcs": 716,
+                  "phase_reread_arcs": 1,
+                  "detect_edits": 7,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 82,
+                  "shape": 143,
                   "phase_build_shape": 0,
-                  "bind": 11,
+                  "bind": 10,
                   "phase_build_bindings": 0,
-                  "where_places": 9,
+                  "where_places": 6,
                   "phase_where_places": 0,
-                  "materialise": 720,
+                  "materialise": 1113,
                   "phase_materialise": 1,
-                  "ground_related": 14,
+                  "ground_related": 15,
                   "ground_units": 0,
-                  "ground_facets": 80,
+                  "ground_facets": 83,
                   "ground_convert": 0,
-                  "answer": 163,
-                  "ground_gates": 67,
-                  "phase_ground_build": 796,
+                  "answer": 145,
+                  "ground_gates": 85,
+                  "phase_ground_build": 800,
                   "finalize_preview": 0,
-                  "options": 82,
+                  "options": 80,
                   "finalize_related": 0,
                   "finalize_wholes": 1,
-                  "finalize_relaunch": 1,
-                  "phase_finalize": 2,
-                  "served_entry": 1
+                  "finalize_relaunch": 2,
+                  "phase_finalize": 3,
+                  "served_entry": 0
                 }
               },
               "entity_refs": [],
@@ -11806,7 +11811,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "50218a9fa363481cbe21cfb16b2fb037"
+          "x-dfo-trace-id": "ebf3bc70bc9040bb9327009415b0aad8"
         },
         "json": {
           "schema_version": 1,
@@ -11817,17 +11822,17 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "50218a9fa363481cbe21cfb16b2fb037",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "ebf3bc70bc9040bb9327009415b0aad8",
             "warnings": [],
             "timing_ms": {
-              "total": 8509,
+              "total": 9032,
               "by_step": {
                 "coverage": 0,
-                "extract": 950,
-                "exclusion_read": 653,
-                "sources": 294,
-                "cache_lookup": 1
+                "extract": 907,
+                "exclusion_read": 758,
+                "sources": 272,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
@@ -11854,35 +11859,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 7521,
+                "total": 7923,
                 "by_step": {
-                  "recall": 950,
-                  "phase_resolve_places": 0,
+                  "recall": 230,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
                   "shape_arcs": 3,
-                  "shape_probe_coverage": 3,
-                  "shape_probe": 128,
-                  "shape_groups": 113,
+                  "shape_probe_coverage": 1,
+                  "shape_probe": 164,
+                  "shape_groups": 134,
                   "shape_labels": 1,
-                  "shape_admission": 2,
+                  "shape_admission": 5,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 0,
-                  "shape_rank": 125,
-                  "shape": 630,
+                  "shape_quantity": 1,
+                  "shape_rank": 153,
+                  "shape": 1491,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 801,
-                  "bind": 26,
-                  "phase_bind": 164,
-                  "phase_settle": 145,
-                  "phase_place_bindings": 64,
+                  "jev_bind": 296,
+                  "bind": 27,
+                  "phase_bind": 129,
+                  "phase_settle": 372,
+                  "phase_place_bindings": 39,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 2212,
-                  "phase_materialise": 254,
-                  "answer": 351,
-                  "options": 1231,
-                  "phase_outcome": 693
+                  "materialise": 2830,
+                  "phase_materialise": 223,
+                  "answer": 845,
+                  "options": 713,
+                  "phase_outcome": 727
                 }
               },
               "restatement": {
@@ -19632,36 +19637,36 @@
                 }
               ],
               "timing_ms": {
-                "total": 4564,
+                "total": 5263,
                 "by_step": {
-                  "recall": 7,
+                  "recall": 259,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 3,
-                  "shape_probe_coverage": 2,
-                  "shape_probe": 136,
-                  "shape_groups": 95,
+                  "shape_arcs": 2,
+                  "shape_probe_coverage": 6,
+                  "shape_probe": 75,
+                  "shape_groups": 103,
                   "shape_labels": 1,
-                  "shape_admission": 1,
+                  "shape_admission": 13,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 0,
-                  "shape_rank": 167,
-                  "shape": 745,
+                  "shape_denominators": 17,
+                  "shape_quantity": 6,
+                  "shape_rank": 137,
+                  "shape": 1101,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 104,
-                  "bind": 748,
-                  "phase_bind": 167,
-                  "phase_settle": 7,
-                  "phase_place_bindings": 789,
+                  "jev_bind": 323,
+                  "bind": 712,
+                  "phase_bind": 190,
+                  "phase_settle": 542,
+                  "phase_place_bindings": 1316,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 1314,
-                  "phase_materialise": 6,
-                  "answer": 45,
-                  "options": 102,
-                  "phase_outcome": 529,
-                  "composite_plans": 1
+                  "materialise": 121,
+                  "phase_materialise": 4,
+                  "answer": 106,
+                  "options": 121,
+                  "phase_outcome": 466,
+                  "composite_plans": 2
                 }
               },
               "entity_refs": [],
@@ -24498,7 +24503,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "a99e8193666f4fb29d0777a9f87f3d3b"
+          "x-dfo-trace-id": "41d34ba79b484896bc2e8d2c73731556"
         },
         "json": {
           "schema_version": 1,
@@ -24508,14 +24513,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "a99e8193666f4fb29d0777a9f87f3d3b",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "41d34ba79b484896bc2e8d2c73731556",
             "warnings": [],
             "timing_ms": {
-              "total": 455,
+              "total": 456,
               "by_step": {
                 "coverage": 0,
-                "sources": 286
+                "sources": 330
               }
             },
             "timed_out": false
@@ -24546,11 +24551,11 @@
                 }
               ],
               "timing_ms": {
-                "total": 372,
+                "total": 396,
                 "by_step": {
                   "validate": 1,
                   "phase_validate": 0,
-                  "walk": 0,
+                  "walk": 22,
                   "reread_arcs": 0,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
@@ -24563,24 +24568,24 @@
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 35,
-                  "phase_materialise": 0,
-                  "ground_related": 1,
+                  "materialise": 49,
+                  "phase_materialise": 1,
+                  "ground_related": 8,
                   "ground_units": 0,
-                  "ground_facets": 5,
+                  "ground_facets": 17,
                   "ground_convert": 0,
-                  "answer": 12,
-                  "ground_gates": 4,
-                  "phase_ground_build": 295,
+                  "answer": 11,
+                  "ground_gates": 31,
+                  "phase_ground_build": 233,
                   "finalize_preview": 0,
-                  "options": 6,
+                  "options": 4,
                   "finalize_related": 0,
-                  "finalize_wholes": 4,
+                  "finalize_wholes": 2,
                   "finalize_relaunch": 0,
-                  "phase_finalize": 1,
-                  "served_entry": 1,
+                  "phase_finalize": 0,
+                  "served_entry": 0,
                   "as_composite": 0,
-                  "composite_plans": 6
+                  "composite_plans": 16
                 }
               },
               "entity_refs": [],
@@ -29326,7 +29331,7 @@
                 }
               ],
               "timing_ms": {
-                "total": 237,
+                "total": 336,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
@@ -29341,26 +29346,26 @@
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
-                  "where_places": 1,
+                  "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 43,
+                  "materialise": 85,
                   "phase_materialise": 0,
                   "ground_related": 0,
-                  "ground_units": 0,
+                  "ground_units": 1,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 41,
-                  "ground_gates": 4,
-                  "phase_ground_build": 129,
+                  "answer": 12,
+                  "ground_gates": 3,
+                  "phase_ground_build": 128,
                   "finalize_preview": 0,
-                  "options": 5,
+                  "options": 8,
                   "finalize_related": 0,
-                  "finalize_wholes": 1,
+                  "finalize_wholes": 0,
                   "finalize_relaunch": 0,
                   "phase_finalize": 0,
                   "served_entry": 0,
                   "as_composite": 0,
-                  "composite_plans": 12
+                  "composite_plans": 98
                 }
               },
               "entity_refs": [],
