@@ -161,7 +161,7 @@ PACKAGE_DIR = REPO_ROOT / "python" / "client-contract" / "src" / "dfo_client_con
 REGISTRY_PATH = REPO_ROOT / "registries" / "codes.json"
 # The bytes `scenarios/` may hold, records and body files together. Each test
 # of this module copies the whole package, so the budget bounds their disk use.
-SCENARIOS_BUDGET = 18_000_000
+SCENARIOS_BUDGET = 19_000_000
 
 _OPENAPI_URI = "urn:dfo-client-contract:served-openapi"
 _ACTION_CHANNELS = {"problem_details", "no_data_reason"}
@@ -1469,12 +1469,14 @@ def choice_input(answer: Answer, choice: Choice) -> dict[str, Any]:
 
 def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any]:
     """One part's dataset_resubmit entry. The chosen candidate posts its
-    identity and the chosen option its one parsed part. Otherwise a definite
-    part posts its spec's identity, a candidates part its candidate set in the
-    server's order with its ordering and truncated echoed, and any other part
-    its restatement as a parsed entry, or a placeholder when it has none.
-    Each identity, the chosen candidate's, a definite part's and each of a
-    candidates entry's, echoes its reading's assumptions as `reading_echo`
+    identity and the chosen option its one parsed part. Every other part
+    posts its `entry` object unchanged, since that entry reproduces the part
+    with its origin and what was asked. A part without one falls back: a
+    definite part posts its spec's identity, a candidates part its candidate
+    set in the server's order with its ordering and truncated echoed, and any
+    other part its restatement as a parsed entry, or a placeholder when it has
+    none. Each identity, the chosen candidate's, a definite part's and each of
+    a candidates entry's, echoes its reading's assumptions as `reading_echo`
     gives them."""
     if choice is not None and choice.candidate is not None:
         candidate = choice.candidate
@@ -1485,6 +1487,8 @@ def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any
         )
     if choice is not None and choice.option is not None:
         return {"entry_kind": "parsed", "part": _option_part(choice.option)}
+    if (served := read_object(part, "entry")) is not None:
+        return deepcopy(served)
     match part.get("status"):
         case "definite":
             spec = part["spec"]

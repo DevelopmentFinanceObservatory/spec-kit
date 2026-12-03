@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "name": "resubmit-candidates-sibling",
-  "description": "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1 as a candidates entry: its candidate set in the server's order, each with its identity, and its ordering and truncated echoed. Part 1 answers candidates again in the same order.",
+  "description": "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1's entry unchanged, a candidates entry of its candidate set in the server's order with its ordering and truncated. Part 1 answers candidates again in the same order.",
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-    "recorded_at": "2026-12-03T17:26:02Z"
+    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+    "recorded_at": "2026-12-03T22:01:49Z"
   },
   "call": [
     {
@@ -36,7 +36,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "ff8b400979ac4f70b238de63b8c74e13"
+          "x-dfo-trace-id": "286769f3c57d4cb39b75bca4fdecde64"
         },
         "json": {
           "schema_version": 1,
@@ -44,28 +44,23 @@
             "entry_path": "raw_text",
             "raw_query": "mortality in Kenya and government education spending in Kenya from 2013 to 2022",
             "normalized_query": "mortality in Kenya and government education spending in Kenya from 2013 to 2022",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "ff8b400979ac4f70b238de63b8c74e13",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "286769f3c57d4cb39b75bca4fdecde64",
             "warnings": [],
             "timing_ms": {
-              "total": 5837,
+              "total": 5,
               "by_step": {
                 "coverage": 0,
-                "extract": 966,
-                "exclusion_read": 670,
-                "sources": 0,
-                "cache_lookup": 0
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2973,
-              "output_tokens": 169,
-              "cached_tokens": 0,
-              "jev_input_tokens": 36147,
-              "jev_output_tokens": 7810
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -75,33 +70,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 3700,
+                "total": 3501,
                 "by_step": {
-                  "recall": 7,
-                  "phase_resolve_places": 0,
+                  "recall": 16,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
                   "shape_arcs": 2,
-                  "shape_probe": 93,
+                  "shape_probe": 122,
                   "shape_groups": 7,
                   "shape_labels": 1,
                   "shape_admission": 4,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 89,
-                  "shape_rank": 20,
-                  "shape": 227,
+                  "shape_quantity": 98,
+                  "shape_rank": 57,
+                  "shape": 303,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 123,
-                  "bind": 3,
-                  "phase_bind": 6,
+                  "jev_bind": 292,
+                  "bind": 12,
+                  "phase_bind": 19,
                   "phase_settle": 3,
-                  "phase_place_bindings": 63,
+                  "phase_place_bindings": 125,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 846,
-                  "phase_materialise": 11,
-                  "answer": 69,
-                  "phase_outcome": 2342
+                  "materialise": 279,
+                  "phase_materialise": 13,
+                  "answer": 45,
+                  "phase_outcome": 2393
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -2688,34 +2683,34 @@
               "variable_text": "government education spending",
               "warnings": [],
               "timing_ms": {
-                "total": 4754,
+                "total": 4860,
                 "by_step": {
-                  "recall": 367,
+                  "recall": 344,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 3,
-                  "shape_probe_coverage": 768,
-                  "shape_probe": 951,
-                  "shape_groups": 139,
-                  "shape_labels": 18,
-                  "shape_admission": 2,
+                  "shape_probe_coverage": 4,
+                  "shape_probe": 86,
+                  "shape_groups": 509,
+                  "shape_labels": 13,
+                  "shape_admission": 254,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 116,
-                  "shape_rank": 207,
-                  "shape": 2743,
+                  "shape_denominators": 10,
+                  "shape_quantity": 167,
+                  "shape_rank": 329,
+                  "shape": 2454,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 266,
-                  "bind": 49,
-                  "phase_bind": 355,
+                  "jev_bind": 243,
+                  "bind": 51,
+                  "phase_bind": 487,
                   "phase_settle": 3,
-                  "phase_place_bindings": 541,
+                  "phase_place_bindings": 786,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 83,
-                  "phase_materialise": 19,
-                  "answer": 79,
-                  "phase_outcome": 249
+                  "materialise": 108,
+                  "phase_materialise": 20,
+                  "answer": 109,
+                  "phase_outcome": 255
                 }
               },
               "rendered_sentence": "2 readings. Kenya's percent of nominal GDP spent on education. World Development Indicators · 2013 to 2022. Kenya's percent of total government expenditure on education. World Development Indicators · 2013 to 2022.",
@@ -5015,6 +5010,7 @@
               },
               {
                 "entry_kind": "candidates",
+                "variable_text": "government education spending",
                 "ordering": "intent_rank",
                 "truncated": false,
                 "candidates": [
@@ -5064,7 +5060,25 @@
                         "end_year": 2022
                       }
                     },
-                    "assumptions": []
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
                   },
                   {
                     "identity": {
@@ -5112,10 +5126,28 @@
                         "end_year": 2022
                       }
                     },
-                    "assumptions": []
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
                   }
                 ],
-                "variable_text": "government education spending"
+                "operations": []
               }
             ]
           }
@@ -5125,7 +5157,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "bdaf8f11bc4d47adad086bfa44afa8e5"
+          "x-dfo-trace-id": "425eeb846c4e4923895dbd2c13702233"
         },
         "json": {
           "schema_version": 1,
@@ -5134,14 +5166,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "bdaf8f11bc4d47adad086bfa44afa8e5",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "425eeb846c4e4923895dbd2c13702233",
             "warnings": [],
             "timing_ms": {
-              "total": 212,
+              "total": 230,
               "by_step": {
                 "coverage": 0,
-                "sources": 1
+                "sources": 0
               }
             },
             "timed_out": false
@@ -5152,7 +5184,7 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 140,
+                "total": 32,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
@@ -5163,27 +5195,27 @@
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 12,
+                  "shape": 10,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 118,
+                  "materialise": 13,
                   "phase_materialise": 0,
-                  "ground_related": 1,
-                  "ground_units": 0,
+                  "ground_related": 0,
+                  "ground_units": 1,
                   "ground_facets": 0,
                   "ground_convert": 0,
                   "answer": 2,
-                  "ground_gates": 1,
+                  "ground_gates": 0,
                   "phase_ground_build": 2,
                   "finalize_preview": 0,
                   "options": 0,
                   "finalize_related": 1,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 1,
-                  "phase_finalize": 0,
+                  "finalize_relaunch": 0,
+                  "phase_finalize": 1,
                   "served_entry": 1
                 }
               },
@@ -5828,37 +5860,37 @@
               "variable_text": "government education spending",
               "warnings": [],
               "timing_ms": {
-                "total": 61,
+                "total": 401,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
-                  "walk": 2,
+                  "walk": 0,
                   "reread_arcs": 0,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 0,
+                  "shape": 2,
                   "phase_build_shape": 0,
-                  "bind": 1,
+                  "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 3,
+                  "materialise": 195,
                   "phase_materialise": 0,
-                  "ground_related": 31,
+                  "ground_related": 5,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 16,
+                  "answer": 7,
                   "ground_gates": 0,
                   "phase_ground_build": 4,
                   "finalize_preview": 0,
                   "options": 1,
-                  "finalize_related": 1,
+                  "finalize_related": 186,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 2,
+                  "finalize_relaunch": 1,
                   "phase_finalize": 0
                 }
               },

@@ -47,7 +47,7 @@ minutes. `--scenarios-dir` writes outside the package, unvalidated.
 The run ends by validating the whole contract with
 `tools/validate_client_contract.py`, and fails when it reports a problem,
 when the binary bodies pass 5 MB, or when the records and bodies together pass
-`SCENARIOS_BUDGET`, 18 MB.
+`SCENARIOS_BUDGET`, 19 MB.
 
 The outcome rules, error classes, gap kinds and long-build pacing come
 from `tools/validate_client_contract.py`, so a record's `expect` is written
@@ -2034,6 +2034,35 @@ def _choose_candidate_echoes_assumptions(s: Session, ctx: Context) -> None:
         )
 
 
+def _choose_beside_followed_source(s: Session, ctx: Context) -> None:
+    answer = s.search(CANDIDATES_BESIDE_ASSUMED)
+    require(_statuses(answer) == ["candidates", "definite"], "candidates, definite")
+    offered = _offered(answer.parts[1])
+    require(bool(offered), "the definite part offers another source")
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=1, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["candidates", "definite"],
+        "the click leaves part 0's candidates and answers part 1 definite",
+    )
+    if followed is None:
+        return
+    entry = followed.parts[1].get("entry") or {}
+    require("origin" in entry, "the followed part's entry carries its origin")
+    chosen = s.choose(followed, 0, part=0)
+    require(
+        chosen is not None and _statuses(chosen) == ["definite", "definite"],
+        "the choice answers both parts definite",
+    )
+    if chosen is not None:
+        current = [row["key"] for row in chosen.parts[1]["sources"] if row["current"]]
+        require(current == [key], "part 1 stays on the source the click followed")
+        require(
+            chosen.parts[1].get("entry", {}).get("origin") == entry["origin"],
+            "part 1 keeps its origin",
+        )
+
+
 def _choose_option_beside_definite(s: Session, ctx: Context) -> None:
     answer = s.search(GROUP_BESIDE_OPTIONS)
     require(_statuses(answer) == ["definite", "no_data"], "definite, no_data")
@@ -2411,9 +2440,8 @@ RECORDED = (
     Recorded(
         "choose-place-two-parts",
         'Choosing "Congo [DRC]" on part 1 of a two-part answer posts dataset_resubmit with one '
-        "entry per part in part order: the chosen option's data_query part as a parsed entry, "
-        "and part 0, still a refusal, as a parsed entry of its restatement. Part 1 answers "
-        "definite.",
+        "entry per part in part order: part 0, still a refusal, as its entry unchanged, and "
+        "the chosen option's data_query part as a parsed entry. Part 1 answers definite.",
         _choose_place(TWO_PLACES, 2, 1),
     ),
     Recorded(
@@ -2428,25 +2456,32 @@ RECORDED = (
         "choose-candidate-two-parts",
         "Choosing candidate 0 on the candidates part of a two-part answer posts dataset_resubmit "
         "with one entry per part in part order: the chosen candidate's identity, and the definite "
-        "part's identity with its entity_groups. Both parts answer definite, and the fetch stacks "
-        "two members with each member's parts as its part column value.",
+        "part's entry unchanged, which carries its entity_groups. Both parts answer definite, and "
+        "the fetch stacks two members with each member's parts as its part column value.",
         _choose_candidate_two_parts,
     ),
     Recorded(
         "resubmit-candidates-sibling",
-        "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1 as a "
-        "candidates entry: its candidate set in the server's order, each with its identity, and "
-        "its ordering and truncated echoed. Part 1 answers candidates again in the same order.",
+        "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1's "
+        "entry unchanged, a candidates entry of its candidate set in the server's order with its "
+        "ordering and truncated. Part 1 answers candidates again in the same order.",
         _resubmit_candidates_sibling,
     ),
     Recorded(
         "choose-option-beside-definite",
         "Choosing option 0 on part 1, a no_data part whose direction the question leaves "
         "open, beside a definite part whose places are a named group posts dataset_resubmit "
-        "with the definite part's identity, entity_groups and assumptions as an identity "
-        "entry, and the chosen option's data_query part as a parsed entry. Part 0 answers "
-        "definite again, and part 1 answers the ODA read in the chosen direction.",
+        "with the definite part's entry unchanged, which carries its identity, entity_groups "
+        "and assumptions, and the chosen option's data_query part as a parsed entry. Part 0 "
+        "answers definite again, and part 1 answers the ODA read in the chosen direction.",
         _choose_option_beside_definite,
+    ),
+    Recorded(
+        "choose-beside-followed-source",
+        "Choosing candidate 0 on part 0 after a click moved part 1 to another source posts "
+        "part 1's entry unchanged, which carries the origin the click gave it. Part 1 answers "
+        "definite on the followed source with the same origin, and part 0 answers definite.",
+        _choose_beside_followed_source,
     ),
     Recorded(
         "fetch-ref-newest-version",
@@ -2459,16 +2494,16 @@ RECORDED = (
     Recorded(
         "choose-candidate-echoes-assumptions",
         "Choosing candidate 0 on part 0 beside a definite part that states assumptions posts "
-        "each identity entry with its reading's assumptions echoed: the chosen candidate's "
-        "reading_assumptions entry, [] here, and the definite part's own assumptions. The "
-        "rebuilt definite part states the same assumptions; an entry with no assumptions "
-        "would be read as a fresh request.",
+        "each identity entry with its reading's assumptions: the chosen candidate's "
+        "reading_assumptions entry, [] here, and the definite part's entry unchanged, which "
+        "carries its own assumptions. The rebuilt definite part states the same assumptions; "
+        "an entry with no assumptions would be read as a fresh request.",
         _choose_candidate_echoes_assumptions,
     ),
     Recorded(
         "resubmit-placeholder-without-restatement",
-        "Choosing candidate 0 on part 0 posts part 1, a no_data part with no restatement, as a "
-        "placeholder entry with its variable_text, status and reason.",
+        "Choosing candidate 0 on part 0 posts part 1, a no_data part with no restatement, as its "
+        "entry unchanged, a placeholder entry with its variable_text, status and reason.",
         _resubmit_placeholder,
     ),
     Recorded(
@@ -3925,19 +3960,20 @@ GROWTH = {"verb": "growth", "phrase": "growth of GDP", "over": "year"}
 
 
 def _separate_with_operation(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, is asked beside the others and asks for
-    GROWTH."""
+    """Part 0, the definite one, has no entry, is asked beside the others and
+    asks for GROWTH."""
     body = copy.deepcopy(body)
+    body["parts"][0].pop("entry", None)
     body["parts"][0].update(separate=True, operations=[dict(GROWTH)])
     return body
 
 
 def _definite_unsupported(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, becomes an unsupported part with no
-    restatement."""
+    """Part 0, the definite one, becomes an unsupported part with no entry
+    and no restatement."""
     body = copy.deepcopy(body)
     part = body["parts"][0]
-    for member in ("spec", "restatement", "assumptions"):
+    for member in ("spec", "restatement", "assumptions", "entry"):
         part.pop(member, None)
     part["status"] = "unsupported"
     part["unsupported"] = {
@@ -3950,16 +3986,18 @@ def _definite_unsupported(body: Any, ctx: Context) -> Any:
 
 def _definite_deferred(body: Any, ctx: Context) -> Any:
     """Part 0 takes the status "deferred", which no client knows, and loses
-    its restatement."""
+    its entry and its restatement."""
     body = copy.deepcopy(body)
     body["parts"][0]["status"] = "deferred"
+    body["parts"][0].pop("entry", None)
     body["parts"][0].pop("restatement", None)
     return body
 
 
 def _definite_unnamed(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, loses its variable_text."""
+    """Part 0, the definite one, loses its entry and its variable_text."""
     body = copy.deepcopy(body)
+    body["parts"][0].pop("entry", None)
     del body["parts"][0]["variable_text"]
     return body
 
@@ -4048,14 +4086,15 @@ _ASSUMPTION_REFS_READ = {
 
 
 def _malformed_echo_items(body: Any, ctx: Context) -> Any:
-    """The definite part's operations hold 42, an operation whose verb is a
-    number and one whose over and target_year are not read before GROWTH, its
-    assumptions end with a string, one whose text is null and one with a
-    number among its refs and an unknown member, and the chosen candidate's
-    reading_assumptions, empty in the parent, hold 7 and an assumption whose
-    text is null, so none of them reads."""
+    """The definite part has no entry, its operations hold 42, an operation
+    whose verb is a number and one whose over and target_year are not read
+    before GROWTH, its assumptions end with a string, one whose text is null
+    and one with a number among its refs and an unknown member, and the chosen
+    candidate's reading_assumptions, empty in the parent, hold 7 and an
+    assumption whose text is null, so none of them reads."""
     body = copy.deepcopy(body)
     candidates, definite = body["parts"]
+    definite.pop("entry", None)
     spec_id = candidates["candidates"]["specs"][0]["spec_id"]
     unread = [7, copy.deepcopy(_ASSUMPTION_BAD_TEXT)]
     candidates["reading_assumptions"][spec_id] += unread
@@ -5115,15 +5154,17 @@ SYNTHETIC = (
     Synthetic(
         "choose-echoes-separate-and-operations",
         "choose-option-beside-definite",
-        f"Part 0, the definite part, carries separate true and the operation {GROWTH}.",
-        "A definite part's identity entry echoes the part's separate flag when it is true "
-        "and its operations when it has any.",
+        f"Part 0, the definite part, loses its entry and carries separate true and the "
+        f"operation {GROWTH}.",
+        "A definite part without an entry posts an identity entry that echoes the part's "
+        "separate flag when it is true and its operations when it has any.",
         _choice_posted(_separate_with_operation),
     ),
     Synthetic(
         "choose-echo-drops-malformed-items",
         "choose-candidate-echoes-assumptions",
-        "The definite part's operations hold 42, an operation whose verb is a number "
+        "The definite part loses its entry, its operations hold 42, an operation whose "
+        "verb is a number "
         "and one whose over and target_year are not read, its assumptions gain a "
         "string, an assumption whose text is null and one with a number among its refs "
         "and an unknown member, and the chosen candidate's reading_assumptions hold 7 "
@@ -5139,25 +5180,27 @@ SYNTHETIC = (
     Synthetic(
         "choose-posts-unsupported-placeholder",
         "choose-option-beside-definite",
-        "Part 0 becomes an unsupported part with code scope_too_broad and no restatement.",
-        "A part that is unsupported and has no restatement posts a placeholder entry with "
-        "its unsupported code and variable_text.",
+        "Part 0 becomes an unsupported part with code scope_too_broad, no entry and no "
+        "restatement.",
+        "A part that is unsupported and has no entry and no restatement posts a placeholder "
+        "entry with its unsupported code and variable_text.",
         _choice_posted(_definite_unsupported),
     ),
     Synthetic(
         "choose-refused-unknown-status",
         "choose-option-beside-definite",
-        'Part 0 takes the status "deferred" and loses its restatement.',
-        "A part of a status the client does not know, with no restatement, cannot be posted "
-        "back, so the choice raises InvalidRequestError with no request.",
+        'Part 0 takes the status "deferred" and loses its entry and its restatement.',
+        "A part of a status the client does not know, with no entry and no restatement, "
+        "cannot be posted back, so the choice raises InvalidRequestError with no request.",
         _choice_raises("choice_invalid", _definite_deferred),
     ),
     Synthetic(
         "choose-refused-part-without-variable-text",
         "choose-option-beside-definite",
-        "Part 0, the definite part, loses its variable_text.",
-        "An identity entry carries its part's variable_text, so a part without one cannot "
-        "be posted back and the choice raises InvalidRequestError with no request.",
+        "Part 0, the definite part, loses its entry and its variable_text.",
+        "An identity entry a client builds carries its part's variable_text, so a part with "
+        "no entry and no variable_text cannot be posted back and the choice raises "
+        "InvalidRequestError with no request.",
         _choice_raises("choice_invalid", _definite_unnamed),
     ),
     Synthetic(
