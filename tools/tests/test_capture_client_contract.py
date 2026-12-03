@@ -326,6 +326,103 @@ def test_a_writer_refuses_a_symlinked_body_file(tmp_path: Path) -> None:
     assert sorted(p.name for p in scenarios.iterdir()) == ["s.parquet"]
 
 
+def _sources_transport(
+    mark: Callable[[list[dict[str, Any]]], None],
+    sibling: Callable[[dict[str, Any]], None] = lambda part: None,
+) -> tuple[Callable[..., Any], list[Any]]:
+    """A transport that answers the sources question as recorded and the
+    two-part question with that part twice, each click with the answer
+    clicked on after `mark` edits part 0's sources and, in the two-part
+    click, `sibling` edits part 1, and the request bodies it was sent."""
+    first = _load("search-sources-offered")["exchanges"][0]["response"]
+    two = copy.deepcopy(first["json"])
+    two["parts"].append(copy.deepcopy(two["parts"][0]))
+    replies = []
+    for asked in (first["json"], two):
+        clicked = copy.deepcopy(asked)
+        mark(clicked["parts"][0]["sources"])
+        if len(clicked["parts"]) > 1:
+            sibling(clicked["parts"][1])
+        replies += [asked, clicked]
+    headers = {**first["headers"], "x-dfo-commit": "a" * 40}
+    sent: list[Any] = []
+
+    def transport(method: str, url: str, *, body: bytes | None, **_: Any) -> Any:
+        sent.append(json.loads(body) if body else None)
+        return capture.Response(200, headers, json.dumps(replies.pop(0)).encode())
+
+    return transport, sent
+
+
+def _mark_current(key: str) -> Callable[[list[dict[str, Any]]], None]:
+    def mark(rows: list[dict[str, Any]]) -> None:
+        for row in rows:
+            row["current"] = row["key"] == key
+            if row["current"]:
+                row.pop("request", None)
+
+    return mark
+
+
+_SOURCES_RECORDED = next(
+    d for d in capture.RECORDED if d.name == "search-sources-offered"
+)
+_CLICKED = "provenance/OECDCreditorReportingSystem"
+
+
+def test_a_click_on_an_offered_row_records_and_rederives(tmp_path: Path) -> None:
+    """The click posts the row's request unchanged, the record keeps it as a
+    follow_source step, and an offline run derives the same outcome again."""
+    transport, sent = _sources_transport(_mark_current(_CLICKED))
+    ctx = capture.Context(capture.DEV_BASE_URL, transport, ACTIONS, CLIENT_CODES, RULES)
+    capture.record_recorded(_SOURCES_RECORDED, ctx, tmp_path)
+    path = tmp_path / "search-sources-offered.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    rows = record["exchanges"][0]["response"]["json"]["parts"][0]["sources"]
+    row = next(r for r in rows if r["key"] == _CLICKED)
+    assert sent[1] == {"schema_version": 1, "input": row["request"]}
+    assert record["call"][1] == {"op": "follow_source", "part": 0, "source": _CLICKED}
+    followed = {"current_source": _CLICKED, "changed_parts": []}
+    assert record["expect"][1]["answer"]["followed"] == followed
+    assert record["call"][3] == {"op": "follow_source", "part": 0, "source": _CLICKED}
+    assert record["expect"][3]["answer"]["followed"] == followed
+
+    written = path.read_text(encoding="utf-8")
+    record["expect"][1]["answer"]["followed"]["current_source"] = None
+    capture.write_record(tmp_path, record, {})
+    offline = capture.Context(
+        capture.DEV_BASE_URL, capture._offline, ACTIONS, CLIENT_CODES, RULES
+    )
+    capture.rederive_recorded("search-sources-offered", offline, tmp_path)
+    assert path.read_text(encoding="utf-8") == written
+
+
+def _other_spec(part: dict[str, Any]) -> None:
+    spec_id = "spec_" + "9" * 32
+    part["spec"]["spec_id"] = part["spec"]["definition"]["spec_id"] = spec_id
+
+
+@pytest.mark.parametrize(
+    ("mark", "sibling", "refusal"),
+    [
+        (lambda rows: None, lambda part: None, "is the part's current source"),
+        (_mark_current(_CLICKED), _other_spec, "part 1 is untouched"),
+    ],
+    ids=["old-source-kept", "sibling-spec-changed"],
+)
+def test_a_click_that_misses_its_row_or_moves_a_sibling_is_not_recorded(
+    tmp_path: Path,
+    mark: Callable[[list[dict[str, Any]]], None],
+    sibling: Callable[[dict[str, Any]], None],
+    refusal: str,
+) -> None:
+    transport, _ = _sources_transport(mark, sibling)
+    ctx = capture.Context(capture.DEV_BASE_URL, transport, ACTIONS, CLIENT_CODES, RULES)
+    with pytest.raises(capture.ShapeError, match=refusal):
+        capture.record_recorded(_SOURCES_RECORDED, ctx, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_a_recorder_refuses_a_request_that_is_not_the_next_canned_one() -> None:
     def transport(method: str, url: str, **kwargs: Any) -> Any:
         raise AssertionError(f"{method} {url} reached the network")
@@ -745,8 +842,8 @@ def test_a_long_build_scan_starts_after_the_recorded_year(
 
 
 def test_the_long_build_scans_start_after_the_recorded_picks() -> None:
-    """The records hold the DAC and OECD picks at 1965."""
-    assert capture.long_build_starts(SCENARIOS) == {"DAC": 1966, "OECD": 1966}
+    """The records hold the DAC and OECD picks at 1967."""
+    assert capture.long_build_starts(SCENARIOS) == {"DAC": 1968, "OECD": 1968}
 
 
 def test_a_long_build_scan_skips_a_year_without_an_estimate(

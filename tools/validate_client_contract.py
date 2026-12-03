@@ -73,7 +73,8 @@ document validates against its schema, then what the schemas cannot express:
   per-part row counts are left to the Parquet bodies, and each
   download hashes to its artifact's digest or the outcome says it does not. Each Search request a
   record holds posts the input the steps derive: the question, a choice's
-  data_query or dataset_resubmit entries, or a member's identity with the
+  data_query or dataset_resubmit entries, an offered source row's request,
+  the same JSON text as the row holds, or a member's identity with the
   entity groups of the roles its build left bound as they were, and each
   build posts the body `build_body` gives for the spec the step builds, its
   narrowing, its layout and, for a fetch or a mint, its party totals, and each Search request the whole body
@@ -160,16 +161,19 @@ PACKAGE_DIR = REPO_ROOT / "python" / "client-contract" / "src" / "dfo_client_con
 REGISTRY_PATH = REPO_ROOT / "registries" / "codes.json"
 # The bytes `scenarios/` may hold, records and body files together. Each test
 # of this module copies the whole package, so the budget bounds their disk use.
-SCENARIOS_BUDGET = 16_000_000
+SCENARIOS_BUDGET = 18_000_000
 
 _OPENAPI_URI = "urn:dfo-client-contract:served-openapi"
 _ACTION_CHANNELS = {"problem_details", "no_data_reason"}
 _ANSWER_ONLY_ACTIONS = {"choose", "ask_data_question"}
 # The steps each step that acts on an earlier result may follow. A fetch of the
-# answer acts on the last search or choice, so it may follow another such fetch.
+# answer acts on the last answer a step gave, so it may follow another such
+# fetch.
+_ANSWERING_STEPS = frozenset({"search", "choose", "follow_source"})
 _ACTS_ON_PREVIOUS = {
-    "choose": {"search", "choose"},
-    "fetch_answer": {"search", "choose", "fetch_answer"},
+    "choose": _ANSWERING_STEPS,
+    "follow_source": _ANSWERING_STEPS,
+    "fetch_answer": _ANSWERING_STEPS | {"fetch_answer"},
     "result": {"mint", "operation"},
 }
 _STRICT_POINTER = re.compile(r"^/components/schemas/([^/]+)/properties/([^/]+)$")
@@ -1500,6 +1504,69 @@ def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any
                 ],
             )
     return _restated_entry(part)
+
+
+def source_request(answer: Answer, part: int, source: int | str) -> dict[str, Any]:
+    """The Search input a click on an offered source row posts: the row's
+    `request`, whole and unchanged. `part` names the part by index, and
+    `source` names the row in that part's `sources` list by index or by
+    `key`. A boolean part or source, a part out of range or without a
+    `sources` list, a source out of range or whose key names no row or
+    several, and a row with no `request` object, as the current row and a
+    greyed row have, raise InvalidRequestError `choice_invalid` before any
+    request."""
+    if isinstance(part, bool) or isinstance(source, bool):
+        raise _refuse()
+    if not 0 <= part < len(answer.parts):
+        raise _refuse()
+    rows = read_list(answer.parts[part], "sources") or []
+    if isinstance(source, int):
+        picked = [rows[source]] if 0 <= source < len(rows) else []
+    else:
+        picked = [row for row in rows if read_string(row, "key") == source]
+    if len(picked) != 1 or (request := read_object(picked[0], "request")) is None:
+        raise _refuse()
+    return request
+
+
+def _part_reading(part: Any) -> tuple[str | None, str | None]:
+    """A part's status and its spec's spec_id, each None when absent."""
+    spec = read_object(part, "spec")
+    return read_string(part, "status"), read_string(spec, "spec_id")
+
+
+def followed_outcome(
+    before: Answer, after: Answer, part: int, kinds: Mapping[str, str]
+) -> dict[str, Any]:
+    """The answer outcome of a follow_source step, whose `followed` says what
+    the answer `after` makes of the click on part `part` of `before`:
+    `current_source`, the key of the one row the followed part's `sources`
+    mark `current`, or null when the answer lacks the part or no row or
+    several are marked, and `changed_parts`, the index of each other part
+    whose status or spec_id differs from the earlier answer's part at that
+    index, or that only one of the two answers holds."""
+    current = None
+    if part < len(after.parts):
+        rows = read_objects(after.parts[part], "sources")
+        marked = [row for row in rows if row.get("current") is True]
+        if len(marked) == 1:
+            current = read_string(marked[0], "key")
+    changed = [
+        index
+        for index in range(max(len(before.parts), len(after.parts)))
+        if index != part
+        and (
+            index >= len(before.parts)
+            or index >= len(after.parts)
+            or _part_reading(before.parts[index]) != _part_reading(after.parts[index])
+        )
+    ]
+    outcome = answer_outcome(after, kinds)
+    outcome["answer"]["followed"] = {
+        "current_source": current,
+        "changed_parts": changed,
+    }
+    return outcome
 
 
 def _data_query(option: Mapping[str, Any]) -> dict[str, Any]:
@@ -3017,11 +3084,15 @@ class _Replay:
         answer = answer_from_body(self.acted_on(exchange))
         return replace(answer, trace_id=self.read_trace)
 
-    def posted(self, route: tuple[str, str], posts: dict[str, Any]) -> dict[str, Any]:
-        """A request to `route` whose recorded body is `posts`, whole."""
+    def posted(
+        self, route: tuple[str, str], posts: dict[str, Any], *, exact: bool = False
+    ) -> dict[str, Any]:
+        """A request to `route` whose recorded body is `posts`, whole, and
+        with `exact` the same JSON text under RFC 8785 (JCS), so a boolean
+        and a number differ."""
         exchange = self.call(*route)
         sent = exchange["request"].get("json")
-        if sent != posts:
+        if sent != posts or (exact and _jcs_text(sent) != _jcs_text(posts)):
             raise _UnfitError(
                 f"exchange {self.cursor - 1} posts {json.dumps(sent)[:300]}, "
                 f"where the rules post {json.dumps(posts)[:300]}"
@@ -3264,7 +3335,7 @@ class _Replay:
         try:
             outcome = getattr(self, f"_{op}")(step)
         except ClientError as ended:
-            if op in {"search", "choose"}:
+            if op in _ANSWERING_STEPS:
                 self.answer = None
             outcome = read_from(ended, self.read_trace).outcome(self.client_codes)
         return with_step_notes(
@@ -3293,6 +3364,21 @@ class _Replay:
         chosen = self.resolve(posts)
         self.answer = chosen
         return answer_outcome(chosen, self.kinds)
+
+    def _follow_source(self, step: dict[str, Any]) -> dict[str, Any]:
+        """A click on an offered source row: the Search request posts the
+        row's `request` as its input, the same JSON value as the row holds,
+        so a request that differs in any member, or holds a boolean where the
+        row holds a number, does not fit."""
+        answer = self._answered()
+        try:
+            posts = source_request(answer, step["part"], step["source"])
+        except ClientError as error:
+            raise read_from(error, answer.trace_id) from None
+        exchange = self.posted(_SEARCH, search_body(posts), exact=True)
+        followed = answer_from_body(self.acted_on(exchange))
+        self.answer = replace(followed, trace_id=self.read_trace)
+        return followed_outcome(answer, self.answer, step["part"], self.kinds)
 
     def _fetch(self, step: dict[str, Any]) -> dict[str, Any]:
         """A fetch of the answer. Before any request, a declined or catalogue

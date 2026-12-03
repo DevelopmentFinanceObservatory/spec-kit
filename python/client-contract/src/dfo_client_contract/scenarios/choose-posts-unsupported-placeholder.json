@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "9ea891c7e4bd4aeb8a8b9cb2e50cbc66"
+          "x-dfo-trace-id": "df5c5155fb39423c9d96df1d43df7962"
         },
         "json": {
           "schema_version": 1,
@@ -46,24 +46,25 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "9ea891c7e4bd4aeb8a8b9cb2e50cbc66",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "df5c5155fb39423c9d96df1d43df7962",
             "warnings": [],
             "timing_ms": {
-              "total": 1894,
+              "total": 4203,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
-                "exclusion_read": 0,
+                "extract": 1269,
+                "exclusion_read": 793,
+                "sources": 1,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 2965,
+              "output_tokens": 283,
               "cached_tokens": 0,
-              "jev_input_tokens": 25794,
-              "jev_output_tokens": 5180
+              "jev_input_tokens": 27396,
+              "jev_output_tokens": 5447
             },
             "timed_out": false
           },
@@ -73,34 +74,35 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 1884,
+                "total": 2831,
                 "by_step": {
-                  "recall": 3,
+                  "recall": 6,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
                   "shape_probe": 0,
-                  "shape_groups": 149,
-                  "shape_labels": 20,
-                  "shape_admission": 5,
+                  "shape_groups": 768,
+                  "shape_labels": 12,
+                  "shape_admission": 7,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 78,
-                  "shape_rank": 7,
-                  "shape_availability": 301,
-                  "shape": 1034,
+                  "shape_denominators": 0,
+                  "shape_quantity": 104,
+                  "shape_rank": 6,
+                  "shape_availability": 206,
+                  "shape": 1930,
                   "phase_prune_and_rank": 0,
-                  "bind": 134,
-                  "phase_bind": 19,
-                  "phase_settle": 13,
-                  "phase_place_bindings": 33,
+                  "jev_bind": 101,
+                  "bind": 4,
+                  "phase_bind": 11,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 32,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 132,
-                  "phase_materialise": 26,
-                  "answer": 114,
-                  "options": 235,
-                  "phase_outcome": 141
+                  "materialise": 129,
+                  "phase_materialise": 14,
+                  "answer": 277,
+                  "options": 189,
+                  "phase_outcome": 130
                 }
               },
               "entity_refs": [
@@ -139,7 +141,146 @@
                   "text": "You asked for G20. This shows its members, each on its own."
                 }
               ],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "GDP",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "EconomicActivity",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "activitySource",
+                      "binding": {
+                        "state": "value",
+                        "ref": "GrossDomesticProduction"
+                      }
+                    },
+                    {
+                      "property": "economicSector",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "naics",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "schoolGradeLevel",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/ARG",
+                      "country/AUS",
+                      "country/BRA",
+                      "country/CAN",
+                      "country/CHN",
+                      "country/DEU",
+                      "country/FRA",
+                      "country/GBR",
+                      "country/IDN",
+                      "country/IND",
+                      "country/ITA",
+                      "country/JPN",
+                      "country/KOR",
+                      "country/MEX",
+                      "country/RUS",
+                      "country/SAU",
+                      "country/TUR",
+                      "country/USA",
+                      "country/ZAF"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2015,
+                    "end_year": 2015
+                  },
+                  "facets": {
+                    "unit": {
+                      "state": "value",
+                      "ref": "USDollar"
+                    }
+                  }
+                },
+                "entity_groups": {
+                  "observationAbout": {
+                    "label": "G20",
+                    "group_id": "groups/G20"
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "EconomicActivity",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "unsupported",
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "EconomicActivity",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ],
               "unsupported": {
                 "code": "scope_too_broad",
                 "pointer": "/definition/identity",
@@ -156,27 +297,28 @@
                 }
               ],
               "timing_ms": {
-                "total": 1085,
+                "total": 2176,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 5,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 181,
-                  "shape_probe": 356,
-                  "shape_groups": 225,
+                  "shape_probe_coverage": 800,
+                  "shape_probe": 897,
+                  "shape_groups": 136,
                   "shape_labels": 0,
-                  "shape_admission": 4,
-                  "phase_derive_shapes": 1,
-                  "shape_denominators": 1,
-                  "shape_quantity": 71,
+                  "shape_admission": 1,
+                  "phase_derive_shapes": 0,
+                  "shape_denominators": 0,
+                  "shape_quantity": 125,
                   "shape_rank": 2,
-                  "shape": 866,
+                  "shape": 1917,
                   "phase_prune_and_rank": 0,
-                  "bind": 201,
-                  "phase_bind": 5,
-                  "phase_settle": 4,
-                  "phase_place_bindings": 6
+                  "jev_bind": 145,
+                  "bind": 82,
+                  "phase_bind": 4,
+                  "phase_settle": 15,
+                  "phase_place_bindings": 8
                 }
               },
               "rendered_sentence": "Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
@@ -193,6 +335,20 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "official development assistance",
+                "status": "no_data",
+                "reason": "role_not_resolved",
+                "operations": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match."
+                  }
+                ]
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "role_not_resolved",
@@ -515,7 +671,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "fddf07f1cc0f4c23b359cbddad9f54d2"
+          "x-dfo-trace-id": "7db640f640c7489ebb4a40d1ead94e19"
         },
         "json": {
           "schema_version": 1,
@@ -524,24 +680,25 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "fddf07f1cc0f4c23b359cbddad9f54d2",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "7db640f640c7489ebb4a40d1ead94e19",
             "warnings": [],
             "timing_ms": {
-              "total": 7075,
+              "total": 2622,
               "by_step": {
-                "coverage": 0,
+                "coverage": 1,
                 "confirm_pins": 0,
-                "interpret_parts": 1,
-                "resolve_entities": 3
+                "interpret_parts": 0,
+                "resolve_entities": 4,
+                "sources": 52
               }
             },
             "llm_usage": {
               "input_tokens": 0,
               "output_tokens": 0,
               "cached_tokens": 0,
-              "jev_input_tokens": 8736,
-              "jev_output_tokens": 1878
+              "jev_input_tokens": 9543,
+              "jev_output_tokens": 2032
             },
             "timed_out": false
           },
@@ -551,34 +708,34 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 7057,
+                "total": 2598,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
-                  "walk": 0,
-                  "reread_arcs": 1,
+                  "walk": 1,
+                  "reread_arcs": 0,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 5104,
+                  "shape": 2199,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
-                  "where_places": 1,
+                  "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 1260,
+                  "materialise": 147,
                   "phase_materialise": 0,
                   "ground_related": 1,
                   "ground_units": 0,
                   "ground_facets": 6,
                   "ground_convert": 0,
                   "answer": 7,
-                  "ground_gates": 438,
-                  "phase_ground_build": 16,
+                  "ground_gates": 108,
+                  "phase_ground_build": 15,
                   "finalize_preview": 0,
-                  "options": 221,
+                  "options": 112,
                   "finalize_related": 1,
                   "finalize_wholes": 0,
                   "finalize_relaunch": 0,
@@ -596,6 +753,112 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "GDP",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "EconomicActivity",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "activitySource",
+                      "binding": {
+                        "state": "value",
+                        "ref": "GrossDomesticProduction"
+                      }
+                    },
+                    {
+                      "property": "economicSector",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "naics",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "schoolGradeLevel",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/ARG",
+                      "country/AUS",
+                      "country/BRA",
+                      "country/CAN",
+                      "country/CHN",
+                      "country/DEU",
+                      "country/FRA",
+                      "country/GBR",
+                      "country/IDN",
+                      "country/IND",
+                      "country/ITA",
+                      "country/JPN",
+                      "country/KOR",
+                      "country/MEX",
+                      "country/RUS",
+                      "country/SAU",
+                      "country/TUR",
+                      "country/USA",
+                      "country/ZAF"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2015,
+                    "end_year": 2015
+                  },
+                  "facets": {
+                    "unit": {
+                      "state": "value",
+                      "ref": "USDollar"
+                    }
+                  }
+                },
+                "entity_groups": {
+                  "observationAbout": {
+                    "label": "G20",
+                    "group_id": "groups/G20"
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "EconomicActivity",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_66fdfe785d6a2bc455d49daaf76d6f89",
@@ -2104,7 +2367,7 @@
                       "start_year": 2015,
                       "end_year": 2015
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_0ef7295c4567b9d3"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -2180,7 +2443,40 @@
                     }
                   ]
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "EconomicActivity",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "named"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ]
             },
             {
               "variable_text": "official development assistance",
@@ -2192,34 +2488,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 2616,
+                "total": 2055,
                 "by_step": {
-                  "recall": 1,
-                  "phase_resolve_places": 0,
+                  "recall": 2,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 8,
-                  "shape_probe": 403,
-                  "shape_groups": 177,
+                  "shape_probe_coverage": 14,
+                  "shape_probe": 121,
+                  "shape_groups": 100,
                   "shape_labels": 0,
-                  "shape_admission": 1,
-                  "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 81,
-                  "shape_rank": 109,
-                  "shape": 824,
+                  "shape_admission": 2,
+                  "phase_derive_shapes": 1,
+                  "shape_denominators": 0,
+                  "shape_quantity": 82,
+                  "shape_rank": 172,
+                  "shape": 532,
                   "phase_prune_and_rank": 0,
-                  "bind": 126,
-                  "phase_bind": 143,
-                  "phase_settle": 7,
-                  "phase_place_bindings": 1211,
+                  "jev_bind": 113,
+                  "bind": 14,
+                  "phase_bind": 193,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 292,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 57,
-                  "phase_materialise": 6,
-                  "answer": 18,
-                  "options": 53,
-                  "phase_outcome": 169,
+                  "materialise": 52,
+                  "phase_materialise": 5,
+                  "answer": 20,
+                  "options": 58,
+                  "phase_outcome": 763,
                   "composite_plans": 1
                 }
               },
@@ -2256,6 +2553,111 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "official development assistance",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "dac2aAidType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "DAC2aAidType206"
+                      }
+                    },
+                    {
+                      "property": "dacTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Net"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/IND"
+                    ],
+                    "origin": [
+                      "country/DEU"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2015,
+                    "end_year": 2015
+                  },
+                  "facets": {
+                    "provenance": {
+                      "state": "value",
+                      "ref": "provenance/ONEDAC2aBilateral"
+                    }
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Net",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": [
+                    {
+                      "code": "retrieval_score_weak",
+                      "on": "part",
+                      "severity": "info",
+                      "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                      "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                    }
+                  ]
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_feb9e6a7dec891771bb823ff24ceca86",
@@ -2602,7 +3004,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+                  "coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
                   "facets": {
                     "provenance": {
                       "basis": "bound",
@@ -3049,7 +3451,7 @@
                       "start_year": 2015,
                       "end_year": 2015
                     },
-                    "capability_version": "cap_b1cb62bab89aac01",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -5391,7 +5793,705 @@
                     "ledger": []
                   }
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "FinancialFlow",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "financialFlowType",
+                    "value": "Disbursement",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "nettingBasis",
+                    "value": "Net",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "on": "part",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  }
+                ]
+              },
+              "sources": [
+                {
+                  "key": "provenance/OECDCreditorReportingSystem",
+                  "label": "OECD Creditor Reporting System (CRS)",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "offered",
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2015,
+                    "last": 2015
+                  },
+                  "series": 161,
+                  "request": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "GDP",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "EconomicActivity",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "activitySource",
+                              "binding": {
+                                "state": "value",
+                                "ref": "GrossDomesticProduction"
+                              }
+                            },
+                            {
+                              "property": "economicSector",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "naics",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "schoolGradeLevel",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/ARG",
+                              "country/AUS",
+                              "country/BRA",
+                              "country/CAN",
+                              "country/CHN",
+                              "country/DEU",
+                              "country/FRA",
+                              "country/GBR",
+                              "country/IDN",
+                              "country/IND",
+                              "country/ITA",
+                              "country/JPN",
+                              "country/KOR",
+                              "country/MEX",
+                              "country/RUS",
+                              "country/SAU",
+                              "country/TUR",
+                              "country/USA",
+                              "country/ZAF"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2015,
+                            "end_year": 2015
+                          },
+                          "facets": {
+                            "unit": {
+                              "state": "value",
+                              "ref": "USDollar"
+                            }
+                          }
+                        },
+                        "entity_groups": {
+                          "observationAbout": {
+                            "label": "G20",
+                            "group_id": "groups/G20"
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "EconomicActivity",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "amount",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measurementQualifier",
+                              "value": "Nominal",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "official development assistance",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/IND"
+                            ],
+                            "origin": [
+                              "country/DEU"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2015,
+                            "end_year": 2015
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/IND"
+                              ],
+                              "origin": [
+                                "country/DEU"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2015,
+                              "end_year": 2015
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "assumptions": [],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_040b84b5f6cff22a713352ddaf3b6e6c",
+                            "spec_ce946f6c663e4f1b1ff7145c459f87eb"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "provenance/OECDDAC1",
+                  "label": "OECD DAC1",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "role_not_published",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2A",
+                  "label": "OECD DAC2a",
+                  "kind": "equivalent",
+                  "current": true,
+                  "status": "offered",
+                  "measure_label": "net disbursements (bilateral flows)",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2015,
+                    "last": 2015
+                  },
+                  "series": 1
+                },
+                {
+                  "key": "provenance/OECDDAC2B",
+                  "label": "OECD DAC2b",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_counterpart",
+                  "measure_differs": false
+                },
+                {
+                  "key": "dataset/InternationalAidTransparencyInitiative",
+                  "label": "IATI",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_data",
+                  "measure_differs": false,
+                  "caveats": [
+                    "overlapping_reporters"
+                  ]
+                }
+              ],
+              "dataset_options": [
+                {
+                  "dataset": {
+                    "ref": "provenance/OECDCreditorReportingSystem",
+                    "label": "OECD Creditor Reporting System (CRS)"
+                  },
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": [
+                    2015
+                  ],
+                  "input": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "GDP",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "EconomicActivity",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "activitySource",
+                              "binding": {
+                                "state": "value",
+                                "ref": "GrossDomesticProduction"
+                              }
+                            },
+                            {
+                              "property": "economicSector",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "naics",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "schoolGradeLevel",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/ARG",
+                              "country/AUS",
+                              "country/BRA",
+                              "country/CAN",
+                              "country/CHN",
+                              "country/DEU",
+                              "country/FRA",
+                              "country/GBR",
+                              "country/IDN",
+                              "country/IND",
+                              "country/ITA",
+                              "country/JPN",
+                              "country/KOR",
+                              "country/MEX",
+                              "country/RUS",
+                              "country/SAU",
+                              "country/TUR",
+                              "country/USA",
+                              "country/ZAF"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2015,
+                            "end_year": 2015
+                          },
+                          "facets": {
+                            "unit": {
+                              "state": "value",
+                              "ref": "USDollar"
+                            }
+                          }
+                        },
+                        "entity_groups": {
+                          "observationAbout": {
+                            "label": "G20",
+                            "group_id": "groups/G20"
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "EconomicActivity",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "amount",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measurementQualifier",
+                              "value": "Nominal",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "official development assistance",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/IND"
+                            ],
+                            "origin": [
+                              "country/DEU"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2015,
+                            "end_year": 2015
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/IND"
+                              ],
+                              "origin": [
+                                "country/DEU"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2015,
+                              "end_year": 2015
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "assumptions": [],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_040b84b5f6cff22a713352ddaf3b6e6c",
+                            "spec_ce946f6c663e4f1b1ff7145c459f87eb"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ],
           "rendered_sentence": "GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators. This shows the 19 G20 members, each on its own. Germany's net disbursements (bilateral flows) to India for official development assistance in 2015. Current US dollars · OECD DAC2a.",

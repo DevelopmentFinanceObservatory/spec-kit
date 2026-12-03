@@ -62,6 +62,7 @@ _HEADS_MIXED = "scenarios/stored-versions-mixed.json"
 _HEADS_REFUSED = "scenarios/stored-versions-refused-before-request.json"
 _STORED = "scenarios/analysis-stored-roots.json"
 _STORED_MANIFEST = "scenarios/analysis-stored-manifest.json"
+_SOURCES = "scenarios/search-sources-offered.json"
 _PENDING_TRACE_ID = "6" * 32
 
 
@@ -69,6 +70,21 @@ def _posted(index: int, change: Callable[[Any], None]) -> Callable[[Any], None]:
     """Changes the input the record's second exchange posts."""
     return lambda doc: change(
         doc["exchanges"][1]["request"]["json"]["input"]["entries"][index]
+    )
+
+
+def _followed(
+    change: Callable[[Any], None] = lambda doc: None,
+) -> Callable[[Any], None]:
+    """Applies `change` to the sources record, whose step 1 follows the first
+    offered other row of the one-part question's answer."""
+    return change
+
+
+def _followed_input(change: Callable[[Any], None]) -> Callable[[Any], None]:
+    """A click whose Search request posts the row's request changed."""
+    return _followed(
+        lambda doc: change(doc["exchanges"][1]["request"]["json"]["input"])
     )
 
 
@@ -976,7 +992,7 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         (
             _FETCH,
             lambda doc: doc["call"].append({"op": "fetch"}),
-            "does not follow a step in ['choose', 'fetch_answer', 'search']",
+            "does not follow a step in ['choose', 'fetch_answer', 'follow_source', 'search']",
         ),
         (
             _SEARCH,
@@ -2318,6 +2334,46 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
             lambda doc: doc["call"][1].update(targets=doc["call"][1]["targets"][:64]),
             "the steps make a GET /datasets/heads?",
         ),
+        (
+            _SOURCES,
+            _followed_input(
+                lambda posts: posts["entries"][0].update(variable_text="aid")
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
+            _followed_input(
+                lambda posts: posts["entries"][0]["origin"]["entity_groups"][
+                    "origin"
+                ].update(holds_multilaterals=1)
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
+            _followed(
+                lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0][
+                    "sources"
+                ][2].update(current=True)
+            ),
+            "step 1 expects",
+        ),
+        (
+            _SOURCES,
+            _followed(
+                lambda doc: doc["call"][1].update(
+                    source=next(
+                        row["key"]
+                        for row in doc["exchanges"][0]["response"]["json"]["parts"][0][
+                            "sources"
+                        ]
+                        if row["current"]
+                    )
+                )
+            ),
+            "the exchanges do not fit the steps",
+        ),
     ],
     ids=[
         "strict-pointer-unresolved",
@@ -2633,6 +2689,10 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "stored-versions-built-not-sorted",
         "stored-versions-head-listed-twice",
         "stored-versions-64-specs-refused",
+        "follow-source-posts-another-request",
+        "follow-source-posts-a-number-for-a-boolean",
+        "follow-source-current-row-not-expected",
+        "follow-source-row-without-request",
     ],
 )
 def test_a_broken_contract_is_reported(
@@ -3096,6 +3156,114 @@ def test_an_operation_not_done_is_one_hint(
     spec = {"spec_id": "spec_a", "definition": {"spec_id": "spec_a"}}
     answer = _answer({"status": "definite", "spec": spec, "operations": operations})
     assert validator.reading_hints(answer) == hints
+
+
+def test_a_click_on_an_offered_source_row_validates(package_dir: Path) -> None:
+    _edit(package_dir / _SOURCES, _followed())
+    assert validator.validate() == []
+
+
+_ROW_REQUEST = {"kind": "dataset_resubmit", "entries": []}
+_SOURCE_ROWS = [
+    {"key": "provenance/A", "current": True},
+    {"key": "provenance/B", "request": _ROW_REQUEST},
+    {"key": "provenance/C", "request": "greyed"},
+    {"key": "provenance/D", "request": _ROW_REQUEST},
+    {"key": "provenance/D", "request": _ROW_REQUEST},
+]
+
+
+@pytest.mark.parametrize(
+    ("part", "source"),
+    [
+        (True, 1),
+        (0, True),
+        (1, 1),
+        (0, 9),
+        (0, "provenance/E"),
+        (0, "provenance/D"),
+        (0, "provenance/A"),
+        (0, 2),
+    ],
+    ids=[
+        "part-boolean",
+        "source-boolean",
+        "part-without-sources",
+        "index-out-of-range",
+        "unknown-key",
+        "key-on-two-rows",
+        "current-row",
+        "request-not-an-object",
+    ],
+)
+def test_a_click_on_a_row_without_one_request_is_refused(
+    part: int, source: int | str
+) -> None:
+    spec = {"spec_id": "spec_a", "definition": {"spec_id": "spec_a"}}
+    answer = _answer(
+        {"status": "definite", "spec": spec, "sources": _SOURCE_ROWS},
+        {"status": "definite", "spec": spec},
+    )
+    with pytest.raises(validator.ClientError) as raised:
+        validator.source_request(answer, part, source)
+    assert raised.value.code == "choice_invalid"
+
+
+@pytest.mark.parametrize("source", [1, "provenance/B"], ids=["index", "key"])
+def test_a_click_posts_the_rows_request_unchanged(source: int | str) -> None:
+    answer = _answer({"status": "no_data", "sources": _SOURCE_ROWS})
+    assert validator.source_request(answer, 0, source) == _ROW_REQUEST
+
+
+def _read(status: str, spec_id: str | None = None, current: str | None = None) -> Any:
+    part: dict[str, Any] = {"status": status}
+    if status == "no_data":
+        part["no_data"] = {"reason": "no_observations"}
+    if spec_id is not None:
+        part["spec"] = {"spec_id": spec_id, "definition": {"spec_id": spec_id}}
+    if current is not None:
+        part["sources"] = [{"key": current, "current": True}, {"key": "other"}]
+    return part
+
+
+@pytest.mark.parametrize(
+    ("after", "followed"),
+    [
+        (
+            [_read("definite", "spec_b", "provenance/B"), _read("definite", "spec_s")],
+            {"current_source": "provenance/B", "changed_parts": []},
+        ),
+        (
+            [_read("definite", "spec_b"), _read("definite", "spec_t")],
+            {"current_source": None, "changed_parts": [1]},
+        ),
+        (
+            [_read("definite", "spec_b", "provenance/B"), _read("no_data")],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [_read("definite", "spec_b", "provenance/B")],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s"),
+                _read("no_data"),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [2]},
+        ),
+    ],
+    ids=["kept", "sibling-other-spec", "sibling-other-status", "sibling-lost", "added"],
+)
+def test_a_click_reports_the_current_row_and_the_parts_it_changed(
+    after: list[dict[str, Any]], followed: dict[str, Any]
+) -> None:
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"), _read("definite", "spec_s")
+    )
+    outcome = validator.followed_outcome(before, _answer(*after), 0, {})
+    assert outcome["answer"]["followed"] == followed
 
 
 def _candidate(**resolved: Any) -> dict[str, Any]:

@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:56:05Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:24:08Z"
   },
   "call": [
     {
@@ -184,7 +184,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "18f0b17ce86549d38b541db2b8a5dd19"
+          "x-dfo-trace-id": "ff62c07e01ac4164882dedca4c4bc1e3"
         },
         "json": {
           "schema_version": 1,
@@ -594,7 +594,7 @@
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261019T174519Z-2e5e8cfd",
             "served_from": "head",
-            "confirmed_at": "2026-12-01T19:41:09.269247+00:00"
+            "confirmed_at": "2026-12-03T17:24:10.335874+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -634,7 +634,7 @@
           ],
           "series_count": 1,
           "output_options": {
-            "capability_version": "dset_bee6246093f1d80a",
+            "capability_version": "dset_c8880e9f19fef787",
             "columns": [
               {
                 "name": "stat_var",
@@ -916,7 +916,7 @@
               ]
             }
           },
-          "series_coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+          "series_coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
           "retention": {
             "pinned": false,
             "held_until": "2026-12-23T05:24:56.222551Z"
@@ -1010,7 +1010,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "6da8907a5fe34d2a93edf3900a4b959c"
+          "x-dfo-trace-id": "cb86ce389c7b423aa3305d062e9a2d6b"
         },
         "json": {
           "schema_version": 1,
@@ -1019,13 +1019,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "6da8907a5fe34d2a93edf3900a4b959c",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "cb86ce389c7b423aa3305d062e9a2d6b",
             "warnings": [],
             "timing_ms": {
-              "total": 6,
+              "total": 475,
               "by_step": {
-                "coverage": 0
+                "coverage": 0,
+                "sources": 6
               }
             },
             "timed_out": false
@@ -1036,10 +1037,39 @@
               "variable_text": "dataset",
               "warnings": [],
               "timing_ms": {
-                "total": 0,
+                "total": 460,
                 "by_step": {
-                  "response_cache_part_memo": 0,
-                  "served_entry": 0
+                  "validate": 5,
+                  "phase_validate": 1,
+                  "walk": 299,
+                  "reread_arcs": 1,
+                  "phase_reread_arcs": 0,
+                  "detect_edits": 0,
+                  "phase_detect_edits": 0,
+                  "resolve_survivors": 0,
+                  "phase_resolve_survivors": 0,
+                  "shape": 31,
+                  "phase_build_shape": 0,
+                  "bind": 1,
+                  "phase_build_bindings": 0,
+                  "where_places": 0,
+                  "phase_where_places": 0,
+                  "materialise": 16,
+                  "phase_materialise": 0,
+                  "ground_related": 0,
+                  "ground_units": 0,
+                  "ground_facets": 0,
+                  "ground_convert": 0,
+                  "answer": 29,
+                  "ground_gates": 2,
+                  "phase_ground_build": 70,
+                  "finalize_preview": 0,
+                  "options": 3,
+                  "finalize_related": 0,
+                  "finalize_wholes": 0,
+                  "finalize_relaunch": 0,
+                  "phase_finalize": 1,
+                  "served_entry": 1
                 }
               },
               "entity_refs": [],
@@ -1052,6 +1082,110 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "dataset",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "crsCooperationModality",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsPurpose",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSPurposeCode12220"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFlow",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSTypeOfFlow10"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Gross"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/NGA"
+                    ],
+                    "origin": [
+                      "country/DEU"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2020,
+                    "end_year": 2023
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Gross",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_cb5baa4161de718f18583060674dbca6",
@@ -1484,7 +1618,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+                  "coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
                   "facets": {
                     "provenance": {
                       "basis": "fallback",
@@ -2055,7 +2189,7 @@
                       "start_year": 2020,
                       "end_year": 2023
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_0ef7295c4567b9d3"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -4333,7 +4467,95 @@
                     }
                   ]
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "FinancialFlow",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "financialFlowType",
+                    "value": "Disbursement",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "nettingBasis",
+                    "value": "Gross",
+                    "kind": "named"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "provenance/OECDCreditorReportingSystem",
+                  "label": "OECD Creditor Reporting System (CRS)",
+                  "kind": "equivalent",
+                  "current": true,
+                  "status": "offered",
+                  "measure_label": "gross disbursements",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2020,
+                    "last": 2023
+                  },
+                  "series": 1
+                },
+                {
+                  "key": "provenance/OECDDAC1",
+                  "label": "OECD DAC1",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "role_not_published",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2A",
+                  "label": "OECD DAC2a",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "not_declared",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2B",
+                  "label": "OECD DAC2b",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "not_declared",
+                  "measure_differs": false
+                },
+                {
+                  "key": "dataset/InternationalAidTransparencyInitiative",
+                  "label": "IATI",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_data",
+                  "measure_differs": false,
+                  "caveats": [
+                    "overlapping_reporters"
+                  ]
+                }
+              ]
             }
           ],
           "rendered_sentence": "Germany's gross ODA disbursements to Nigeria for basic health care, 2020 to 2023. Current US dollars · OECD Creditor Reporting System (CRS). This shows gross ODA disbursements, the closest measure the data holds.",
@@ -4583,7 +4805,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3Ac44200969f19d73104d1bc24ebca905e59f749c2939234cdde10ba6f5a131170?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "e249744bd93c4c6fbfa4774ac7261b9d"
+          "x-dfo-trace-id": "6603a139141e4ff6991e7dc904daf391"
         }
       }
     },
