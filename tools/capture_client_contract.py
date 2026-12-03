@@ -47,7 +47,7 @@ minutes. `--scenarios-dir` writes outside the package, unvalidated.
 The run ends by validating the whole contract with
 `tools/validate_client_contract.py`, and fails when it reports a problem,
 when the binary bodies pass 5 MB, or when the records and bodies together pass
-`SCENARIOS_BUDGET`, 16 MB.
+`SCENARIOS_BUDGET`, 18 MB.
 
 The outcome rules, error classes, gap kinds and long-build pacing come
 from `tools/validate_client_contract.py`, so a record's `expect` is written

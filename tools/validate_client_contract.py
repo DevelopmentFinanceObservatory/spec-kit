@@ -161,7 +161,7 @@ PACKAGE_DIR = REPO_ROOT / "python" / "client-contract" / "src" / "dfo_client_con
 REGISTRY_PATH = REPO_ROOT / "registries" / "codes.json"
 # The bytes `scenarios/` may hold, records and body files together. Each test
 # of this module copies the whole package, so the budget bounds their disk use.
-SCENARIOS_BUDGET = 16_000_000
+SCENARIOS_BUDGET = 18_000_000
 
 _OPENAPI_URI = "urn:dfo-client-contract:served-openapi"
 _ACTION_CHANNELS = {"problem_details", "no_data_reason"}

@@ -2,8 +2,8 @@
 
 A unit ref is the dcid a facet names as its unit (`CurrencyUSD`, `USDollar`,
 `Percent`, `undata/UNIT_MEASURE-CR_USD_K`). `parse_unit` reads one into a
-`Money`, `UnpricedMoney`, `Percent`, `PercentChange`, `PercentagePoints`, `Count`,
-`Rate` or `Other`. Frames keep the
+`Money`, `UnpricedMoney`, `Percent`, `RelativeChange`, `Count`, `Rate` or
+`Other`. Frames keep the
 native ref text in their cells, and a reader types it with this module.
 
 The rules come from `registries/units.json` (canonical) through its packaged
@@ -173,25 +173,14 @@ class Percent:
 
 
 @dataclass(frozen=True, slots=True)
-class PercentChange:
-    """A relative change in per cent of its start value, so a stored 5 is a rise of 5 per
-    cent. The analysis engine writes it on a relative growth. It is another unit than
+class RelativeChange:
+    """A change as a fraction of the window's start value, so a stored 0.05 is a rise of 5
+    per cent. The analysis engine writes it on a relative growth. It is another unit than
     `Percent`, so a growth rate never pairs with a share."""
 
     def as_json(self) -> dict[str, object]:
         """The value as a JSON object."""
-        return {"kind": "percent_change"}
-
-
-@dataclass(frozen=True, slots=True)
-class PercentagePoints:
-    """A difference between two values in per cent (`Percent` or `PercentChange`), so a
-    stored 5 is 5 percentage points. The analysis engine writes it on an absolute growth or
-    a compare of per-cent values."""
-
-    def as_json(self) -> dict[str, object]:
-        """The value as a JSON object."""
-        return {"kind": "percentage_points"}
+        return {"kind": "relative_change"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,16 +236,7 @@ class Other:
         return {"kind": "other", "ref": self.ref}
 
 
-type Unit = (
-    Money
-    | UnpricedMoney
-    | Percent
-    | PercentChange
-    | PercentagePoints
-    | Count
-    | Rate
-    | Other
-)
+type Unit = Money | UnpricedMoney | Percent | RelativeChange | Count | Rate | Other
 
 
 def _currency_of(
@@ -301,10 +281,9 @@ def _require_members(row: dict[str, Any], members: frozenset[str]) -> None:
 
 
 # The unit kinds whose rows carry `ref`, `kind` and `evidence` only, each to its value.
-_BARE_KINDS: dict[str, type[Percent | PercentChange | PercentagePoints | Count]] = {
+_BARE_KINDS: dict[str, type[Percent | RelativeChange | Count]] = {
     "percent": Percent,
-    "percent_change": PercentChange,
-    "percentage_points": PercentagePoints,
+    "relative_change": RelativeChange,
     "count": Count,
 }
 
@@ -322,7 +301,7 @@ def _row_to_unit(row: dict[str, Any]) -> Unit:
                 base_year=row["base_year"],
                 chained=row["chained"],
             )
-        case "percent" | "percent_change" | "percentage_points" | "count" as kind:
+        case "percent" | "relative_change" | "count" as kind:
             _require_members(row, _BARE_MEMBERS)
             return _BARE_KINDS[kind]()
         case "rate":
@@ -403,10 +382,9 @@ __all__ = [
     "Money",
     "Other",
     "Percent",
-    "PercentChange",
-    "PercentagePoints",
     "Prices",
     "Rate",
+    "RelativeChange",
     "Unit",
     "UnpricedMoney",
     "complete_prices",

@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-    "recorded_at": "2026-12-02T23:03:10Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:25:44Z"
   },
   "call": [
     {
@@ -36,7 +36,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "178745477bfa443ead048038dfa87702"
+          "x-dfo-trace-id": "6e7c7bd6763a4398b0c44d6ce12a136b"
         },
         "json": {
           "schema_version": 1,
@@ -47,11 +47,11 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "178745477bfa443ead048038dfa87702",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "6e7c7bd6763a4398b0c44d6ce12a136b",
             "warnings": [],
             "timing_ms": {
-              "total": 8,
+              "total": 10,
               "by_step": {
                 "coverage": 0,
                 "extract": 1,
@@ -73,10 +73,10 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 2,
+                "total": 3,
                 "by_step": {
-                  "recall": 1,
-                  "phase_resolve_places": 1,
+                  "recall": 3,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
               },
@@ -138,6 +138,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -300,7 +307,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "5d18c987e2a1464ea3a433fa8002878c"
+          "x-dfo-trace-id": "d8496f925f66455998de1a06230af53d"
         },
         "json": {
           "schema_version": 1,
@@ -309,8 +316,8 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "5d18c987e2a1464ea3a433fa8002878c",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "d8496f925f66455998de1a06230af53d",
             "warnings": [],
             "timing_ms": {
               "total": 4,
@@ -338,34 +345,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 3214,
+                "total": 2129,
                 "by_step": {
-                  "recall": 1,
-                  "phase_resolve_places": 1,
+                  "recall": 2,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 20,
-                  "shape_probe": 124,
-                  "shape_groups": 1428,
+                  "shape_probe_coverage": 9,
+                  "shape_probe": 92,
+                  "shape_groups": 102,
                   "shape_labels": 1,
                   "shape_admission": 2,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 127,
-                  "shape_rank": 136,
-                  "shape": 1887,
+                  "shape_denominators": 0,
+                  "shape_quantity": 1,
+                  "shape_rank": 143,
+                  "shape": 387,
                   "phase_prune_and_rank": 0,
-                  "bind": 458,
-                  "phase_bind": 162,
-                  "phase_settle": 10,
-                  "phase_place_bindings": 317,
+                  "jev_bind": 87,
+                  "bind": 322,
+                  "phase_bind": 148,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 291,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 60,
-                  "phase_materialise": 7,
-                  "answer": 25,
-                  "options": 30,
-                  "phase_outcome": 255,
+                  "materialise": 57,
+                  "phase_materialise": 5,
+                  "answer": 17,
+                  "options": 28,
+                  "phase_outcome": 776,
                   "composite_plans": 1
                 }
               },
@@ -404,6 +412,111 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "ODA disbursements",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "dac2aAidType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "DAC2aAidType206"
+                      }
+                    },
+                    {
+                      "property": "dacTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Net"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/COD"
+                    ],
+                    "origin": [
+                      "country/DEU"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2018,
+                    "end_year": 2018
+                  },
+                  "facets": {
+                    "provenance": {
+                      "state": "value",
+                      "ref": "provenance/ONEDAC2aBilateral"
+                    }
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Net",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": [
+                    {
+                      "code": "retrieval_score_weak",
+                      "on": "part",
+                      "severity": "info",
+                      "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                      "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                    }
+                  ]
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_1f49edc1cb34ebb3ea772ca68f04a34e",
@@ -1170,7 +1283,7 @@
                       "start_year": 2018,
                       "end_year": 2018
                     },
-                    "capability_version": "cap_0d0cc60764944802",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3545,7 +3658,17 @@
                   }
                 ],
                 "window": "named",
-                "excluded_datasets": []
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "on": "part",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  }
+                ]
               },
               "sources": [
                 {
@@ -3721,13 +3844,27 @@
                               }
                             ],
                             "window": "named",
-                            "excluded_datasets": []
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
                           },
                           "publishers": [
                             {
                               "ref": "provenance/OECDDAC2A",
                               "label": "OECD DAC2A"
                             }
+                          ],
+                          "offers": [
+                            "spec_1a2737cbee13679a2dd9b5657aa285a1",
+                            "spec_0fceea2111504478b958363b12fc5d47"
                           ]
                         }
                       }
@@ -3950,13 +4087,27 @@
                               }
                             ],
                             "window": "named",
-                            "excluded_datasets": []
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
                           },
                           "publishers": [
                             {
                               "ref": "provenance/OECDDAC2A",
                               "label": "OECD DAC2A"
                             }
+                          ],
+                          "offers": [
+                            "spec_1a2737cbee13679a2dd9b5657aa285a1",
+                            "spec_0fceea2111504478b958363b12fc5d47"
                           ]
                         }
                       }

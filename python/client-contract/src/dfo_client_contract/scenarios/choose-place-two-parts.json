@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-    "recorded_at": "2026-12-02T23:03:10Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:25:45Z"
   },
   "call": [
     {
@@ -36,7 +36,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "9a9bba48d38343a9b4eb32d9bccefeda"
+          "x-dfo-trace-id": "29af7d6b2d6a46e19f087cdb432c4395"
         },
         "json": {
           "schema_version": 1,
@@ -47,11 +47,11 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "9a9bba48d38343a9b4eb32d9bccefeda",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "29af7d6b2d6a46e19f087cdb432c4395",
             "warnings": [],
             "timing_ms": {
-              "total": 11,
+              "total": 15,
               "by_step": {
                 "coverage": 0,
                 "extract": 1,
@@ -73,10 +73,10 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 3,
+                "total": 4,
                 "by_step": {
-                  "recall": 2,
-                  "phase_resolve_places": 1,
+                  "recall": 4,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
               },
@@ -126,6 +126,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "GDP",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -208,9 +215,9 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 2,
+                "total": 6,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 6,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -273,6 +280,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -482,7 +496,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "95474a9cd8334833b9fa430dc24e70c1"
+          "x-dfo-trace-id": "dcef3d9310ca4fb6ae5c657a7437cd09"
         },
         "json": {
           "schema_version": 1,
@@ -491,17 +505,17 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "95474a9cd8334833b9fa430dc24e70c1",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "dcef3d9310ca4fb6ae5c657a7437cd09",
             "warnings": [],
             "timing_ms": {
-              "total": 1839,
+              "total": 1582,
               "by_step": {
                 "coverage": 0,
-                "confirm_pins": 1,
-                "interpret_parts": 0,
+                "confirm_pins": 0,
+                "interpret_parts": 1,
                 "resolve_entities": 0,
-                "sources": 213
+                "sources": 55
               }
             },
             "llm_usage": {
@@ -525,9 +539,9 @@
                 }
               ],
               "timing_ms": {
-                "total": 3,
+                "total": 5,
                 "by_step": {
-                  "recall": 3,
+                  "recall": 5,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -578,6 +592,20 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "GDP",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": [],
+                "warnings": [
+                  {
+                    "code": "time_window_defaulted",
+                    "severity": "warn",
+                    "message": "No years were given, so the answer covers every year with data."
+                  }
+                ]
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -671,35 +699,36 @@
                 }
               ],
               "timing_ms": {
-                "total": 1829,
+                "total": 1572,
                 "by_step": {
-                  "recall": 3,
+                  "recall": 5,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 9,
-                  "shape_probe": 10,
-                  "shape_groups": 188,
+                  "shape_probe_coverage": 13,
+                  "shape_probe": 13,
+                  "shape_groups": 92,
                   "shape_labels": 1,
-                  "shape_admission": 1,
+                  "shape_admission": 2,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 57,
-                  "shape_rank": 131,
-                  "shape": 444,
+                  "shape_quantity": 11,
+                  "shape_rank": 120,
+                  "shape": 299,
                   "phase_prune_and_rank": 0,
-                  "bind": 444,
-                  "phase_bind": 188,
-                  "phase_settle": 7,
-                  "phase_place_bindings": 343,
+                  "jev_bind": 85,
+                  "bind": 304,
+                  "phase_bind": 176,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 314,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 42,
-                  "phase_materialise": 28,
-                  "answer": 42,
-                  "options": 34,
-                  "phase_outcome": 254,
-                  "composite_plans": 0
+                  "materialise": 75,
+                  "phase_materialise": 6,
+                  "answer": 39,
+                  "options": 28,
+                  "phase_outcome": 232,
+                  "composite_plans": 1
                 }
               },
               "restatement": {
@@ -736,6 +765,109 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "ODA disbursements",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "dac2aAidType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "DAC2aAidType206"
+                      }
+                    },
+                    {
+                      "property": "dacTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Net"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/COD"
+                    ],
+                    "origin": [
+                      "country/DEU"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "all"
+                  },
+                  "facets": {
+                    "provenance": {
+                      "state": "value",
+                      "ref": "provenance/ONEDAC2aBilateral"
+                    }
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Net",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "all",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": [
+                    {
+                      "code": "retrieval_score_weak",
+                      "on": "part",
+                      "severity": "info",
+                      "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                      "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                    }
+                  ]
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_bd72a89e859771ac04e1082c6bdbede3",
@@ -1564,7 +1696,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_0d0cc60764944802",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3954,7 +4086,17 @@
                   }
                 ],
                 "window": "all",
-                "excluded_datasets": []
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "on": "part",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  }
+                ]
               },
               "sources": [
                 {
@@ -3978,7 +4120,14 @@
                         "variable_text": "GDP",
                         "status": "no_data",
                         "reason": "entity_ambiguous",
-                        "operations": []
+                        "operations": [],
+                        "warnings": [
+                          {
+                            "code": "time_window_defaulted",
+                            "severity": "warn",
+                            "message": "No years were given, so the answer covers every year with data."
+                          }
+                        ]
                       },
                       {
                         "entry_kind": "identity",
@@ -4133,13 +4282,27 @@
                               }
                             ],
                             "window": "all",
-                            "excluded_datasets": []
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
                           },
                           "publishers": [
                             {
                               "ref": "provenance/OECDDAC2A",
                               "label": "OECD DAC2A"
                             }
+                          ],
+                          "offers": [
+                            "spec_2c98704b45e0d8747f3f238935b48f77",
+                            "spec_0be2ed0ffcae797853d7ef3c5b233692"
                           ]
                         }
                       }
@@ -4261,7 +4424,14 @@
                         "variable_text": "GDP",
                         "status": "no_data",
                         "reason": "entity_ambiguous",
-                        "operations": []
+                        "operations": [],
+                        "warnings": [
+                          {
+                            "code": "time_window_defaulted",
+                            "severity": "warn",
+                            "message": "No years were given, so the answer covers every year with data."
+                          }
+                        ]
                       },
                       {
                         "entry_kind": "identity",
@@ -4416,13 +4586,27 @@
                               }
                             ],
                             "window": "all",
-                            "excluded_datasets": []
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ]
                           },
                           "publishers": [
                             {
                               "ref": "provenance/OECDDAC2A",
                               "label": "OECD DAC2A"
                             }
+                          ],
+                          "offers": [
+                            "spec_2c98704b45e0d8747f3f238935b48f77",
+                            "spec_0be2ed0ffcae797853d7ef3c5b233692"
                           ]
                         }
                       }

@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-    "recorded_at": "2026-12-02T23:03:01Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:25:38Z"
   },
   "call": [
     {
@@ -31,7 +31,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "2e26e7c8f71d49bda2b2bb2805783fb3"
+          "x-dfo-trace-id": "8b501b0f76534a69aff43e2c85cad518"
         },
         "json": {
           "schema_version": 1,
@@ -42,21 +42,21 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "2e26e7c8f71d49bda2b2bb2805783fb3",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "8b501b0f76534a69aff43e2c85cad518",
             "warnings": [],
             "timing_ms": {
-              "total": 2712,
+              "total": 2619,
               "by_step": {
                 "coverage": 0,
-                "extract": 1095,
-                "exclusion_read": 568,
+                "extract": 1121,
+                "exclusion_read": 743,
                 "sources": 1,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 2765,
+              "input_tokens": 2957,
               "output_tokens": 247,
               "cached_tokens": 0
             },
@@ -68,9 +68,9 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 4,
+                "total": 8,
                 "by_step": {
-                  "recall": 4,
+                  "recall": 8,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -121,6 +121,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "GDP",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -203,11 +210,11 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 3,
+                "total": 7,
                 "by_step": {
-                  "recall": 3,
+                  "recall": 6,
                   "phase_resolve_places": 0,
-                  "phase_check_entities": 0
+                  "phase_check_entities": 1
                 }
               },
               "rendered_sentence": "\"Congo's\" matches more than one entity: \"Congo [DRC]\" and \"Congo [Republic]\". Be more specific.",
@@ -268,6 +275,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",

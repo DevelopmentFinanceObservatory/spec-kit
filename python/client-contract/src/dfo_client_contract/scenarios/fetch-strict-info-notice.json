@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "ce0cd02b63c74a9cab04929c2473c39d"
+          "x-dfo-trace-id": "5293db8949f7478d95ebad7db5233808"
         },
         "json": {
           "schema_version": 1,
@@ -45,22 +45,22 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "ce0cd02b63c74a9cab04929c2473c39d",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "5293db8949f7478d95ebad7db5233808",
             "warnings": [],
             "timing_ms": {
-              "total": 3144,
+              "total": 3601,
               "by_step": {
                 "coverage": 0,
-                "extract": 913,
-                "exclusion_read": 675,
-                "sources": 11,
-                "cache_lookup": 0
+                "extract": 1017,
+                "exclusion_read": 756,
+                "sources": 8,
+                "cache_lookup": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2757,
-              "output_tokens": 169,
+              "input_tokens": 2949,
+              "output_tokens": 173,
               "cached_tokens": 0,
               "jev_input_tokens": 6695,
               "jev_output_tokens": 2088
@@ -79,34 +79,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 2215,
+                "total": 2570,
                 "by_step": {
-                  "recall": 268,
+                  "recall": 920,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 3,
-                  "shape_probe_coverage": 8,
-                  "shape_probe": 168,
-                  "shape_groups": 264,
+                  "shape_arcs": 2,
+                  "shape_probe_coverage": 6,
+                  "shape_probe": 172,
+                  "shape_groups": 134,
                   "shape_labels": 1,
                   "shape_admission": 2,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 66,
-                  "shape_rank": 192,
-                  "shape": 783,
+                  "shape_quantity": 1,
+                  "shape_rank": 187,
+                  "shape": 594,
                   "phase_prune_and_rank": 0,
-                  "bind": 211,
-                  "phase_bind": 156,
-                  "phase_settle": 124,
-                  "phase_place_bindings": 84,
+                  "jev_bind": 207,
+                  "bind": 35,
+                  "phase_bind": 155,
+                  "phase_settle": 103,
+                  "phase_place_bindings": 41,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 26,
-                  "phase_materialise": 211,
-                  "answer": 45,
-                  "options": 177,
-                  "phase_outcome": 130
+                  "materialise": 22,
+                  "phase_materialise": 194,
+                  "answer": 30,
+                  "options": 158,
+                  "phase_outcome": 111
                 }
               },
               "restatement": {
@@ -141,6 +142,108 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "ODA disbursements for basic health care",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "crsCooperationModality",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsPurpose",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSPurposeCode12220"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFlow",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSTypeOfFlow10"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Gross"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/NGA"
+                    ],
+                    "origin": [
+                      "country/DEU"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "all"
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Gross",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "all",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_774d6c001a6250aa67ca676ab067895e",
@@ -1219,7 +1322,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_0d0cc60764944802",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3700,7 +3803,9 @@
                   }
                 ],
                 "window": "all",
-                "excluded_datasets": []
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
               },
               "sources": [
                 {
@@ -4067,7 +4172,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "7caf3a1083cc414d823753bf6a1a6825"
+          "x-dfo-trace-id": "e3e7d71d3bc044988908313653e35cab"
         },
         "json": {
           "schema_version": 1,
@@ -4470,8 +4575,8 @@
             "family_member_digest": "9fd3643bbde505d9542fd3d090ddd549349765d12b6bad95b17271cbf297ea8c",
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261011T194155Z-80081f08",
-            "served_from": "materialise",
-            "confirmed_at": "2026-12-02T23:00:08.331131+00:00"
+            "served_from": "head",
+            "confirmed_at": "2026-12-03T17:23:45.525917+00:00"
           },
           "warnings": [
             {
@@ -4517,7 +4622,7 @@
           ],
           "series_count": 5,
           "output_options": {
-            "capability_version": "dset_d7a214030ad2b801",
+            "capability_version": "dset_c8880e9f19fef787",
             "columns": [
               {
                 "name": "stat_var",
@@ -4831,7 +4936,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A421efacc2dc010af38112a087b0b49ff5539f61d2afd12a88272b27e99b5f5db?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "c0d782e94a62470aa04a3fe97d994ee2"
+          "x-dfo-trace-id": "b037901e581c48ada996ea3dddbedc5a"
         }
       }
     },

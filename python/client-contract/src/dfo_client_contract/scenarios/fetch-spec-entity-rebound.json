@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-    "recorded_at": "2026-12-02T23:00:53Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:24:12Z"
   },
   "call": [
     {
@@ -188,7 +188,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "d9faf9f9db7842669242629bc82e93da"
+          "x-dfo-trace-id": "90f68d420f3a45a187b42ffbc8cd1d34"
         },
         "json": {
           "schema_version": 1,
@@ -595,8 +595,8 @@
             "family_member_digest": "9fd3643bbde505d9542fd3d090ddd549349765d12b6bad95b17271cbf297ea8c",
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261020T170016Z-691bf0da",
-            "served_from": "materialise",
-            "confirmed_at": "2026-12-02T23:00:54.928476+00:00"
+            "served_from": "head",
+            "confirmed_at": "2026-12-03T17:24:12.322035+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -636,7 +636,7 @@
           ],
           "series_count": 2,
           "output_options": {
-            "capability_version": "dset_d7a214030ad2b801",
+            "capability_version": "dset_c8880e9f19fef787",
             "columns": [
               {
                 "name": "stat_var",
@@ -1025,7 +1025,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "6e705a7bf3c34e6580f8eb23f03f452c"
+          "x-dfo-trace-id": "146cbb0492c84599af6f5ff1c797a1f3"
         },
         "json": {
           "schema_version": 1,
@@ -1034,14 +1034,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "6e705a7bf3c34e6580f8eb23f03f452c",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "146cbb0492c84599af6f5ff1c797a1f3",
             "warnings": [],
             "timing_ms": {
-              "total": 318,
+              "total": 155,
               "by_step": {
                 "coverage": 0,
-                "sources": 12
+                "sources": 10
               }
             },
             "timed_out": false
@@ -1052,34 +1052,34 @@
               "variable_text": "dataset",
               "warnings": [],
               "timing_ms": {
-                "total": 274,
+                "total": 142,
                 "by_step": {
-                  "validate": 6,
+                  "validate": 5,
                   "phase_validate": 0,
-                  "walk": 1,
+                  "walk": 0,
                   "reread_arcs": 1,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 102,
+                  "shape": 14,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
-                  "where_places": 0,
+                  "where_places": 1,
                   "phase_where_places": 0,
-                  "materialise": 20,
+                  "materialise": 13,
                   "phase_materialise": 0,
-                  "ground_related": 1,
+                  "ground_related": 0,
                   "ground_units": 0,
-                  "ground_facets": 0,
+                  "ground_facets": 1,
                   "ground_convert": 0,
-                  "answer": 51,
-                  "ground_gates": 7,
-                  "phase_ground_build": 81,
+                  "answer": 24,
+                  "ground_gates": 2,
+                  "phase_ground_build": 78,
                   "finalize_preview": 0,
-                  "options": 3,
+                  "options": 2,
                   "finalize_related": 0,
                   "finalize_wholes": 1,
                   "finalize_relaunch": 0,
@@ -1097,6 +1097,108 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "dataset",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "crsCooperationModality",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsPurpose",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSPurposeCode12220"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "crsTypeOfFlow",
+                      "binding": {
+                        "state": "value",
+                        "ref": "CRSTypeOfFlow10"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Gross"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/NGA"
+                    ],
+                    "origin": [
+                      "country/FRA"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "all"
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Gross",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "all",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_1ee5f6648c9e46ddcc806fa0034bb6a8",
@@ -2115,7 +2217,7 @@
                       }
                     ],
                     "query_qualifiers": [],
-                    "capability_version": "cap_0d0cc60764944802"
+                    "capability_version": "cap_0ef7295c4567b9d3"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -4425,7 +4527,9 @@
                   }
                 ],
                 "window": "all",
-                "excluded_datasets": []
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
               },
               "sources": [
                 {
@@ -4730,7 +4834,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A13a775f3b4811a104717ac226f173d614d685e533def09482b83c55e06505c4c?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "36f5549c8b684543b8aac28481e38dee"
+          "x-dfo-trace-id": "0b3bf34f758641068c7352057a1a66d9"
         }
       }
     },

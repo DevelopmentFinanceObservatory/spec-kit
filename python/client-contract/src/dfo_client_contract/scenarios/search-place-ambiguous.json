@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-    "recorded_at": "2026-12-02T23:03:00Z"
+    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+    "recorded_at": "2026-12-03T17:25:36Z"
   },
   "call": [
     {
@@ -31,7 +31,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "d04ca68f3847415b9358954793e9fef5"
+          "x-dfo-trace-id": "0c1a498fb1204b1f9f9b2cd587afc905"
         },
         "json": {
           "schema_version": 1,
@@ -42,23 +42,25 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "d04ca68f3847415b9358954793e9fef5",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "0c1a498fb1204b1f9f9b2cd587afc905",
             "warnings": [],
             "timing_ms": {
-              "total": 1092,
+              "total": 1316,
               "by_step": {
                 "coverage": 0,
-                "extract": 928,
-                "exclusion_read": 582,
+                "extract": 1132,
+                "exclusion_read": 660,
                 "sources": 0,
                 "cache_lookup": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2761,
+              "input_tokens": 2953,
               "output_tokens": 210,
-              "cached_tokens": 977
+              "cached_tokens": 0,
+              "jev_input_tokens": 802,
+              "jev_output_tokens": 134
             },
             "timed_out": false
           },
@@ -68,11 +70,11 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 159,
+                "total": 176,
                 "by_step": {
-                  "recall": 158,
-                  "phase_resolve_places": 1,
-                  "phase_check_entities": 0
+                  "recall": 175,
+                  "phase_resolve_places": 0,
+                  "phase_check_entities": 1
                 }
               },
               "rendered_sentence": "\"Congo\" matches more than one entity: \"Congo [DRC]\" and \"Congo [Republic]\". Be more specific.",
@@ -133,6 +135,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",

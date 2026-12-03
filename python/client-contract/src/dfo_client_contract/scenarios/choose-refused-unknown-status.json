@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "ce18e014b6614f2785ab803fb98c7d25"
+          "x-dfo-trace-id": "df5c5155fb39423c9d96df1d43df7962"
         },
         "json": {
           "schema_version": 1,
@@ -46,25 +46,25 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "f6ce0211b57ee31e41aa0ab286576da00fda1b85",
-            "trace_id": "ce18e014b6614f2785ab803fb98c7d25",
+            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
+            "trace_id": "df5c5155fb39423c9d96df1d43df7962",
             "warnings": [],
             "timing_ms": {
-              "total": 5058,
+              "total": 4203,
               "by_step": {
                 "coverage": 0,
-                "extract": 1077,
-                "exclusion_read": 567,
+                "extract": 1269,
+                "exclusion_read": 793,
                 "sources": 1,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 2773,
+              "input_tokens": 2965,
               "output_tokens": 283,
               "cached_tokens": 0,
-              "jev_input_tokens": 25794,
-              "jev_output_tokens": 5180
+              "jev_input_tokens": 27396,
+              "jev_output_tokens": 5447
             },
             "timed_out": false
           },
@@ -74,34 +74,35 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 3894,
+                "total": 2831,
                 "by_step": {
-                  "recall": 2,
-                  "phase_resolve_places": 1,
+                  "recall": 6,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 2,
+                  "shape_arcs": 1,
                   "shape_probe": 0,
-                  "shape_groups": 166,
-                  "shape_labels": 21,
+                  "shape_groups": 768,
+                  "shape_labels": 12,
                   "shape_admission": 7,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 70,
-                  "shape_rank": 5,
-                  "shape_availability": 1412,
-                  "shape": 2556,
+                  "shape_quantity": 104,
+                  "shape_rank": 6,
+                  "shape_availability": 206,
+                  "shape": 1930,
                   "phase_prune_and_rank": 0,
-                  "bind": 144,
-                  "phase_bind": 18,
-                  "phase_settle": 13,
-                  "phase_place_bindings": 54,
+                  "jev_bind": 101,
+                  "bind": 4,
+                  "phase_bind": 11,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 32,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 387,
-                  "phase_materialise": 28,
-                  "answer": 325,
-                  "options": 210,
-                  "phase_outcome": 156
+                  "materialise": 129,
+                  "phase_materialise": 14,
+                  "answer": 277,
+                  "options": 189,
+                  "phase_outcome": 130
                 }
               },
               "entity_refs": [
@@ -141,6 +142,112 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "GDP",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "EconomicActivity",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "activitySource",
+                      "binding": {
+                        "state": "value",
+                        "ref": "GrossDomesticProduction"
+                      }
+                    },
+                    {
+                      "property": "economicSector",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "naics",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "schoolGradeLevel",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/ARG",
+                      "country/AUS",
+                      "country/BRA",
+                      "country/CAN",
+                      "country/CHN",
+                      "country/DEU",
+                      "country/FRA",
+                      "country/GBR",
+                      "country/IDN",
+                      "country/IND",
+                      "country/ITA",
+                      "country/JPN",
+                      "country/KOR",
+                      "country/MEX",
+                      "country/RUS",
+                      "country/SAU",
+                      "country/TUR",
+                      "country/USA",
+                      "country/ZAF"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2015,
+                    "end_year": 2015
+                  },
+                  "facets": {
+                    "unit": {
+                      "state": "value",
+                      "ref": "USDollar"
+                    }
+                  }
+                },
+                "entity_groups": {
+                  "observationAbout": {
+                    "label": "G20",
+                    "group_id": "groups/G20"
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "EconomicActivity",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "deferred",
               "spec": {
                 "spec_id": "spec_66fdfe785d6a2bc455d49daaf76d6f89",
@@ -1942,7 +2049,7 @@
                       "start_year": 2015,
                       "end_year": 2015
                     },
-                    "capability_version": "cap_0d0cc60764944802",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -2870,7 +2977,7 @@
                             "start_year": 2015,
                             "end_year": 2015
                           },
-                          "capability_version": "cap_0d0cc60764944802",
+                          "capability_version": "cap_0ef7295c4567b9d3",
                           "default_reading": {
                             "applied": true,
                             "removed_stat_vars": []
@@ -4947,7 +5054,9 @@
                   }
                 ],
                 "window": "named",
-                "excluded_datasets": []
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
               },
               "sources": [
                 {
@@ -4970,27 +5079,28 @@
                 }
               ],
               "timing_ms": {
-                "total": 2754,
+                "total": 2176,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 5,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 3,
-                  "shape_probe_coverage": 193,
-                  "shape_probe": 296,
-                  "shape_groups": 227,
+                  "shape_arcs": 1,
+                  "shape_probe_coverage": 800,
+                  "shape_probe": 897,
+                  "shape_groups": 136,
                   "shape_labels": 0,
                   "shape_admission": 1,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 76,
-                  "shape_rank": 3,
-                  "shape": 2486,
+                  "shape_quantity": 125,
+                  "shape_rank": 2,
+                  "shape": 1917,
                   "phase_prune_and_rank": 0,
-                  "bind": 241,
-                  "phase_bind": 6,
-                  "phase_settle": 13,
-                  "phase_place_bindings": 6
+                  "jev_bind": 145,
+                  "bind": 82,
+                  "phase_bind": 4,
+                  "phase_settle": 15,
+                  "phase_place_bindings": 8
                 }
               },
               "rendered_sentence": "Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
@@ -5007,6 +5117,20 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "official development assistance",
+                "status": "no_data",
+                "reason": "role_not_resolved",
+                "operations": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match."
+                  }
+                ]
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "role_not_resolved",

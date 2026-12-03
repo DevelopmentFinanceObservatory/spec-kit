@@ -199,12 +199,12 @@
       "policy": "growth_endpoint_years",
       "new_variable": false,
       "unit": {
-        "rule": "percent_change_or_difference",
-        "text": "`PercentChange` for a relative change, per cent of the start value. The input's unit for an absolute change, or `PercentagePoints` for an input in per cent."
+        "rule": "relative_change_or_same_as_input",
+        "text": "`RelativeChange` for a relative change, a fraction; the input's unit for an absolute one."
       },
       "output": {
         "shape": "per_member_over_window",
-        "text": "One row for each member holding a value at both ends of the window, its period the window as a span such as `2018/2022`, its value the change: per cent for a relative change, 25 for 25 per cent, and an amount in the input's unit for an absolute one."
+        "text": "One row for each member holding a value at both ends of the window, its period the window as a span such as `2018/2022`, its value the change: a fraction for a relative change, 0.25 for 25 per cent, and an amount in the input's unit for an absolute one."
       },
       "coverage": null,
       "left_out": [
@@ -346,8 +346,8 @@
       "policy": "compare_intersect_periods",
       "new_variable": true,
       "unit": {
-        "rule": "difference",
-        "text": "The unit both sides share, or `PercentagePoints` for sides in per cent."
+        "rule": "same_as_input",
+        "text": "The unit both sides share."
       },
       "output": {
         "shape": "per_key_and_period",
@@ -536,8 +536,8 @@
       "policy": "change_between_basis_periods",
       "new_variable": false,
       "unit": {
-        "rule": "percent_change_or_difference",
-        "text": "`PercentChange` for a percent change. The input's unit for a difference, or `PercentagePoints` for an input in per cent."
+        "rule": "same_as_input_or_percent",
+        "text": "The input's unit for a difference, per cent for a percent change."
       },
       "coverage": null,
       "left_out": [],
