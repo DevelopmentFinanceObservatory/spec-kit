@@ -117,6 +117,7 @@ from validate_client_contract import (
     download_target,
     failed_operation,
     fetch_rendering,
+    followed_outcome,
     gap_kinds,
     header_warnings,
     heads_path,
@@ -146,6 +147,7 @@ from validate_client_contract import (
     sentence_entry,
     served_table,
     shared_cacheable,
+    source_request,
     stored_spec_ids,
     stored_version,
     stored_versions_outcome,
@@ -885,6 +887,26 @@ class Session:
         self._step(step, run)
         return answers[0] if answers else None
 
+    def follow_source(
+        self, answer: Answer, *, part: int, source: int | str
+    ) -> Answer | None:
+        """Clicks an offered source row: posts the row's request, as
+        `source_request` takes it from part `part` of `answer`, unchanged to
+        Search, and returns the answer Search gives, or None when the click
+        refused."""
+        answers: list[Answer] = []
+
+        def run() -> dict[str, Any]:
+            try:
+                posts = source_request(answer, part, source)
+            except ClientError as error:
+                raise read_from(error, answer.trace_id) from None
+            answers.append(self._resolve(posts))
+            return followed_outcome(answer, answers[0], part, self.gap_kinds)
+
+        self._step({"op": "follow_source", "part": part, "source": source}, run)
+        return answers[0] if answers else None
+
     def fetch_answer(
         self,
         answer: Answer,
@@ -1397,6 +1419,7 @@ MIXED = "debt service of Kenya and the price of tea in Kenya"
 FOLDED = "ODA disbursements for health and for education from Germany to Kenya, and GDP of Kenya"
 PLACE = "ODA disbursements from Germany to Congo in 2018"
 SOURCES = "ODA to Kenya in 2022"
+SOURCES_TWO_PARTS = "gross ODA to Kenya from the CRS and net ODA to Ghana"
 TWO_PLACES = "Congo's GDP, and ODA disbursements from Germany to Congo"
 PLACE_TWICE = "aid from Congo to Congo"
 DECLINED = "should donors give more aid to Kenya?"
@@ -1905,19 +1928,49 @@ def _statuses(answer: Answer) -> list[str]:
     return [part.get("status") for part in answer.parts]
 
 
-def _search_sources(s: Session, ctx: Context) -> None:
-    answer = s.search(SOURCES)
-    require(_statuses(answer) == ["definite"], "one definite part")
-    (part,) = answer.parts
-    offered = [
+def _offered(part: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """A part's offered rows other than its current one."""
+    return [
         row
         for row in part.get("sources", [])
         if row["status"] == "offered" and not row["current"]
     ]
+
+
+def _search_sources(s: Session, ctx: Context) -> None:
+    answer = s.search(SOURCES)
+    require(_statuses(answer) == ["definite"], "one definite part")
+    offered = _offered(answer.parts[0])
     require(bool(offered), "the part offers at least one other source")
     require(
         all(row["request"]["kind"] == "dataset_resubmit" for row in offered),
         "each offered row carries the request that settles on it",
+    )
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=0, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["definite"],
+        "the click answers the part definite",
+    )
+    require(
+        s.expect[-1]["answer"].get("followed")
+        == {"current_source": key, "changed_parts": []},
+        "the clicked row is the part's current source and no other part changed",
+    )
+    answer = s.search(SOURCES_TWO_PARTS)
+    require(_statuses(answer) == ["definite", "definite"], "two definite parts")
+    offered = _offered(answer.parts[0])
+    require(bool(offered), "part 0 offers at least one other source")
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=0, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["definite", "definite"],
+        "the click answers both parts definite",
+    )
+    require(
+        s.expect[-1]["answer"].get("followed")
+        == {"current_source": key, "changed_parts": []},
+        "the clicked row is part 0's current source and part 1 is untouched",
     )
 
 
@@ -2316,9 +2369,11 @@ RECORDED = (
         "search-sources-offered",
         "A question one source answers definite carries the part's sources: the answering "
         "source's row and one offered row per other source declared equivalent, each offered other "
-        "row holding the dataset_resubmit request that settles on it. The scenario format "
-        "has no step that posts an offered row's request, so the recording holds the first "
-        "ask alone.",
+        "row holding the dataset_resubmit request that settles on it. Following the first "
+        "offered other row posts its request unchanged, and Search answers the part definite "
+        "with that row marked current. In a two-part question, following part 0's first "
+        "offered other row marks it current and leaves part 1's status and spec_id as "
+        "they were.",
         _search_sources,
     ),
     Recorded(
@@ -5585,6 +5640,10 @@ def drive(session: Session, call: Sequence[dict[str, Any]]) -> None:
                 if answer is None:
                     raise ValueError("a choice follows no answer")
                 answer = session.choose(answer, option, part=step.get("part"))
+            case {"op": "follow_source", "part": part, "source": source}:
+                if answer is None:
+                    raise ValueError("a click on a source row follows no answer")
+                answer = session.follow_source(answer, part=part, source=source)
             case {"op": "fetch", "spec": spec}:
                 window = step.get("window")
                 session.fetch_spec(
