@@ -92,7 +92,9 @@ class CodeEntry:
         list `door` among the ones it declares. `operation`, when given, a
         method and published path such as `"DELETE /api/presentation/shares/
         {share_id}"`, additionally requires the matching mapping to list it
-        among its `operations`.
+        among its `operations`. A mapping on `platform.any` or `mcp.tools`
+        lists no operations and never matches a given `operation`, so a caller
+        checking those endpoints omits it.
         """
         return any(
             mapping.endpoint == endpoint

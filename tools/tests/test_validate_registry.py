@@ -40,7 +40,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-CheckFn = Callable[[dict[str, Any]], list[str]]
+CheckFn = Callable[..., list[str]]
 
 _MODULE_PATH = Path(__file__).resolve().parent.parent / "validate_registry.py"
 _spec = importlib.util.spec_from_file_location("validate_registry", _MODULE_PATH)
@@ -107,12 +107,12 @@ def check(monkeypatch: pytest.MonkeyPatch) -> CheckFn:
         new_entry: dict[str, Any],
         old_entry: dict[str, Any] | None = None,
         legal_doors: frozenset[str] | None = None,
+        format_version: int = 2,
     ) -> list[str]:
         old = old_entry if old_entry is not None else _entry(_OLD_MAPPINGS)
+        tagged = {"format_version": format_version, "entries": [old]}
         monkeypatch.setattr(validate_registry, "latest_release_tag", lambda: _TAG)
-        monkeypatch.setattr(
-            validate_registry, "registry_at_tag", lambda tag: {"entries": [old]}
-        )
+        monkeypatch.setattr(validate_registry, "registry_at_tag", lambda tag: tagged)
         doors = legal_doors if legal_doors is not None else _legal_doors()
         _, problems = validate_registry.check_immutability([new_entry], doors)
         return problems
@@ -300,11 +300,18 @@ _SHARE_CREATE = "POST /api/presentation/shares"
 
 
 @pytest.mark.parametrize(
-    ("old_operations", "new_operations", "expected"),
+    ("format_version", "old_operations", "new_operations", "expected"),
     [
-        pytest.param(None, [_SHARE_CREATE], [], id="format-1-narrows-once"),
-        pytest.param([_SHARE_CREATE], [_SHARE_CREATE, _SHARE_READ], [], id="grows"),
         pytest.param(
+            1,
+            [_SHARE_CREATE, _SHARE_READ],
+            [_SHARE_CREATE],
+            [],
+            id="format-1-narrows-once",
+        ),
+        pytest.param(2, [_SHARE_CREATE], [_SHARE_CREATE, _SHARE_READ], [], id="grows"),
+        pytest.param(
+            2,
             [_SHARE_CREATE, _SHARE_READ],
             [_SHARE_CREATE],
             [f"dropped operation(s) [{_SHARE_READ!r}]"],
@@ -314,19 +321,23 @@ _SHARE_CREATE = "POST /api/presentation/shares"
 )
 def test_operations_only_grow(
     check: CheckFn,
-    old_operations: list[str] | None,
+    format_version: int,
+    old_operations: list[str],
     new_operations: list[str],
     expected: list[str],
 ) -> None:
     old_mapping: dict[str, Any] = {
         "endpoint": "presentation.shares",
+        "operations": old_operations,
         "channel": "problem_details",
         "http_status": 413,
     }
-    if old_operations is not None:
-        old_mapping["operations"] = old_operations
     new_mapping = {**old_mapping, "operations": new_operations}
-    problems = check(_entry([new_mapping]), old_entry=_entry([old_mapping]))
+    problems = check(
+        _entry([new_mapping]),
+        old_entry=_entry([old_mapping]),
+        format_version=format_version,
+    )
     assert len(problems) == len(expected)
     for problem, fragment in zip(problems, expected, strict=True):
         assert fragment in problem
@@ -453,7 +464,9 @@ def test_schema_rejects_invalid_search_doors(
             True,
             id="own-operation",
         ),
-        pytest.param({"endpoint": "presentation.shares"}, False, id="route-endpoint-names-none"),
+        pytest.param(
+            {"endpoint": "presentation.shares"}, False, id="route-endpoint-names-none"
+        ),
         pytest.param(
             {"endpoint": "presentation.write", "operations": [_SHARE_CREATE]},
             False,
@@ -466,7 +479,10 @@ def test_schema_rejects_invalid_search_doors(
             id="platform-any-names-one",
         ),
         pytest.param(
-            {"endpoint": "graph.schema_node", "operations": ["GET /api/graph/schema/node/{dcid}"]},
+            {
+                "endpoint": "graph.schema_node",
+                "operations": ["GET /api/graph/schema/node/{dcid}"],
+            },
             True,
             id="schema-node-read",
         ),

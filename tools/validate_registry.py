@@ -337,15 +337,16 @@ def check_mapping_growth(
     classification: str | None,
     tag: str,
     legal_doors: frozenset[str],
+    tagged_format_version: int,
 ) -> list[str]:
     """Check one entry's `mappings` growth against its tagged counterpart.
 
     Mappings are matched by `(endpoint, channel)`. A matched pair keeps the
-    same `http_status`, and its `doors` and `operations` only ever grow. A
-    tagged mapping without `operations` was published under format version
-    1, which bound a code to every operation of its endpoint; the first
-    per-operation listing narrows it once, so it is not compared. A key present only at
-    the tag is a removal. A key present only in the working copy is new
+    same `http_status`, and its `doors` and `operations` only ever grow.
+    Operations are not compared when `tagged_format_version` is 1: that
+    format bound a code to every operation of its endpoint, and the first
+    per-operation listing narrows it once. A key present only at the tag is
+    a removal. A key present only in the working copy is new
     growth, permitted exactly when its channel is legal for `classification`
     under the REFUSAL_CHANNELS/WARNING_CHANNELS coupling `check_entries`
     already enforces on the full registry.
@@ -394,10 +395,10 @@ def check_mapping_growth(
                 f"changed from {old_status!r} to {new_status!r}"
             )
 
-        old_operations = old_mapping.get("operations")
-        if old_operations is not None:
+        if tagged_format_version != 1:
             dropped_operations = sorted(
-                set(old_operations) - set(new_mapping.get("operations") or ())
+                set(old_mapping.get("operations") or ())
+                - set(new_mapping.get("operations") or ())
             )
             if dropped_operations:
                 problems.append(
@@ -491,6 +492,7 @@ def check_immutability(
                 new_entry.get("classification"),
                 tag,
                 legal_doors,
+                old_registry.get("format_version", 1),
             )
         )
 

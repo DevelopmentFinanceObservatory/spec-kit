@@ -3013,7 +3013,7 @@
     {
       "code": "internal_error",
       "classification": "refusal",
-      "definition": "The service failed on a fault of its own, which the request does not cause and a retry of the same request cannot clear: an unexpected exception, stored data that contradicts itself, or a stored record it cannot read, such as the recipe of a derived frame a pin names. The problem document says retryable false.",
+      "definition": "The service failed on a fault of its own, which the request does not cause and a retry of the same request cannot clear: an unexpected exception, stored data that contradicts itself, or a stored record it cannot read, such as the recipe of a derived frame a pin names. On an HTTP route the problem document says retryable false.",
       "owning_contract": "platform",
       "owner": "platform",
       "introduced_in": "v1",
@@ -3225,6 +3225,14 @@
           ],
           "channel": "problem_details",
           "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
         }
       ],
       "lifecycle": "active"
@@ -3232,7 +3240,7 @@
     {
       "code": "invalid_role_ref",
       "classification": "refusal",
-      "definition": "A role the request binds entities under cannot be read: the matched StatVar declares no such role and the graph holds no property of that name, an origin or destination alias names more than one of the StatVar's roles, or an entity bound under the role is absent from the graph or of a kind the role does not take.",
+      "definition": "A role the request binds entities under cannot be read: the matched StatVar declares no such role and the graph holds no property of that name, an origin or destination alias names more than one of the StatVar's roles and the graph holds no property of that name, or an entity bound under the role is absent from the graph or of a kind the role does not take.",
       "owning_contract": "search",
       "owner": "platform",
       "introduced_in": "v1",
@@ -3918,6 +3926,14 @@
           "endpoint": "datasets.export_link",
           "operations": [
             "GET /api/datasets/exports/{export_id}"
+          ],
+          "channel": "problem_details",
+          "http_status": 404
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
           ],
           "channel": "problem_details",
           "http_status": 404
@@ -5490,8 +5506,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -5637,8 +5652,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 503
@@ -6383,7 +6397,7 @@
     {
       "code": "role_incompatible",
       "classification": "refusal",
-      "definition": "A role the request binds entities under cannot be bound on the matched StatVar: it is a graph property the StatVar does not declare, observationAbout or a flow axis the StatVar's roles do not take, a role the StatVar pins to a fixed value, or a second spelling of a role another key in the request already binds.",
+      "definition": "A role the request binds entities under cannot be bound on the matched StatVar: it is a graph property the StatVar does not declare, including an origin or destination alias that names more than one of the StatVar's roles, observationAbout or a flow axis the StatVar's roles do not take, a role the StatVar pins to a fixed value, or a second spelling of a role another key in the request already binds.",
       "owning_contract": "search",
       "owner": "platform",
       "introduced_in": "v1",
@@ -7134,6 +7148,14 @@
           "endpoint": "datasets.heads",
           "operations": [
             "GET /api/datasets/heads"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
           ],
           "channel": "problem_details",
           "http_status": 503
@@ -8717,6 +8739,14 @@
           ],
           "channel": "problem_details",
           "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
         }
       ],
       "lifecycle": "active"
@@ -9159,6 +9189,14 @@
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
         }
       ],
       "lifecycle": "active"
