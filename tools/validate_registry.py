@@ -13,10 +13,10 @@ code pattern, and the closed endpoint/door/channel vocabulary), this checks
 what a JSON Schema cannot express on its own: code uniqueness, sort order,
 classification/channel consistency, byte-identity between the canonical
 registry and its packaged mirror (`python/spec-kit/src/dfo_spec_kit/registry/
-codes.json`), and — once a release tag exists — immutability of every
-previously published entry, other than the narrow, named deletion exception
-in `DELETION_ALLOWED` and a published entry's `mappings`, which may grow (see
-check_mapping_growth).
+codes.json`), the sort order of each mapping's `operations`, and — once a
+release tag exists — immutability of every previously published entry, other
+than the narrow, named deletion exception in `DELETION_ALLOWED` and a
+published entry's `mappings`, which may grow (see check_mapping_growth).
 """
 
 from __future__ import annotations
@@ -161,6 +161,13 @@ def check_entries(entries: list[dict[str, Any]]) -> list[str]:
                     "names them in one mapping's doors list"
                 )
             seen_keys.add(key)
+
+            operations = mapping.get("operations")
+            if operations is not None and operations != sorted(operations):
+                problems.append(
+                    f"{code}: mapping onto {key[0]!r}/{key[1]!r} lists its operations "
+                    "out of order; sort them"
+                )
 
             channel = mapping.get("channel")
             if classification == "refusal" and channel not in REFUSAL_CHANNELS:
@@ -334,7 +341,10 @@ def check_mapping_growth(
     """Check one entry's `mappings` growth against its tagged counterpart.
 
     Mappings are matched by `(endpoint, channel)`. A matched pair keeps the
-    same `http_status` and its `doors` only ever grow. A key present only at
+    same `http_status`, and its `doors` and `operations` only ever grow. A
+    tagged mapping without `operations` was published under format version
+    1, which bound a code to every operation of its endpoint; the first
+    per-operation listing narrows it once, so it is not compared. A key present only at
     the tag is a removal. A key present only in the working copy is new
     growth, permitted exactly when its channel is legal for `classification`
     under the REFUSAL_CHANNELS/WARNING_CHANNELS coupling `check_entries`
@@ -383,6 +393,17 @@ def check_mapping_growth(
                 f"{code}: mapping onto {endpoint!r}/{channel!r} http_status "
                 f"changed from {old_status!r} to {new_status!r}"
             )
+
+        old_operations = old_mapping.get("operations")
+        if old_operations is not None:
+            dropped_operations = sorted(
+                set(old_operations) - set(new_mapping.get("operations") or ())
+            )
+            if dropped_operations:
+                problems.append(
+                    f"{code}: mapping onto {endpoint!r}/{channel!r} dropped "
+                    f"operation(s) {dropped_operations} present at tag {tag!r}"
+                )
 
         new_doors = _doors_set(new_mapping)
         if not _doors_grew_or_held(old_doors_live, new_doors):

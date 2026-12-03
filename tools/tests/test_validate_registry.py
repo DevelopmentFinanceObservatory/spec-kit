@@ -14,8 +14,13 @@ in the enum may not shrink, even alongside a retired one in the same mapping.
 Also tests check_entries' precondition for that matching: an entry's
 `mappings` may not repeat an `(endpoint, channel)` pair.
 
-Also tests the schema's coupling of `mappings`: doors to endpoints, and
-`mcp.tools` to `mcp_refusal` in both directions.
+Also tests the per-operation rules: a tagged mapping's `operations` only
+grow, a tagged mapping from format version 1, which lists none, may be
+narrowed once, and check_entries refuses operations out of order.
+
+Also tests the schema's coupling of `mappings`: doors to endpoints,
+operations to endpoints, and `mcp.tools` to `mcp_refusal` in both
+directions.
 
 Run with: uv run --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
 (importing tools/validate_registry.py imports jsonschema at module scope,
@@ -290,6 +295,55 @@ def test_status_changed_fails(check: CheckFn) -> None:
     assert "http_status changed from 409 to 422" in problems[0]
 
 
+_SHARE_READ = "GET /api/presentation/shares/{share_id}"
+_SHARE_CREATE = "POST /api/presentation/shares"
+
+
+@pytest.mark.parametrize(
+    ("old_operations", "new_operations", "expected"),
+    [
+        pytest.param(None, [_SHARE_CREATE], [], id="format-1-narrows-once"),
+        pytest.param([_SHARE_CREATE], [_SHARE_CREATE, _SHARE_READ], [], id="grows"),
+        pytest.param(
+            [_SHARE_CREATE, _SHARE_READ],
+            [_SHARE_CREATE],
+            [f"dropped operation(s) [{_SHARE_READ!r}]"],
+            id="drops",
+        ),
+    ],
+)
+def test_operations_only_grow(
+    check: CheckFn,
+    old_operations: list[str] | None,
+    new_operations: list[str],
+    expected: list[str],
+) -> None:
+    old_mapping: dict[str, Any] = {
+        "endpoint": "presentation.shares",
+        "channel": "problem_details",
+        "http_status": 413,
+    }
+    if old_operations is not None:
+        old_mapping["operations"] = old_operations
+    new_mapping = {**old_mapping, "operations": new_operations}
+    problems = check(_entry([new_mapping]), old_entry=_entry([old_mapping]))
+    assert len(problems) == len(expected)
+    for problem, fragment in zip(problems, expected, strict=True):
+        assert fragment in problem
+
+
+def test_check_entries_rejects_unsorted_operations() -> None:
+    mapping = {
+        "endpoint": "presentation.shares",
+        "operations": [_SHARE_CREATE, _SHARE_READ],
+        "channel": "problem_details",
+        "http_status": 404,
+    }
+    assert validate_registry.check_entries([_entry([mapping])]) != []
+    mapping["operations"].sort()
+    assert validate_registry.check_entries([_entry([mapping])]) == []
+
+
 def test_mappings_reordered_passes(check: CheckFn) -> None:
     assert check(_entry(list(reversed(_OLD_MAPPINGS)))) == []
 
@@ -330,6 +384,18 @@ def schema_validator() -> Draft202012Validator:
     return Draft202012Validator(schema["$defs"]["mapping"])
 
 
+def _operations(endpoint: str) -> dict[str, Any]:
+    """The `operations` member that names every operation the real schema gives `endpoint`,
+    or nothing for an endpoint that takes none."""
+    schema = json.loads(_SCHEMA_PATH.read_text())
+    for clause in schema["$defs"]["mapping"]["allOf"]:
+        const = clause["if"].get("properties", {}).get("endpoint", {}).get("const")
+        operations = clause["then"].get("properties", {}).get("operations")
+        if const == endpoint and operations is not None:
+            return {"operations": operations["items"]["enum"]}
+    return {}
+
+
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -350,11 +416,12 @@ def test_schema_rejects_doors_on_non_search_endpoint(
 ) -> None:
     mapping = {
         "endpoint": endpoint,
-        "doors": ["raw_text"],
+        **_operations(endpoint),
         "channel": "problem_details",
         "http_status": 400,
     }
-    assert list(schema_validator.iter_errors(mapping))
+    assert schema_validator.is_valid(mapping)
+    assert not schema_validator.is_valid({**mapping, "doors": ["raw_text"]})
 
 
 @pytest.mark.parametrize(
@@ -370,11 +437,46 @@ def test_schema_rejects_invalid_search_doors(
 ) -> None:
     mapping = {
         "endpoint": endpoint,
-        "doors": doors,
+        **_operations(endpoint),
         "channel": "problem_details",
         "http_status": 400,
     }
-    assert list(schema_validator.iter_errors(mapping))
+    assert schema_validator.is_valid(mapping)
+    assert not schema_validator.is_valid({**mapping, "doors": doors})
+
+
+@pytest.mark.parametrize(
+    ("mapping", "valid"),
+    [
+        pytest.param(
+            {"endpoint": "presentation.shares", "operations": [_SHARE_CREATE]},
+            True,
+            id="own-operation",
+        ),
+        pytest.param({"endpoint": "presentation.shares"}, False, id="route-endpoint-names-none"),
+        pytest.param(
+            {"endpoint": "presentation.write", "operations": [_SHARE_CREATE]},
+            False,
+            id="another-endpoints-operation",
+        ),
+        pytest.param({"endpoint": "platform.any"}, True, id="platform-any-names-none"),
+        pytest.param(
+            {"endpoint": "platform.any", "operations": [_SHARE_CREATE]},
+            False,
+            id="platform-any-names-one",
+        ),
+        pytest.param(
+            {"endpoint": "graph.schema_node", "operations": ["GET /api/graph/schema/node/{dcid}"]},
+            True,
+            id="schema-node-read",
+        ),
+    ],
+)
+def test_schema_couples_operations_to_their_endpoint(
+    schema_validator: Draft202012Validator, mapping: dict[str, Any], valid: bool
+) -> None:
+    problem = {**mapping, "channel": "problem_details", "http_status": 404}
+    assert schema_validator.is_valid(problem) is valid
 
 
 @pytest.mark.parametrize(
@@ -390,7 +492,14 @@ def test_schema_rejects_invalid_search_doors(
             False,
         ),
         ({"endpoint": "mcp.tools", "channel": "no_data_reason"}, False),
-        ({"endpoint": "datasets.mint", "channel": "mcp_refusal"}, False),
+        (
+            {
+                "endpoint": "datasets.mint",
+                "operations": ["POST /api/datasets"],
+                "channel": "mcp_refusal",
+            },
+            False,
+        ),
     ],
 )
 def test_schema_couples_mcp_tools_and_mcp_refusal(

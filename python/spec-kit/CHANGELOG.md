@@ -155,11 +155,19 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The code registry binds each code to HTTP operations: `registries/codes.json`, its bundled mirror and `schemas/registry/code-registry.schema.json` move to `format_version` 2, in which every mapping except those on `platform.any` and `mcp.tools` lists `operations`, the method and published path of each route of its endpoint the code appears on. The schema holds each endpoint's operations and accepts no other on that endpoint's mappings. Every mapping lists the routes its handlers raise the code on, so a code raised only by a write leaves the read routes of its endpoint: `payload_too_large` sits on `POST /api/presentation/shares` alone, `share_not_replaceable` on `PUT /api/presentation/shares/{share_id}` alone, `publish_conflict` on the recipe `PUT` alone, and `spec_id_mismatch` on `POST /api/datasets/{id}/options` alone. `CodeMapping.operations` carries the list, `None` on the two endpoints that name no route, and `CodeEntry.permits` takes an `operation`. `load_registry` raises `ValueError` on any other `format_version`. `tools/validate_registry.py` checks that each mapping's operations are sorted and that a published mapping drops none.
+
+- Endpoint `graph.schema_node` (`GET /api/graph/schema/node/{dcid}`) in the registry schema and its README, with `request_invalid` (400) mapped to it.
+
+- The definitions of `internal_error`, `invalid_role_ref`, `role_incompatible`, `over_ceiling`, `recipe_not_migrated` and `upstream_version_changed` state when each is raised. `over_ceiling` names the fixed limits a request crosses, where it said a sync materialisation ceiling, which a request over the sync budget does not meet, since it is queued as an operation.
+
 - Refusal codes `compare_no_key_matched` and `sum_of_no_key_matched` gain an `mcp.tools` mapping on the `mcp_refusal` channel in `registries/codes.json` and its bundled mirror, beside their `datasets.analysis` mapping at 422, as `quotient_of_no_key_matched` has, so an MCP server can write them in a tool result.
+
 - `entities_unbound` is retired in `registries/codes.json` and its bundled
   mirror: a mint that binds no entity reads each unbound role as the total
   over its members, so nothing raises it. Its Datasets mappings stay, and the
   client contract drops its `actions.json` row.
+
 - Codes no Datasets route raises lose those Datasets mappings:
   `resolution_ambiguous` on `datasets.mint`, `datasets.definition` and
   `datasets.options`, `role_incompatible` on `datasets.definition` and
@@ -167,6 +175,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   definition and options routes admit a definition with no scope, so no
   scope role refuses there. Their Search mappings stay, as do the Datasets
   mappings of the routes that raise them.
+
 - The `$id` of `schemas/registry/code-registry.schema.json`,
   `schemas/registry/unit-registry.schema.json`,
   `schemas/vectors/identity-vector.schema.json` and
@@ -174,6 +183,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `https://raw.githubusercontent.com/DevelopmentFinanceObservatory/spec-kit/main/`,
   with each file's path unchanged. The previous prefix named a private
   repository and did not resolve.
+
 - On `presentation.write`, codes `binding_invalid`, `constraint_violation`
   and `resource_exhausted` map at 400, `frame_unavailable` at 404 and
   `release_mismatch` at 503, the statuses the Presentation write routes
@@ -188,34 +198,45 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   retryable, since recipes are write-once and a retry cannot clear it. The
   definition of `release_mismatch` adds a read of a stored payload whose
   shape the release does not recognise.
+
 - Code `unsupported_schema_version` maps to `presentation.render` and
   `presentation.shares` at 422, for a request body that carries
   `schema_version`.
+
 - Code `edit_conflict` maps to `presentation.render` at 409, for a render
   of a component that has no current revision, and its definition names
   that case.
+
 - Codes `identity_quarantined` (500), `service_unavailable` (503) and
   `internal_error` (500) map to `datasets.description` at the statuses they
   have on `datasets.snapshot`.
+
 - Code `internal_error` maps to `datasets.pin` at 500, for a pin whose
   caller the deployment cannot name, a fault a retry does not clear.
+
 - Code `node_not_held` maps to `graph.members` at 404, for a node the
   deployment's graph does not hold.
+
 - Code `upstream_error` maps to `graph.members` at 502, the status the
   members route answers when the read that checks whether the graph holds
   the node fails upstream, as `graph.node` answers for the same read.
+
 - `pin_not_permitted` is retired in `registries/codes.json` and its bundled
   mirror: the pin route admits every caller under its allowance, so nothing
   raises it. Its `datasets.pin` mapping stays.
+
 - `starved_axis_binding_restored` is retired in `registries/codes.json` and
   its bundled mirror: Search no longer restores a starved constraint axis, so
   nothing raises it.
+
 - Code `query_qualifier_dropped` maps to the `parsed` door of `search.resolve`
   as well as `raw_text`, since the resolver also drops a qualifier it cannot
   apply on parsed requests, such as a source exclusion that removed nothing.
+
 - Code `facet_binding_unsupported` maps to `datasets.mint`,
   `datasets.definition` and `datasets.options` at 422, the status those doors
   send. Its `search.resolve` and `search.options` mappings stay at 501.
+
 - Existing codes map onto the Datasets doors that raise them:
   `snapshot_revoked` (410) on `datasets.definition` and `datasets.options`;
   `spec_id_mismatch` (422), `rate_coverage_gap` (422) and
@@ -223,6 +244,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `service_unavailable` (503) on `datasets.operations`; `rollup_not_summable`
   (422) on `datasets.definition`; and `identity_collision` (500) on
   `datasets.definition`, `datasets.options` and `datasets.members`.
+
 - `datasets.refresh` carries the refusals `datasets.definition` raises, at
   the same statuses: `snapshot_revoked` (410), `timeout` (504),
   `upstream_error` (502), `upstream_version_changed` (503),
@@ -234,9 +256,11 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `parquet_size_bound`, `role_signature_incompatible`, `rollup_not_summable`,
   `rate_coverage_gap`, `recipe_not_declared` and `facet_binding_unsupported`.
   `snapshot_revoked` (410) also maps to `datasets.mint`.
+
 - Code `identity_quarantined` (500) maps to `datasets.snapshot`,
   `datasets.files`, `datasets.pin`, `datasets.observations` and
   `datasets.refresh`, the same status it has on the other Datasets doors.
+
 - Code `over_ceiling` maps to `datasets.observations` and `datasets.files`
   at 422, for a stored frame whose recorded size passes the decode bound or a
   file render past the fold ceiling, the status it has on the other Datasets

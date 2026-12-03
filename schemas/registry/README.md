@@ -12,12 +12,12 @@ The registry file is one JSON object:
 
 ```json
 {
-  "format_version": 1,
+  "format_version": 2,
   "entries": [/* sorted by code */]
 }
 ```
 
-`format_version` is the registry format's own version. The schema pins it to the exact value it validates (`1` today). A version-2 registry does not validate against this schema at all. It needs `code-registry.schema.json`'s own next version, published alongside it. It has nothing to do with `introduced_in` or `schema_version`.
+`format_version` is the registry format's own version. The schema pins it to the exact value it validates (`2` today). Version 2 added each mapping's `operations`; under version 1 a mapping bound its code to every operation of its endpoint. A registry of another version does not validate against this schema at all. It needs that version's own `code-registry.schema.json`, published alongside it. It has nothing to do with `introduced_in` or `schema_version`.
 
 Each entry:
 
@@ -29,7 +29,7 @@ Each entry:
 | `owning_contract` | The short name of the normative contract document that defines the code.                         |
 | `owner`           | The team accountable for the code's meaning.                                                     |
 | `introduced_in`   | The owning contract's version that first defined the code.                                       |
-| `mappings`        | Every endpoint/door/channel combination the code is allowed to appear on (see below).            |
+| `mappings`        | Every endpoint/operation/door/channel combination the code is allowed to appear on (see below).  |
 | `lifecycle`       | `active` or `retired`.                                                                           |
 
 ## Classification
@@ -49,7 +49,7 @@ Adding a code is compatible. A published code keeps its meaning, a retired spell
 
 Once a release tag exists, `tools/validate_registry.py` diffs the working registry against the tagged one and fails on any change to a published entry's fields other than `lifecycle` and `mappings`. Before the first release tag it reports that it skipped this comparison.
 
-Published mappings may grow. A mapping may gain doors, and an entry may gain a mapping whose channel matches its classification. The validator matches mappings by `(endpoint, channel)`, doors only widen, and `http_status` stays fixed, so an active code's mappings can overstate where it appears until the code is retired.
+Published mappings may grow. A mapping may gain doors or operations, and an entry may gain a mapping whose channel matches its classification. The validator matches mappings by `(endpoint, channel)`, doors and operations only widen, and `http_status` stays fixed, so an active code's mappings can overstate where it appears until the code is retired. A tagged mapping with no `operations` is from format version 1, and the validator does not compare its operations.
 
 Retiring a door is a schema change, reviewed as one: dropping a value from `code-registry.schema.json`'s own `doors` enum releases every published mapping that named it. `tools/validate_registry.py`'s `schema_legal_doors` reads the schema's current door enum and discounts a retired door from the tagged side only of the growth and mapping-removed comparisons above, so a mapping may drop a door the schema no longer defines, and a mapping whose only published door was retired this way may disappear entirely, without either reading as the client-facing narrowing the rule otherwise forbids.
 
@@ -63,7 +63,7 @@ Retiring a door is a schema change, reviewed as one: dropping a value from `code
 
   The Presentation endpoints are `presentation.write` (`POST /api/presentation/components`, `PATCH /api/presentation/components/{component_id}`), `presentation.component_read` (`GET /api/presentation/components/{component_id}`), `presentation.component_data` (`GET /api/presentation/components/{component_id}/revisions/{revision}/data`, the rows behind one revision), `presentation.render` (`POST /api/presentation/components/{component_id}/revisions/{revision}/render` and `GET .../render/data`, which draw a stored revision on a named target frame and mint no revision), `presentation.frames` (`GET /api/presentation/frames/{spec_id}/{content_version}` and `GET /api/presentation/frames/{spec_id}`), and `presentation.shares` (every route under `/api/presentation/shares`, and `GET /api/presentation/share-sample`). Search's and Datasets' `schema`, `capabilities`, and `healthz` routes and Presentation's `capabilities`, `healthz`, and `release` routes carry no permanent codes.
 
-  The Graph endpoints are `graph.node` (`GET /api/graph/node/{dcid}`), `graph.nodes` (`POST /api/graph/nodes`, a batch of node reads), `graph.members` (`GET /api/graph/node/{dcid}/members`, one page of a node's list), `graph.roots` (`GET /api/graph/roots`), `graph.documentation` (`GET /api/graph/documentation/{dcid}`, a source's document), `graph.sources` (`GET /api/graph/sources`), and `graph.resolve` (`POST /api/graph/resolve`). `graph.node` and `graph.documentation` carry `node_not_held`, `request_invalid`, `service_unavailable`, and `upstream_error`; `graph.nodes` and `graph.resolve` carry `request_invalid`, `unsupported_schema_version`, `service_unavailable`, and `upstream_error`; `graph.members` carries `node_not_held`, `request_invalid`, `service_unavailable`, and `upstream_error`, the last when the read that checks whether the graph holds the node fails upstream; and `graph.roots` carries `service_unavailable`. A node the graph does not hold answers inside a `graph.nodes` batch as a `not_held` entry, so that endpoint carries no `node_not_held`. Graph's `sources` and `capabilities` routes carry no permanent codes.
+  The Graph endpoints are `graph.node` (`GET /api/graph/node/{dcid}`), `graph.nodes` (`POST /api/graph/nodes`, a batch of node reads), `graph.members` (`GET /api/graph/node/{dcid}/members`, one page of a node's list), `graph.roots` (`GET /api/graph/roots`), `graph.schema_node` (`GET /api/graph/schema/node/{dcid}`, one node and its schema neighbourhood), `graph.documentation` (`GET /api/graph/documentation/{dcid}`, a source's document), `graph.sources` (`GET /api/graph/sources`), and `graph.resolve` (`POST /api/graph/resolve`). `graph.node` and `graph.documentation` carry `node_not_held`, `request_invalid`, `service_unavailable`, and `upstream_error`; `graph.nodes` and `graph.resolve` carry `request_invalid`, `unsupported_schema_version`, `service_unavailable`, and `upstream_error`; `graph.members` carries `node_not_held`, `request_invalid`, `service_unavailable`, and `upstream_error`, the last when the read that checks whether the graph holds the node fails upstream; `graph.roots` carries `service_unavailable`; and `graph.schema_node` carries `request_invalid`. A node the graph does not hold answers inside a `graph.nodes` batch as a `not_held` entry, so that endpoint carries no `node_not_held`. Graph's `sources` and `capabilities` routes and its other schema routes carry no permanent codes.
 
   The Skills endpoints are `skills.list` (`GET /api/skills`), `skills.fetch` (`GET /api/skills/{skill_id}`), and `skills.resource` (`GET /api/skills/{skill_id}/resources/{path}`). All three carry `service_unavailable`, which is how they report an index that has not finished its first build. `skills.fetch` and `skills.resource` carry `skill_not_found` and `request_invalid`, and `skills.resource` alone carries `skill_resource_not_found`. Every skills warning code appears on `skills.list`, and each one describing a single skill also appears on `skills.fetch`. Skills' `capabilities` route carries no permanent codes.
 
@@ -72,6 +72,8 @@ Retiring a door is a schema change, reviewed as one: dropping a value from `code
   A website proxy code may share its spelling with an entry that maps to `mcp.tools` alone, as `rate_limited` and `transient_unavailable` do. The entry's meaning holds on both surfaces, and `python/client-contract/src/dfo_client_contract/proxy-codes.json` holds the proxy surface and its statuses.
 
   The platform endpoints are `platform.any`, for requests no mounted surface classifies, and `platform.codes` (`GET /codes/{code}`). `platform.any` covers unmatched routes, disallowed methods, stalled deadlines, and uncaught exceptions. A code may map to a platform endpoint and a contract endpoint.
+
+- **`operations`** names the HTTP operations of the mapping's endpoint that the code appears on, sorted. Each is the method, a space and the path as the published OpenAPI document spells it, such as `GET /api/presentation/shares/{share_id}` or `POST /api/datasets/analysis/anchor`. Every mapping names its operations, except those on `platform.any` and `mcp.tools`, which name no route and omit the member. The schema holds each endpoint's operations and accepts only those on that endpoint's mappings, so a route added to an endpoint is added to the schema, and a code reaches the new route only when a mapping lists it. A consumer that documents or checks one route reads the mappings whose `operations` hold its method and path.
 
 - **`doors`** names the ways a request reaches the engine. Omit it when a code applies to every door. The values are `raw_text`, `parsed`, `dataset_resubmit`, and `options`. `raw_text` and `parsed` are Search's text doors. `dataset_resubmit` re-resolves parts of a prior response: its identity and candidates entries share the same promote machinery a resolved identity already carries (no extraction, no re-binding), and its `parsed` entries share the parsed door's own per-part fan-out (still no extraction, but binding does run). A code raised only inside extraction — the one phase every `dataset_resubmit` entry kind skips — carries only the text doors, so conjunction handling, near-neighbour checks, purpose broadening, and constraint-filter fallback are scoped there. A code raised inside binding, materialisation, the promote machinery, or the shared observations fetch carries `dataset_resubmit` alongside the text doors. `options` names the single door of its own endpoint.
 
