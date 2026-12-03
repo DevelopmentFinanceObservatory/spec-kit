@@ -94,16 +94,16 @@ The file's columns, in this order:
 | `datasets` | `list<string not null>` | no   | The source-index entries holding it, sorted and once each, each a ref `GET /api/graph/sources` lists |
 | `sources`  | `list<string not null>` | no   | The source dcids `GET /api/graph/sources` lists those entries under, sorted and once each            |
 
-`datasets` can be empty: a StatVar a conversion recipe serves is held by no source-index entry. The schema's key-value metadata holds six keys, each value UTF-8 text:
+`datasets` is empty for a StatVar a conversion recipe serves, since no source-index entry holds it. The schema's key-value metadata holds six keys, each value UTF-8 text:
 
 | Key              | Holds                                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `built_from`     | A JSON object naming the build of each table the rows read: `origin_catalogue`, `coverage_index` and `code_index`, each a string           |
 | `gaps`           | A JSON array of the unfiltered list's gap codes. `labels_not_held` says some `name` is null because no table in memory holds the StatVar   |
 | `origins_served` | A JSON array of the origin groups the deployment serves, in the order `dfo`, `data_commons`, `un`. With the UN origin off it holds no `un` |
-| `sources_held`   | A JSON array of the source dcids `source` accepts, sorted: every source the catalogue lists, including one whose datasets serve no rows    |
-| `datasets_held`  | A JSON array of the dataset entry refs `dataset` accepts, sorted: every entry the catalogue lists, including one that serves no rows       |
-| `complete`       | `true`: the file holds the whole unfiltered list                                                                                           |
+| `sources_held`   | A JSON array of the source dcids `source` accepts, sorted, every source the catalogue lists, including one whose datasets serve no rows    |
+| `datasets_held`  | A JSON array of the dataset entry refs `dataset` accepts, sorted, every entry the catalogue lists, including one that serves no rows       |
+| `complete`       | `true`, meaning the file holds the whole unfiltered list                                                                                   |
 
 A client filters the table itself, as `GET /api/graph/variables` filters its pages: `origin` keeps the rows whose `origins` hold the group, `dataset` the rows whose `datasets` hold the entry, and `source` the rows whose `sources` hold the source, and the filters combine. A filter to an origin group `origins_served` does not hold answers no rows, incomplete, with the gap `origin_not_served`, as `origin=un` does on the JSON route with the UN origin off, since Search would serve that group's StatVars with it on. A `source` outside `sources_held` or a `dataset` outside `datasets_held` is unknown, and a client refuses it with `node_not_held`, as the JSON route answers 404 at `/source` or `/dataset`; one inside the list with no rows answers an empty, complete list. A member provenance is outside `datasets_held`, so a client refuses it as unknown where the JSON route answers 400 at `/dataset`. The gap `labels_not_held` stays on any filtered list, as the JSON route keeps it. A reader accepts a metadata key or a gap code it does not know.
 
