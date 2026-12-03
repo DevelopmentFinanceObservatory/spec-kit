@@ -327,12 +327,13 @@ def test_a_writer_refuses_a_symlinked_body_file(tmp_path: Path) -> None:
 
 
 def _sources_transport(
-    mark: Callable[[dict[str, Any]], None],
+    mark: Callable[[list[dict[str, Any]]], None],
+    sibling: Callable[[dict[str, Any]], None] = lambda part: None,
 ) -> tuple[Callable[..., Any], list[Any]]:
     """A transport that answers the sources question as recorded and the
     two-part question with that part twice, each click with the answer
-    clicked on after `mark` edits part 0's sources, and the request bodies it
-    was sent."""
+    clicked on after `mark` edits part 0's sources and, in the two-part
+    click, `sibling` edits part 1, and the request bodies it was sent."""
     first = _load("search-sources-offered")["exchanges"][0]["response"]
     two = copy.deepcopy(first["json"])
     two["parts"].append(copy.deepcopy(two["parts"][0]))
@@ -340,6 +341,8 @@ def _sources_transport(
     for asked in (first["json"], two):
         clicked = copy.deepcopy(asked)
         mark(clicked["parts"][0]["sources"])
+        if len(clicked["parts"]) > 1:
+            sibling(clicked["parts"][1])
         replies += [asked, clicked]
     headers = {**first["headers"], "x-dfo-commit": "a" * 40}
     sent: list[Any] = []
@@ -394,12 +397,28 @@ def test_a_click_on_an_offered_row_records_and_rederives(tmp_path: Path) -> None
     assert path.read_text(encoding="utf-8") == written
 
 
-def test_a_click_whose_answer_keeps_the_old_source_is_not_recorded(
+def _other_spec(part: dict[str, Any]) -> None:
+    spec_id = "spec_" + "9" * 32
+    part["spec"]["spec_id"] = part["spec"]["definition"]["spec_id"] = spec_id
+
+
+@pytest.mark.parametrize(
+    ("mark", "sibling", "refusal"),
+    [
+        (lambda rows: None, lambda part: None, "is the part's current source"),
+        (_mark_current(_CLICKED), _other_spec, "part 1 is untouched"),
+    ],
+    ids=["old-source-kept", "sibling-spec-changed"],
+)
+def test_a_click_that_misses_its_row_or_moves_a_sibling_is_not_recorded(
     tmp_path: Path,
+    mark: Callable[[list[dict[str, Any]]], None],
+    sibling: Callable[[dict[str, Any]], None],
+    refusal: str,
 ) -> None:
-    transport, _ = _sources_transport(lambda rows: None)
+    transport, _ = _sources_transport(mark, sibling)
     ctx = capture.Context(capture.DEV_BASE_URL, transport, ACTIONS, CLIENT_CODES, RULES)
-    with pytest.raises(capture.ShapeError, match="current source"):
+    with pytest.raises(capture.ShapeError, match=refusal):
         capture.record_recorded(_SOURCES_RECORDED, ctx, tmp_path)
     assert list(tmp_path.iterdir()) == []
 
