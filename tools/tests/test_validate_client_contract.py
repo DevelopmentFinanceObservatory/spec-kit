@@ -88,6 +88,34 @@ def _followed_input(change: Callable[[Any], None]) -> Callable[[Any], None]:
     )
 
 
+def _click_retried_after_a_number(doc: Any) -> None:
+    """The click first posts `1` for the row's `true`, is refused 503
+    retryable, and posts the row's request again: a different body, so no
+    retry of the first."""
+    first = copy.deepcopy(doc["exchanges"][1])
+    groups = first["request"]["json"]["input"]["entries"][0]["origin"]
+    groups["entity_groups"]["origin"].update(holds_multilaterals=1)
+    first["response"] = {
+        "status": 503,
+        "headers": {
+            "content-type": "application/problem+json",
+            "retry-after": "1",
+            "x-dfo-trace-id": "0" * 32,
+        },
+        "json": {
+            "type": "/codes/service_unavailable",
+            "title": "Service Unavailable",
+            "status": 503,
+            "detail": "The service is busy.",
+            "code": "service_unavailable",
+            "trace_id": "0" * 32,
+            "capability_version": "synthetic",
+            "retryable": True,
+        },
+    }
+    doc["exchanges"].insert(1, first)
+
+
 def _link_or_copy(source: str, target: str) -> None:
     """Hard-links `source` at `target`, or copies it where the two paths are
     on different file systems."""
@@ -2352,6 +2380,11 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         ),
         (
             _SOURCES,
+            _followed(_click_retried_after_a_number),
+            "is a retryable refusal with retries left",
+        ),
+        (
+            _SOURCES,
             _followed(
                 lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0][
                     "sources"
@@ -2691,6 +2724,7 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "stored-versions-64-specs-refused",
         "follow-source-posts-another-request",
         "follow-source-posts-a-number-for-a-boolean",
+        "follow-source-retried-after-a-number-for-a-boolean",
         "follow-source-current-row-not-expected",
         "follow-source-row-without-request",
     ],
@@ -3170,6 +3204,8 @@ _SOURCE_ROWS = [
     {"key": "provenance/C", "request": "greyed"},
     {"key": "provenance/D", "request": _ROW_REQUEST},
     {"key": "provenance/D", "request": _ROW_REQUEST},
+    {"key": "provenance/F", "current": True, "request": _ROW_REQUEST},
+    {"key": "provenance/G", "status": "greyed", "request": _ROW_REQUEST},
 ]
 
 
@@ -3184,6 +3220,8 @@ _SOURCE_ROWS = [
         (0, "provenance/D"),
         (0, "provenance/A"),
         (0, 2),
+        (0, "provenance/F"),
+        (0, 6),
     ],
     ids=[
         "part-boolean",
@@ -3194,6 +3232,8 @@ _SOURCE_ROWS = [
         "key-on-two-rows",
         "current-row",
         "request-not-an-object",
+        "current-row-with-a-request",
+        "greyed-row-with-a-request",
     ],
 )
 def test_a_click_on_a_row_without_one_request_is_refused(
@@ -3264,6 +3304,39 @@ def test_a_click_reports_the_current_row_and_the_parts_it_changed(
     )
     outcome = validator.followed_outcome(before, _answer(*after), 0, {})
     assert outcome["answer"]["followed"] == followed
+
+
+def _offered(
+    *spec_ids: str, ordering: str = "intent_rank", truncated: bool = False
+) -> Any:
+    specs = [{"spec_id": i, "definition": {"spec_id": i}} for i in spec_ids]
+    candidates = {"specs": specs, "ordering": ordering, "truncated": truncated}
+    return {"status": "candidates", "candidates": candidates}
+
+
+@pytest.mark.parametrize(
+    ("sibling", "changed_parts"),
+    [
+        (_offered("spec_s", "spec_t"), []),
+        (_offered("spec_t", "spec_s"), [1]),
+        (_offered("spec_s", "spec_u"), [1]),
+        (_offered("spec_s", "spec_t", ordering="broadest_first"), [1]),
+        (_offered("spec_s", "spec_t", truncated=True), [1]),
+    ],
+    ids=["kept", "reordered", "replaced", "other-ordering", "truncated"],
+)
+def test_a_click_reports_a_candidates_sibling_whose_set_changed(
+    sibling: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A mixed answer: the candidates sibling counts as changed when its
+    candidates, their order, `ordering` or `truncated` differ, even with the
+    same number of candidates."""
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"), _offered("spec_s", "spec_t")
+    )
+    after = _answer(_read("definite", "spec_b", "provenance/B"), sibling)
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == changed_parts
 
 
 def _candidate(**resolved: Any) -> dict[str, Any]:
