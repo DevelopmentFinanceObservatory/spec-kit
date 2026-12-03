@@ -1535,19 +1535,33 @@ def source_request(answer: Answer, part: int, source: int | str) -> dict[str, An
     return request
 
 
-def _part_reading(part: Any) -> tuple[Any, ...]:
-    """A part's status, its spec's spec_id, and its candidate set: the
-    candidates' spec_ids in order, `ordering` and `truncated`. Each member
-    is None, or empty, when absent."""
-    spec = read_object(part, "spec")
+def _part_reading(part: Any) -> tuple[Any, ...] | None:
+    """What a click on another part's source row leaves a part holding: its
+    `status`, `spec_id`, `asked`, `origin` and candidate set, the
+    candidates' spec_ids in order, `ordering` and `truncated`; `asked` and
+    `origin` are read as JCS text. A part, or a candidate item, that is no
+    object has no reading (None), so it differs from every other reading,
+    itself included."""
     candidates = read_object(part, "candidates")
+    items = read_list(candidates, "specs") or []
+    if not isinstance(part, dict) or not all(isinstance(i, dict) for i in items):
+        return None
+    spec = read_object(part, "spec")
     return (
         read_string(part, "status"),
         read_string(spec, "spec_id"),
-        [read_string(item, "spec_id") for item in read_objects(candidates, "specs")],
+        _jcs_text(part.get("asked")),
+        _jcs_text(part.get("origin")),
+        [read_string(item, "spec_id") for item in items],
         read_string(candidates, "ordering"),
         (candidates or {}).get("truncated"),
     )
+
+
+def _differs(before: Any, after: Any) -> bool:
+    """Whether two parts read differently; a part with no reading differs."""
+    reading = _part_reading(before)
+    return reading is None or reading != _part_reading(after)
 
 
 def followed_outcome(
@@ -1558,9 +1572,10 @@ def followed_outcome(
     `current_source`, the key of the one row the followed part's `sources`
     mark `current`, or null when the answer lacks the part or no row or
     several are marked, and `changed_parts`, the index of each other part
-    whose status, spec_id or candidate set (its candidates' spec_ids in
-    order, `ordering` and `truncated`) differs from the earlier answer's
-    part at that index, or that only one of the two answers holds."""
+    whose status, spec_id, asked, origin or candidate set (its
+    candidates' spec_ids in order, `ordering` and `truncated`) differs from
+    the earlier answer's part at that index, or that only one of the two
+    answers holds, or that holds a candidate item that is no object."""
     current = None
     if part < len(after.parts):
         rows = read_objects(after.parts[part], "sources")
@@ -1574,7 +1589,7 @@ def followed_outcome(
         and (
             index >= len(before.parts)
             or index >= len(after.parts)
-            or _part_reading(before.parts[index]) != _part_reading(after.parts[index])
+            or _differs(before.parts[index], after.parts[index])
         )
     ]
     outcome = answer_outcome(after, kinds)
@@ -1797,7 +1812,7 @@ def _same_request(sent: Mapping[str, Any], earlier: Mapping[str, Any]) -> bool:
 def _jcs_text(value: Any) -> str:
     """The RFC 8785 (JCS) text of a JSON value: object members sorted by the
     UTF-16 code units of their names, no whitespace, and each number as
-    ECMAScript writes it."""
+    ECMAScript writes it. A value that is no JSON value raises ValueError."""
     match value:
         case None:
             return "null"
@@ -1820,7 +1835,7 @@ def _jcs_text(value: Any) -> str:
                 )
                 + "}"
             )
-    raise TypeError(f"not a JSON value: {value!r}")
+    raise ValueError(f"not a JSON value: {value!r}")
 
 
 def _jcs_number(number: float) -> str:
@@ -3108,15 +3123,13 @@ class _Replay:
         answer = answer_from_body(self.acted_on(exchange))
         return replace(answer, trace_id=self.read_trace)
 
-    def posted(
-        self, route: tuple[str, str], posts: dict[str, Any], *, exact: bool = False
-    ) -> dict[str, Any]:
-        """A request to `route` whose recorded body is `posts`, whole, and
-        with `exact` the same JSON text under RFC 8785 (JCS), so a boolean
-        and a number differ."""
+    def posted(self, route: tuple[str, str], posts: dict[str, Any]) -> dict[str, Any]:
+        """A request to `route` whose recorded body is `posts`, whole: the
+        same JSON text under RFC 8785 (JCS), so a boolean and a number
+        differ."""
         exchange = self.call(*route)
         sent = exchange["request"].get("json")
-        if sent != posts or (exact and _jcs_text(sent) != _jcs_text(posts)):
+        if _jcs_text(sent) != _jcs_text(posts):
             raise _UnfitError(
                 f"exchange {self.cursor - 1} posts {json.dumps(sent)[:300]}, "
                 f"where the rules post {json.dumps(posts)[:300]}"
@@ -3399,7 +3412,7 @@ class _Replay:
             posts = source_request(answer, step["part"], step["source"])
         except ClientError as error:
             raise read_from(error, answer.trace_id) from None
-        exchange = self.posted(_SEARCH, search_body(posts), exact=True)
+        exchange = self.posted(_SEARCH, search_body(posts))
         followed = answer_from_body(self.acted_on(exchange))
         self.answer = replace(followed, trace_id=self.read_trace)
         return followed_outcome(answer, self.answer, step["part"], self.kinds)

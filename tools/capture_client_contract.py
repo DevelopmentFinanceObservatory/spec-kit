@@ -97,6 +97,7 @@ from validate_client_contract import (
     ClientError,
     LongBuild,
     ServedTable,
+    _jcs_text,
     _same_request,
     absolute_url_problems,
     analysis_body,
@@ -3194,7 +3195,7 @@ def _poll_busy_unpaced(exchanges: list[dict[str, Any]], build: dict[str, Any]) -
     first = _poll_index(exchanges)
     poll = exchanges[first]["request"]
     exchanges.insert(first + 1, _refusal(poll, 503, _BUSY))
-    polls = sum(1 for e in exchanges if e["request"] == poll)
+    polls = sum(1 for e in exchanges if _same_request(e["request"], poll))
     build["poll_waits"] = [
         min(POLL_BACKOFF_FIRST * 2**step, POLL_BACKOFF_CAP) for step in range(polls)
     ]
@@ -3656,7 +3657,10 @@ def _picked_reading_assumes(parent: dict[str, Any], ctx: Context) -> Derived:
     answer = answer_from_body(search["response"]["json"])
     kinds = gap_kinds(ctx.actions)
     posted = choice_input(answer, choice_for(answer, kinds, None, 0))
-    require(posted == resubmit["request"]["json"]["input"], "the pick echoes the list")
+    require(
+        _jcs_text(posted) == _jcs_text(resubmit["request"]["json"]["input"]),
+        "the pick echoes the list",
+    )
     return Derived(
         copy.deepcopy(parent["call"][:2]),
         exchanges,
@@ -5605,7 +5609,9 @@ class Served:
         else:
             target, sent = self.base_url + request["path"], url
         posted = json.loads(body) if body else None
-        if (method, sent, posted) != (request["method"], target, request.get("json")):
+        if (method, sent) != (request["method"], target) or _jcs_text(
+            posted
+        ) != _jcs_text(request.get("json")):
             raise ValueError(
                 f"{self.name}: {method} {sent} is not the next exchange, "
                 f"{request['method']} {target}"

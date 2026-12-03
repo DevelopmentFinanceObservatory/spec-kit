@@ -458,6 +458,32 @@ def test_a_recorder_refuses_a_request_that_is_not_the_next_canned_one(
         recorder.api(method, path, body)
 
 
+def test_a_served_record_refuses_a_number_where_it_holds_a_boolean() -> None:
+    record = {
+        "name": "s",
+        "origin": {},
+        "exchanges": [
+            {
+                "request": {
+                    "method": "POST",
+                    "path": "/search",
+                    "json": {"holds_multilaterals": True},
+                },
+                "response": {"status": 200},
+            }
+        ],
+    }
+    served = capture.Served(record, SCENARIOS)
+    with pytest.raises(ValueError, match="is not the next exchange"):
+        served(
+            "POST",
+            capture.DEV_BASE_URL + "/search",
+            body=b'{"holds_multilaterals": 1}',
+            headers={},
+            timeout=1,
+        )
+
+
 def test_a_recorded_scenario_answered_by_a_canned_exchange_is_refused(
     tmp_path: Path,
 ) -> None:

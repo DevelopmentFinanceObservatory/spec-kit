@@ -2380,6 +2380,13 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         ),
         (
             _SOURCES,
+            lambda doc: doc["exchanges"][0]["request"]["json"].update(
+                schema_version=True
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
             _followed(_click_retried_after_a_number),
             "is a retryable refusal with retries left",
         ),
@@ -2724,6 +2731,7 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "stored-versions-64-specs-refused",
         "follow-source-posts-another-request",
         "follow-source-posts-a-number-for-a-boolean",
+        "search-posts-a-boolean-for-a-number",
         "follow-source-retried-after-a-number-for-a-boolean",
         "follow-source-current-row-not-expected",
         "follow-source-row-without-request",
@@ -3255,8 +3263,13 @@ def test_a_click_posts_the_rows_request_unchanged(source: int | str) -> None:
     assert validator.source_request(answer, 0, source) == _ROW_REQUEST
 
 
-def _read(status: str, spec_id: str | None = None, current: str | None = None) -> Any:
-    part: dict[str, Any] = {"status": status}
+def _read(
+    status: str,
+    spec_id: str | None = None,
+    current: str | None = None,
+    **members: Any,
+) -> Any:
+    part: dict[str, Any] = {"status": status, **members}
     if status == "no_data":
         part["no_data"] = {"reason": "no_observations"}
     if spec_id is not None:
@@ -3293,8 +3306,30 @@ def _read(status: str, spec_id: str | None = None, current: str | None = None) -
             ],
             {"current_source": "provenance/B", "changed_parts": [2]},
         ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s", asked={"measure": "net"}),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s", origin={"kind": "other"}),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
     ],
-    ids=["kept", "sibling-other-spec", "sibling-other-status", "sibling-lost", "added"],
+    ids=[
+        "kept",
+        "sibling-other-spec",
+        "sibling-other-status",
+        "sibling-lost",
+        "added",
+        "sibling-other-asked",
+        "sibling-other-origin",
+    ],
 )
 def test_a_click_reports_the_current_row_and_the_parts_it_changed(
     after: list[dict[str, Any]], followed: dict[str, Any]
@@ -3314,6 +3349,14 @@ def _offered(
     return {"status": "candidates", "candidates": candidates}
 
 
+def _malformed_item() -> Any:
+    """The offered set with a candidate item that is no object between its two
+    candidates, which reading the objects alone would leave out."""
+    part = _offered("spec_s", "spec_t")
+    part["candidates"]["specs"].insert(1, "spec_x")
+    return part
+
+
 @pytest.mark.parametrize(
     ("sibling", "changed_parts"),
     [
@@ -3322,8 +3365,16 @@ def _offered(
         (_offered("spec_s", "spec_u"), [1]),
         (_offered("spec_s", "spec_t", ordering="broadest_first"), [1]),
         (_offered("spec_s", "spec_t", truncated=True), [1]),
+        (_malformed_item(), [1]),
     ],
-    ids=["kept", "reordered", "replaced", "other-ordering", "truncated"],
+    ids=[
+        "kept",
+        "reordered",
+        "replaced",
+        "other-ordering",
+        "truncated",
+        "item-no-object",
+    ],
 )
 def test_a_click_reports_a_candidates_sibling_whose_set_changed(
     sibling: dict[str, Any], changed_parts: list[int]
@@ -4053,6 +4104,14 @@ def test_kept_in_objects_order_by_their_jcs_text(value: Any, text: str) -> None:
     """RFC 8785 orders names by UTF-16 code units, so U+1F600 precedes U+FB01,
     and writes numbers as ECMAScript does."""
     assert validator._jcs_text(value) == text
+
+
+@pytest.mark.parametrize(
+    "value", [(1, 2), {"a": {1}}, [object()]], ids=["tuple", "set", "object"]
+)
+def test_a_value_that_is_no_json_value_has_no_jcs_text(value: Any) -> None:
+    with pytest.raises(ValueError, match="not a JSON value"):
+        validator._jcs_text(value)
 
 
 def test_saved_party_totals_follow_member_order() -> None:
