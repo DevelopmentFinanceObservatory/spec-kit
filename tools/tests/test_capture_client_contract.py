@@ -423,19 +423,39 @@ def test_a_click_that_misses_its_row_or_moves_a_sibling_is_not_recorded(
     assert list(tmp_path.iterdir()) == []
 
 
-def test_a_recorder_refuses_a_request_that_is_not_the_next_canned_one() -> None:
+@pytest.mark.parametrize(
+    ("canned_request", "method", "path", "body"),
+    [
+        pytest.param(
+            {"method": "GET", "path": "/datasets/a"},
+            "GET",
+            "/datasets/b",
+            None,
+            id="other-path",
+        ),
+        pytest.param(
+            {
+                "method": "POST",
+                "path": "/search",
+                "json": {"holds_multilaterals": True},
+            },
+            "POST",
+            "/search",
+            {"holds_multilaterals": 1},
+            id="a-number-for-a-boolean",
+        ),
+    ],
+)
+def test_a_recorder_refuses_a_request_that_is_not_the_next_canned_one(
+    canned_request: dict[str, Any], method: str, path: str, body: Any
+) -> None:
     def transport(method: str, url: str, **kwargs: Any) -> Any:
         raise AssertionError(f"{method} {url} reached the network")
 
-    canned = [
-        {
-            "request": {"method": "GET", "path": "/datasets/a"},
-            "response": {"status": 200},
-        }
-    ]
+    canned = [{"request": canned_request, "response": {"status": 200}}]
     recorder = capture.Recorder("s", capture.DEV_BASE_URL, transport, canned=canned)
     with pytest.raises(SystemExit, match="is not the canned request"):
-        recorder.api("GET", "/datasets/b")
+        recorder.api(method, path, body)
 
 
 def test_a_recorded_scenario_answered_by_a_canned_exchange_is_refused(

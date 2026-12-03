@@ -97,6 +97,7 @@ from validate_client_contract import (
     ClientError,
     LongBuild,
     ServedTable,
+    _same_request,
     absolute_url_problems,
     analysis_body,
     analysis_outcome,
@@ -132,12 +133,12 @@ from validate_client_contract import (
     pick_artifact,
     posted_scope,
     presented_columns,
-    read_heads,
     problem_body,
     read_from,
+    read_heads,
     refusal_error,
-    resumed_rendering,
     resubmitted_sentence,
+    resumed_rendering,
     retry_wait,
     scenarios_size,
     search_body,
@@ -512,7 +513,7 @@ class Recorder:
         if json_body is not None:
             request["json"] = json_body
         if self.canned:
-            if self.canned[0]["request"] != request:
+            if not _same_request(self.canned[0]["request"], request):
                 raise SystemExit(
                     f"{self.name}: {method} {url} is not the canned request "
                     f"{json.dumps(self.canned[0]['request'])[:300]}"
