@@ -3351,8 +3351,14 @@ def _row(**members: Any) -> dict[str, Any]:
         (_row(request={"n": 2, "entries": [{"origin": None}]}), []),
         (_row(label="B"), [1]),
         (_row(status="greyed"), [1]),
+        (_row(label=float("nan")), [1]),
     ],
-    ids=["only-request-changes", "label-changes", "status-changes"],
+    ids=[
+        "only-request-changes",
+        "label-changes",
+        "status-changes",
+        "non-finite-member",
+    ],
 )
 def test_a_click_reads_a_siblings_source_rows_without_their_request(
     sibling_row: dict[str, Any], changed_parts: list[int]
@@ -3372,7 +3378,7 @@ def test_a_click_reads_a_siblings_source_rows_without_their_request(
 
 
 def _offered(
-    *spec_ids: str, ordering: str = "intent_rank", truncated: bool = False
+    *spec_ids: str, ordering: str = "intent_rank", truncated: bool | int = False
 ) -> Any:
     specs = [{"spec_id": i, "definition": {"spec_id": i}} for i in spec_ids]
     candidates = {"specs": specs, "ordering": ordering, "truncated": truncated}
@@ -3395,6 +3401,7 @@ def _malformed_item() -> Any:
         (_offered("spec_s", "spec_u"), [1]),
         (_offered("spec_s", "spec_t", ordering="broadest_first"), [1]),
         (_offered("spec_s", "spec_t", truncated=True), [1]),
+        (_offered("spec_s", "spec_t", truncated=0), [1]),
         (_malformed_item(), [1]),
     ],
     ids=[
@@ -3403,6 +3410,7 @@ def _malformed_item() -> Any:
         "replaced",
         "other-ordering",
         "truncated",
+        "truncated-number",
         "item-no-object",
     ],
 )
@@ -3418,6 +3426,29 @@ def test_a_click_reports_a_candidates_sibling_whose_set_changed(
     after = _answer(_read("definite", "spec_b", "provenance/B"), sibling)
     outcome = validator.followed_outcome(before, after, 0, {})
     assert outcome["answer"]["followed"]["changed_parts"] == changed_parts
+
+
+@pytest.mark.parametrize(
+    "candidates",
+    [
+        {"specs": "spec_s", "ordering": "intent_rank", "truncated": False},
+        {"specs": [{"spec_id": 1}], "ordering": "intent_rank", "truncated": False},
+    ],
+    ids=["specs-no-list", "spec-id-no-string"],
+)
+def test_a_click_reports_a_sibling_whose_candidates_are_malformed(
+    candidates: dict[str, Any],
+) -> None:
+    """A sibling that reads the same malformed way before and after has no
+    reading, so it counts as changed instead of equal."""
+
+    def malformed() -> Any:
+        return {"status": "candidates", "candidates": dict(candidates)}
+
+    before = _answer(_read("definite", "spec_a", "provenance/A"), malformed())
+    after = _answer(_read("definite", "spec_b", "provenance/B"), malformed())
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == [1]
 
 
 def _candidate(**resolved: Any) -> dict[str, Any]:
@@ -4133,7 +4164,7 @@ def test_saved_party_totals_of_a_derived_member_name_its_roots(
 def test_kept_in_objects_order_by_their_jcs_text(value: Any, text: str) -> None:
     """RFC 8785 orders names by UTF-16 code units, so U+1F600 precedes U+FB01,
     and writes numbers as ECMAScript does."""
-    assert validator._jcs_text(value) == text
+    assert validator.jcs_text(value) == text
 
 
 @pytest.mark.parametrize(
@@ -4141,7 +4172,7 @@ def test_kept_in_objects_order_by_their_jcs_text(value: Any, text: str) -> None:
 )
 def test_a_value_that_is_no_json_value_has_no_jcs_text(value: Any) -> None:
     with pytest.raises(ValueError, match="not a JSON value"):
-        validator._jcs_text(value)
+        validator.jcs_text(value)
 
 
 def test_saved_party_totals_follow_member_order() -> None:

@@ -75,6 +75,7 @@ from pathlib import Path
 from typing import Any, Literal, Protocol
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
+from client_contract_jcs import jcs_text, same_request
 from validate_client_contract import (
     ANALYSIS_PATH,
     FILE_EXPIRED,
@@ -97,8 +98,6 @@ from validate_client_contract import (
     ClientError,
     LongBuild,
     ServedTable,
-    _jcs_text,
-    _same_request,
     absolute_url_problems,
     analysis_body,
     analysis_outcome,
@@ -514,7 +513,7 @@ class Recorder:
         if json_body is not None:
             request["json"] = json_body
         if self.canned:
-            if not _same_request(self.canned[0]["request"], request):
+            if not same_request(self.canned[0]["request"], request):
                 raise SystemExit(
                     f"{self.name}: {method} {url} is not the canned request "
                     f"{json.dumps(self.canned[0]['request'])[:300]}"
@@ -3195,7 +3194,7 @@ def _poll_busy_unpaced(exchanges: list[dict[str, Any]], build: dict[str, Any]) -
     first = _poll_index(exchanges)
     poll = exchanges[first]["request"]
     exchanges.insert(first + 1, _refusal(poll, 503, _BUSY))
-    polls = sum(1 for e in exchanges if _same_request(e["request"], poll))
+    polls = sum(1 for e in exchanges if same_request(e["request"], poll))
     build["poll_waits"] = [
         min(POLL_BACKOFF_FIRST * 2**step, POLL_BACKOFF_CAP) for step in range(polls)
     ]
@@ -3658,7 +3657,7 @@ def _picked_reading_assumes(parent: dict[str, Any], ctx: Context) -> Derived:
     kinds = gap_kinds(ctx.actions)
     posted = choice_input(answer, choice_for(answer, kinds, None, 0))
     require(
-        _jcs_text(posted) == _jcs_text(resubmit["request"]["json"]["input"]),
+        jcs_text(posted) == jcs_text(resubmit["request"]["json"]["input"]),
         "the pick echoes the list",
     )
     return Derived(
@@ -5609,9 +5608,9 @@ class Served:
         else:
             target, sent = self.base_url + request["path"], url
         posted = json.loads(body) if body else None
-        if (method, sent) != (request["method"], target) or _jcs_text(
+        if (method, sent) != (request["method"], target) or jcs_text(
             posted
-        ) != _jcs_text(request.get("json")):
+        ) != jcs_text(request.get("json")):
             raise ValueError(
                 f"{self.name}: {method} {sent} is not the next exchange, "
                 f"{request['method']} {target}"
