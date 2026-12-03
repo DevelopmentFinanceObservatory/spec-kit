@@ -80,6 +80,7 @@ from dfo_frame_grammar.grammar import (
     unit_cell_from_json,
     unit_cell_to_json,
 )
+from dfo_frame_grammar.periods import count_periods, period_sequence
 from dfo_frame_grammar.rolling import (
     ANCHOR_RULE,
     ANCHOR_SHARE,
@@ -130,12 +131,14 @@ __all__ = [
     "canonical_frame_schema",
     "collation_keys",
     "collation_sort_keys",
+    "count_periods",
     "derive_columns",
     "frame_sha256",
     "latest_anchor",
     "map_units",
     "mint_content_version",
     "parse_time_period",
+    "period_sequence",
     "read_frame_csv",
     "recompute_content_version",
     "scalar_kernel",

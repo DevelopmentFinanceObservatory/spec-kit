@@ -8,6 +8,24 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `dfo_frame_grammar.periods`, exported from the package root:
+  `period_sequence(start=, end=, grain=, observed=, span=)` lists the periods
+  a window spans at a frame's grain, and `count_periods` with the same
+  arguments counts them without listing them, so a caller can check a window
+  against a cap before binding it. The count equals the listing's length for
+  every window, and a window one function refuses the other refuses. Listed
+  years are zero-padded `time_period` cells (`0999`). A span frame binds its
+  span as its one period. A day window holds the calendar days from `start`
+  to `end`, from `0001-01-01` to `9999-12-31`, plus each observed day inside
+  the window that the calendar lacks, such as `2024-02-30`; an invalid bound
+  joins only when observed. Observed entries outside the window are ignored.
+  Both functions raise `ValueError`, naming the value, for a grain other than
+  `year`, `month` or `day`; on a point frame, for a bound or an in-window
+  observed entry that is not a point at the frame's grain, a bound in year
+  `0000`, or an end before the start; and on a span frame, for a span or
+  bound at another grain, or a window that does not cover the span.
+  `FRAME_GRAMMAR_VERSION` stays `1.3.0`: frame bytes, `frame_sha256` and
+  `content_version` do not change.
 - Package scaffolding (uv, ruff, ty, pytest).
 - The optional `reporting_organisation` column (`REPORTING_ORGANISATION_COLUMN`,
   exported from the package root), between `provenance` and `status`: the
