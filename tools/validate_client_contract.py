@@ -1535,11 +1535,24 @@ def source_request(answer: Answer, part: int, source: int | str) -> dict[str, An
     return request
 
 
+def _rows_without_request(rows: Any) -> Any:
+    """A part's `sources`, each row object without its `request`."""
+    if not isinstance(rows, list):
+        return rows
+    return [
+        {k: v for k, v in row.items() if k != "request"}
+        if isinstance(row, dict)
+        else row
+        for row in rows
+    ]
+
+
 def _part_reading(part: Any) -> tuple[Any, ...] | None:
     """What a click on another part's source row leaves a part holding: its
-    `status`, `spec_id`, `asked`, `origin` and candidate set, the
-    candidates' spec_ids in order, `ordering` and `truncated`; `asked` and
-    `origin` are read as JCS text. A part, or a candidate item, that is no
+    `status`, `spec_id`, `asked`, `origin`, `sources` and candidate set, the
+    candidates' spec_ids in order, `ordering` and `truncated`; `asked`,
+    `origin` and `sources` are read as JCS text, each source row without its
+    `request`, which embeds the whole resubmitted answer. A part, or a candidate item, that is no
     object has no reading (None), so it differs from every other reading,
     itself included."""
     candidates = read_object(part, "candidates")
@@ -1552,6 +1565,7 @@ def _part_reading(part: Any) -> tuple[Any, ...] | None:
         read_string(spec, "spec_id"),
         _jcs_text(part.get("asked")),
         _jcs_text(part.get("origin")),
+        _jcs_text(_rows_without_request(part.get("sources"))),
         [read_string(item, "spec_id") for item in items],
         read_string(candidates, "ordering"),
         (candidates or {}).get("truncated"),
@@ -1572,7 +1586,8 @@ def followed_outcome(
     `current_source`, the key of the one row the followed part's `sources`
     mark `current`, or null when the answer lacks the part or no row or
     several are marked, and `changed_parts`, the index of each other part
-    whose status, spec_id, asked, origin or candidate set (its
+    whose status, spec_id, asked, origin, source rows (each without its
+    `request`) or candidate set (its
     candidates' spec_ids in order, `ordering` and `truncated`) differs from
     the earlier answer's part at that index, or that only one of the two
     answers holds, or that holds a candidate item that is no object."""

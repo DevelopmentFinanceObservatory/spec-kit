@@ -3341,6 +3341,36 @@ def test_a_click_reports_the_current_row_and_the_parts_it_changed(
     assert outcome["answer"]["followed"] == followed
 
 
+def _row(**members: Any) -> dict[str, Any]:
+    return {"key": "provenance/A", "label": "A", "request": {"n": 1}, **members}
+
+
+@pytest.mark.parametrize(
+    ("sibling_row", "changed_parts"),
+    [
+        (_row(request={"n": 2, "entries": [{"origin": None}]}), []),
+        (_row(label="B"), [1]),
+        (_row(status="greyed"), [1]),
+    ],
+    ids=["only-request-changes", "label-changes", "status-changes"],
+)
+def test_a_click_reads_a_siblings_source_rows_without_their_request(
+    sibling_row: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A row's `request` embeds the whole resubmitted answer, so it changes on
+    every part after a click; any other member of the row is a change."""
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"),
+        _read("definite", "spec_s", sources=[_row()]),
+    )
+    after = _answer(
+        _read("definite", "spec_b", "provenance/B"),
+        _read("definite", "spec_s", sources=[sibling_row]),
+    )
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == changed_parts
+
+
 def _offered(
     *spec_ids: str, ordering: str = "intent_rank", truncated: bool = False
 ) -> Any:
