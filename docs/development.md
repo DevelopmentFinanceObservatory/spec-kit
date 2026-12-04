@@ -24,7 +24,7 @@ A package's published metadata names its kit dependency by distribution name alo
 
 ## Releases
 
-No registry workflow exists for any package, so releases are git revisions. The compatibility policies define "released" as reachable from the most recent git tag matching `v*`. `tools/validate_registry.py` diffs the working registry against that tag to enforce that published code entries do not change, apart from the deletion exception named in the script and growth of a published entry's `mappings`. This repository has no tag reachable from `dev`, so the check is skipped and the `registry` CI job fetches full history so that it can run once one exists.
+No registry workflow exists for any package, so releases are git revisions. The compatibility policies define "released" as reachable from the most recent git tag matching `v*`, or from `origin/main`, the published release, while no tag exists. `tools/validate_registry.py` diffs the working registry against a baseline to enforce that published code entries do not change, apart from the deletion exception named in the script, growth of a published entry's `mappings`, and operations retired or corrected as `schemas/registry/README.md` describes. The baseline is `--baseline <ref>`, or else the latest tag. This repository has no tag reachable from `dev`, so the `registry` CI job fetches full history and runs `uv run tools/validate_registry.py --baseline origin/main`; without a baseline the validator refuses to run.
 
 ## Ownership
 

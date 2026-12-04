@@ -99,6 +99,7 @@
           "enum": [
             "search.resolve",
             "search.options",
+            "search.catalogue",
             "presentation.write",
             "presentation.render",
             "presentation.shares",
@@ -130,7 +131,9 @@
             "graph.documentation",
             "graph.sources",
             "graph.resolve",
+            "graph.schema",
             "graph.schema_node",
+            "graph.schema_check",
             "platform.any",
             "platform.codes",
             "skills.list",
@@ -300,6 +303,7 @@
             "properties": {
               "endpoint": {
                 "enum": [
+                  "search.catalogue",
                   "presentation.write",
                   "presentation.render",
                   "presentation.shares",
@@ -331,7 +335,9 @@
                   "graph.documentation",
                   "graph.sources",
                   "graph.resolve",
+                  "graph.schema",
                   "graph.schema_node",
+                  "graph.schema_check",
                   "platform.any",
                   "platform.codes",
                   "skills.list",
@@ -399,6 +405,32 @@
                 "items": {
                   "enum": [
                     "POST /api/search/options"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
+                "const": "search.catalogue"
+              }
+            },
+            "required": [
+              "endpoint"
+            ]
+          },
+          "then": {
+            "required": [
+              "operations"
+            ],
+            "properties": {
+              "operations": {
+                "items": {
+                  "enum": [
+                    "GET /api/search/catalogue"
                   ]
                 }
               }
@@ -1238,6 +1270,38 @@
           "if": {
             "properties": {
               "endpoint": {
+                "const": "graph.schema"
+              }
+            },
+            "required": [
+              "endpoint"
+            ]
+          },
+          "then": {
+            "required": [
+              "operations"
+            ],
+            "properties": {
+              "operations": {
+                "items": {
+                  "enum": [
+                    "GET /api/graph/schema",
+                    "GET /api/graph/schema/search",
+                    "GET /api/graph/schema/terms",
+                    "GET /api/graph/schema/terms/un_system",
+                    "GET /api/graph/schema/usage",
+                    "GET /api/graph/schema/usage/base",
+                    "GET /api/graph/schema/usage/un_system"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
                 "const": "graph.schema_node"
               }
             },
@@ -1254,6 +1318,32 @@
                 "items": {
                   "enum": [
                     "GET /api/graph/schema/node/{dcid}"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
+                "const": "graph.schema_check"
+              }
+            },
+            "required": [
+              "endpoint"
+            ]
+          },
+          "then": {
+            "required": [
+              "operations"
+            ],
+            "properties": {
+              "operations": {
+                "items": {
+                  "enum": [
+                    "POST /api/graph/schema/check"
                   ]
                 }
               }

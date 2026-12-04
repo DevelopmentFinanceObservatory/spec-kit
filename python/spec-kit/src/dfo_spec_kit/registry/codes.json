@@ -1071,8 +1071,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -1561,8 +1560,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -1600,8 +1598,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -2379,8 +2376,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -2705,8 +2701,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -3013,7 +3008,7 @@
     {
       "code": "internal_error",
       "classification": "refusal",
-      "definition": "The service failed on a fault of its own, which the request does not cause and a retry of the same request cannot clear: an unexpected exception, stored data that contradicts itself, or a stored record it cannot read, such as the recipe of a derived frame a pin names. On an HTTP route the problem document says retryable false.",
+      "definition": "An unclassified, non-retryable failure occurred while handling the request. This includes a pin of a derived frame whose recipe cannot be read, since recipes are write-once and a retry cannot clear it.",
       "owning_contract": "platform",
       "owner": "platform",
       "introduced_in": "v1",
@@ -3233,6 +3228,24 @@
           ],
           "channel": "problem_details",
           "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
         }
       ],
       "lifecycle": "active"
@@ -3240,7 +3253,7 @@
     {
       "code": "invalid_role_ref",
       "classification": "refusal",
-      "definition": "A role the request binds entities under cannot be read: the matched StatVar declares no such role and the graph holds no property of that name, an origin or destination alias names more than one of the StatVar's roles and the graph holds no property of that name, or an entity bound under the role is absent from the graph or of a kind the role does not take.",
+      "definition": "A structured role reference names an entity that does not exist in the graph.",
       "owning_contract": "search",
       "owner": "platform",
       "introduced_in": "v1",
@@ -3937,6 +3950,16 @@
           ],
           "channel": "problem_details",
           "http_status": 404
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
+          "channel": "problem_details",
+          "http_status": 404
         }
       ],
       "lifecycle": "active"
@@ -4496,8 +4519,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -4674,7 +4696,7 @@
     {
       "code": "over_ceiling",
       "classification": "refusal",
-      "definition": "The request crosses one of the deployment's fixed size limits, such as the rows or upstream requests a dataset build may take, the members a definition may name, or the rows a publish, export, analysis or data file may hold. A request that is only too large to answer at once is queued as an operation where the route offers one, and this code refuses a request past the limit that holds even then.",
+      "definition": "This request exceeds the sync materialisation size ceiling.",
       "owning_contract": "datasets",
       "owner": "platform",
       "introduced_in": "v1",
@@ -5025,8 +5047,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -5632,8 +5653,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 404
@@ -5644,7 +5664,7 @@
     {
       "code": "recipe_not_migrated",
       "classification": "refusal",
-      "definition": "An analysis request reads a derived frame whose stored recipe is still in its writer's form, schema_version 1, and the deployment replays only recipes in the canonical form, version 2. A retry succeeds once an operator rewrites the stored recipe to the canonical form.",
+      "definition": "The stored recipe the request names has a body at schema_version 1, which the migration sweep has not yet rewritten to the canonical form, version 2, so it cannot be replayed. A retry succeeds once the sweep rewrites the recipe.",
       "owning_contract": "datasets",
       "owner": "platform",
       "introduced_in": "v1",
@@ -5799,8 +5819,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -6198,6 +6217,30 @@
           ],
           "channel": "problem_details",
           "http_status": 400
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "search.catalogue",
+          "operations": [
+            "GET /api/search/catalogue"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema/search"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
         }
       ],
       "lifecycle": "active"
@@ -6358,8 +6401,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -6397,7 +6439,7 @@
     {
       "code": "role_incompatible",
       "classification": "refusal",
-      "definition": "A role the request binds entities under cannot be bound on the matched StatVar: it is a graph property the StatVar does not declare, including an origin or destination alias that names more than one of the StatVar's roles, observationAbout or a flow axis the StatVar's roles do not take, a role the StatVar pins to a fixed value, or a second spelling of a role another key in the request already binds.",
+      "definition": "The role is a real property, but the resolved StatVar does not declare it.",
       "owning_contract": "search",
       "owner": "platform",
       "introduced_in": "v1",
@@ -6682,8 +6724,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -7159,6 +7200,36 @@
           ],
           "channel": "problem_details",
           "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "search.catalogue",
+          "operations": [
+            "GET /api/search/catalogue"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/search",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
         }
       ],
       "lifecycle": "active"
@@ -7174,8 +7245,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -8305,8 +8375,7 @@
         {
           "endpoint": "datasets.options",
           "operations": [
-            "GET /api/datasets/{id}/options",
-            "POST /api/datasets/{id}/options"
+            "GET /api/datasets/{id}/options"
           ],
           "channel": "problem_details",
           "http_status": 404
@@ -8447,8 +8516,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -8747,6 +8815,67 @@
           ],
           "channel": "problem_details",
           "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
         }
       ],
       "lifecycle": "active"
@@ -8858,8 +8987,7 @@
         {
           "endpoint": "datasets.analysis",
           "operations": [
-            "POST /api/datasets/analysis",
-            "POST /api/datasets/analysis/anchor"
+            "POST /api/datasets/analysis"
           ],
           "channel": "problem_details",
           "http_status": 422
@@ -9197,6 +9325,25 @@
           ],
           "channel": "problem_details",
           "http_status": 502
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
         }
       ],
       "lifecycle": "active"
@@ -9204,7 +9351,7 @@
     {
       "code": "upstream_version_changed",
       "classification": "refusal",
-      "definition": "The source data changed while the request read it and did not settle: a rate table the request converts with was refreshed during its load on two attempts in a row, or a queued dataset build found that the definition's members changed after it was submitted. A retry reads the new data.",
+      "definition": "The upstream source refreshed mid-materialisation and the retry did not converge.",
       "owning_contract": "datasets",
       "owner": "platform",
       "introduced_in": "v1",

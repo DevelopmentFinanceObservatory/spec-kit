@@ -1,11 +1,12 @@
 # Compatibility policy for the dataset-spec family: python/spec-kit's own
 # exports, schemas/spec/, vectors/identity/, and registries/codes.json.
 #
-# "Released" below means reachable from the most recent git tag on this
-# repo (pattern v*, found the same way `git describe --tags --abbrev=0`
-# does) -- the identical release point `tools/validate_registry.py` already
-# diffs the working registry against. Before the first tag, nothing below
-# is enforceable yet and every artifact may change freely; every artifact
+# "Released" below means reachable from the published release: the most
+# recent git tag on this repo (pattern v*, found the same way
+# `git describe --tags --abbrev=0` does), or, while no tag exists,
+# `origin/main`. `tools/validate_registry.py` diffs the working registry
+# against `--baseline <ref>`, or else that tag, and refuses to run with
+# neither; CI passes `--baseline origin/main`. Every artifact
 # family's own SemVer (each Python package's own CHANGELOG.md; a future
 # schemas/spec/ and vectors/identity/ version once either needs one) is
 # what actually carries the bump this file requires.
