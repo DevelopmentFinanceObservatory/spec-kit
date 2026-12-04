@@ -155,6 +155,7 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The definition of refusal code `constraint_violation` in `registries/codes.json` and its bundled mirror drops a `stat_card` change computed only from observed periods from its list: the catalogue leaves such a change out with a `change_left_out` warning or caveat, and the card draws.
 - Refusal codes `compare_no_key_matched` and `sum_of_no_key_matched` gain an `mcp.tools` mapping on the `mcp_refusal` channel in `registries/codes.json` and its bundled mirror, beside their `datasets.analysis` mapping at 422, as `quotient_of_no_key_matched` has, so an MCP server can write them in a tool result.
 - `entities_unbound` is retired in `registries/codes.json` and its bundled
   mirror: a mint that binds no entity reads each unbound role as the total
