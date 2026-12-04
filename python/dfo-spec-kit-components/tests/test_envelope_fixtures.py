@@ -829,6 +829,33 @@ def test_a_description_failing_its_schema_is_rejected(
     )
 
 
+@pytest.mark.parametrize(
+    ("kind", "valid"), [("change_left_out", True), ("change_missing", False)]
+)
+def test_an_undescribed_stat_card_warns_of_a_left_out_change(
+    kind: str, valid: bool
+) -> None:
+    """An undescribed card carries the left-out change in `provenance.warnings`,
+    whose `kind` vocabulary is closed."""
+    payload = _load("fixtures/stat_card/payload.json")
+    payload["component"].pop("change", None)
+    payload["provenance"]["warnings"] = [
+        {"kind": kind, "detail": "The change from 2018 is left out."}
+    ]
+    if valid:
+        _VALIDATOR.validate(payload)
+    else:
+        with pytest.raises(ValidationError) as excinfo:
+            _VALIDATOR.validate(payload)
+        assert excinfo.value.validator == "enum"
+        assert list(excinfo.value.absolute_path) == [
+            "provenance",
+            "warnings",
+            0,
+            "kind",
+        ]
+
+
 def test_a_version_description_on_a_card_is_rejected() -> None:
     """A card carries its own revision's description. The dataset version's
     description in the `description-worked-example` vector validates against the

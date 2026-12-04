@@ -1951,6 +1951,67 @@
         }
       }
     },
+    "/api/datasets/{id}/{content_version}/definition": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Get Version Definition",
+        "operationId": "datasets_get_version_definition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "content_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Content Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionDefinition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the request body or parameters failed validation (request_invalid)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/datasets/{id}/{content_version}/description": {
       "get": {
         "tags": [
@@ -9259,7 +9320,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -10457,7 +10518,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -13672,7 +13733,7 @@
               }
             ],
             "title": "Change",
-            "description": "the stat_card's derived comparison between its two basis periods, null for every other member and for a stat_card whose intent carries no change"
+            "description": "the stat_card's derived comparison between its two basis periods, null for every other member, for a stat_card whose intent carries no change, and for a stat_card that leaves out the change its intent asks for, which its envelope names in a change_left_out warning or caveat"
           },
           "source_refs": {
             "anyOf": [
@@ -25680,7 +25741,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -29825,6 +29886,38 @@
         "title": "Verb",
         "description": "The closed verb set of nine. No synonym, no free-text escape hatch."
       },
+      "VersionDefinition": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id",
+            "description": "the id the request named"
+          },
+          "content_version": {
+            "type": "string",
+            "title": "Content Version"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/DefinitionModel",
+            "description": "the definition the version was minted from. Its `spec_id` is the id the version was minted under: the served id when the version was recorded under it, otherwise the requested id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "content_version",
+          "definition"
+        ],
+        "title": "VersionDefinition",
+        "description": "The definition a stored dataset version was minted from."
+      },
       "VersionHistoryEntry": {
         "properties": {
           "date": {
@@ -30393,7 +30486,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [

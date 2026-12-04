@@ -57,8 +57,10 @@ document validates against its schema, then what the schemas cannot express:
   `application/problem+json` and carries PROXY_PROBLEM_MEMBERS, its own
   status and `retryable` true, or false for `invalid_api_key`, and no 202's
   operation reads `done`.
-- Each Search answer with parts states the top-level status its parts
-  give: their one status, else `mixed`.
+- Each Search answer whose parts all hold a PART_STATUSES status states
+  the top-level status they give: their one status, else `mixed`.
+- A pick that posts its ready entry's `asked` is answered with that `asked`
+  on the picked part.
 - No choice or click in a scenario changes a part it leaves alone: each
   `chosen` and `followed` outcome its steps derive names no changed part.
 - Each error a scenario expects, other than a `SearchWarning` or
@@ -1311,6 +1313,10 @@ class Answer:
     sentence: str | None
     status: str | None
     trace_id: str | None = None
+    # The series code each part's reading is checked against, in part order,
+    # when a choice or click carried them; None reads them from the parts'
+    # restatements (`series_codes`).
+    codes: tuple[Any, ...] | None = None
 
 
 def answer_from_body(body: Any) -> Answer:
@@ -1561,22 +1567,74 @@ def _rows_without_request(rows: Any) -> Any:
 
 
 def _option_keys(part: Any) -> list[Any]:
-    """A part's no_data options as a menu tells them apart: each option's
-    `label`, `mentions` and `entity_choice`, without its `data_query`."""
+    """A part's no_data options as a menu tells them apart and as a choice
+    posts them: each option's `label`, `mentions`, `entity_choice` and the
+    `data_query` it submits, so an option that keeps its label and posts
+    another target is another option."""
     return [
-        {key: option.get(key) for key in ("label", "mentions", "entity_choice")}
+        {
+            key: option.get(key)
+            for key in ("label", "mentions", "entity_choice", "data_query")
+        }
         for option in read_objects(read_object(part, "no_data"), "options")
     ]
+
+
+def _restated_code(part: Any) -> tuple[bool, Any]:
+    """Whether a part carries a restatement, and that restatement's
+    `source_code`, or None."""
+    restatement = read_object(part, "restatement")
+    if restatement is None:
+        return False, None
+    return True, restatement.get("source_code")
+
+
+def series_codes(answer: Answer) -> tuple[Any, ...]:
+    """The series code each part's reading is checked against, in part
+    order: the codes a choice or click carried into the answer, else each
+    part's restatement `source_code`, None for a part without one."""
+    if answer.codes is not None:
+        return answer.codes
+    return tuple(_restated_code(part)[1] for part in answer.parts)
+
+
+def carried_codes(
+    before: Answer, after: Answer, part: int, *, followed: bool
+) -> tuple[Any, ...]:
+    """The series codes the answer `after` to a choice or click on part
+    `part` of `before` checks its parts against. Search answers an identity
+    or candidates entry with no restatement, so a part whose answer carries
+    no restatement keeps the code `before` checked it against, and a part
+    whose answer restates it takes the code that restatement names. A click
+    relaxes the followed part's code, since the source it follows may file
+    the quantity under another code."""
+    held = series_codes(before)
+    codes = []
+    for index, answered in enumerate(after.parts):
+        restated, code = _restated_code(answered)
+        if not restated and index < len(held) and not (followed and index == part):
+            code = held[index]
+        codes.append(code)
+    return tuple(codes)
+
+
+def _reading_asks(part: Any) -> dict[str, Any]:
+    """The `asked` of each ready entry a candidates part serves, by the
+    reading's spec_id."""
+    return {
+        spec_id: entry.get("asked")
+        for spec_id, entry in (read_object(part, "reading_entries") or {}).items()
+        if isinstance(entry, dict)
+    }
 
 
 def _part_reading(part: Any) -> tuple[Any, ...] | None:
     """What a choice or a click on another part leaves a part holding: its
     `status`, `spec_id`, `asked`, `origin`, `sources`, candidate set (the
-    candidates' spec_ids in order, `ordering` and `truncated`), option keys
-    (`_option_keys`) and series code (its restatement's `source_code`).
-    `asked`, `origin`, `sources`, `truncated`, the option keys and the series
-    code are read as JCS text, each source row without its `request`, which
-    embeds the whole resubmitted answer.
+    candidates' spec_ids in order, `ordering` and `truncated`) and option
+    keys (`_option_keys`). `asked`, `origin`, `sources`, `truncated` and the
+    option keys are read as JCS text, each source row without its
+    `request`, which embeds the whole resubmitted answer.
 
     A part that is no object, a `specs` that is no list, a candidate item that
     is no object or has no string `spec_id`, and a compared member that is no
@@ -1603,25 +1661,39 @@ def _part_reading(part: Any) -> tuple[Any, ...] | None:
             read_string(candidates, "ordering"),
             jcs_text((candidates or {}).get("truncated")),
             jcs_text(_option_keys(part)),
-            jcs_text((read_object(part, "restatement") or {}).get("source_code")),
         )
     except ValueError:
         return None
 
 
 def _differs(before: Any, after: Any) -> bool:
-    """Whether two parts read differently; a part with no reading differs."""
+    """Whether two parts read differently: their readings, or the `asked` of
+    a ready entry under a spec_id both serve. A part with no reading
+    differs."""
     reading = _part_reading(before)
-    return reading is None or reading != _part_reading(after)
+    if reading is None or reading != _part_reading(after):
+        return True
+    asks, kept = _reading_asks(before), _reading_asks(after)
+    try:
+        return any(
+            jcs_text(asks[spec_id]) != jcs_text(kept[spec_id])
+            for spec_id in asks.keys() & kept.keys()
+        )
+    except ValueError:
+        return True
 
 
-def changed_parts(before: Answer, after: Answer, part: int) -> list[int]:
+def changed_parts(
+    before: Answer, after: Answer, part: int, *, followed: bool = False
+) -> list[int]:
     """The index of each part other than `part` whose status, spec_id, asked,
     origin, source rows (each without its `request`), candidate set (its
-    candidates' spec_ids in order, `ordering` and `truncated`), option keys
-    or series code differs from the earlier answer's part at that index,
-    that only one of the two answers holds, or that has no reading (see
-    `_part_reading`)."""
+    candidates' spec_ids in order, `ordering` and `truncated`), option keys,
+    ready entries' `asked` or series code (`carried_codes`) differs from the
+    earlier answer's part at that index, that only one of the two answers
+    holds, or that has no reading (see `_part_reading`)."""
+    held = series_codes(before)
+    codes = carried_codes(before, after, part, followed=followed)
     return [
         index
         for index in range(max(len(before.parts), len(after.parts)))
@@ -1630,6 +1702,7 @@ def changed_parts(before: Answer, after: Answer, part: int) -> list[int]:
             index >= len(before.parts)
             or index >= len(after.parts)
             or _differs(before.parts[index], after.parts[index])
+            or held[index] != codes[index]
         )
     ]
 
@@ -1651,9 +1724,30 @@ def followed_outcome(
     outcome = answer_outcome(after, kinds)
     outcome["answer"]["followed"] = {
         "current_source": current,
-        "changed_parts": changed_parts(before, after, part),
+        "changed_parts": changed_parts(before, after, part, followed=True),
     }
     return outcome
+
+
+def picked_asked_dropped(posts: Mapping[str, Any], answer: Answer, part: int) -> str:
+    """Why the answer to a pick breaks the contract, or "" when it keeps what
+    was asked: a pick that posts its ready entry's `asked` is answered with
+    that `asked` on the picked part."""
+    entries = read_objects(posts, "entries")
+    entry = entries[part] if part < len(entries) else {}
+    if "asked" not in entry:
+        return ""
+    answered = answer.parts[part] if part < len(answer.parts) else {}
+    try:
+        kept = jcs_text(entry["asked"]) == jcs_text(answered.get("asked"))
+    except ValueError:
+        kept = False
+    if kept:
+        return ""
+    return (
+        f"the picked part {part} does not keep the asked its posted ready entry "
+        "supplied"
+    )
 
 
 def chosen_outcome(
@@ -2970,6 +3064,9 @@ class _Replay:
     warnings: list[str] = field(default_factory=list)
     warned: set[tuple[str, ...]] = field(default_factory=set)
     read_trace: str | None = None
+    # What the record's exchanges break beyond its outcomes, for the record's
+    # problems.
+    broken: list[str] = field(default_factory=list)
 
     @property
     def kinds(self) -> dict[str, str]:
@@ -3409,7 +3506,12 @@ class _Replay:
         except ClientError as error:
             raise read_from(error, answer.trace_id) from None
         chosen = self.resolve(posts)
-        self.answer = chosen
+        codes = carried_codes(answer, chosen, choice.part, followed=False)
+        self.answer = replace(chosen, codes=codes)
+        if choice.candidate is not None and (
+            dropped := picked_asked_dropped(posts, chosen, choice.part)
+        ):
+            self.broken.append(dropped)
         return chosen_outcome(answer, chosen, choice.part, self.kinds)
 
     def _follow_source(self, step: dict[str, Any]) -> dict[str, Any]:
@@ -3424,7 +3526,8 @@ class _Replay:
             raise read_from(error, answer.trace_id) from None
         exchange = self.posted(_SEARCH, search_body(posts))
         followed = answer_from_body(self.acted_on(exchange))
-        self.answer = replace(followed, trace_id=self.read_trace)
+        codes = carried_codes(answer, followed, step["part"], followed=True)
+        self.answer = replace(followed, trace_id=self.read_trace, codes=codes)
         return followed_outcome(answer, self.answer, step["part"], self.kinds)
 
     def _fetch(self, step: dict[str, Any]) -> dict[str, Any]:
@@ -3975,6 +4078,7 @@ def expected_outcomes(
     body_dir: Path,
     reading: Sequence[Sequence[str]] | None,
     selector_keys: Sequence[str] | None,
+    broken: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """The outcome each of `record`'s steps reaches over its exchanges, its
     binary bodies read from `body_dir`, over
@@ -4012,6 +4116,8 @@ def expected_outcomes(
             f"the steps never make exchanges {replay.cursor} to "
             f"{len(replay.exchanges) - 1}"
         )
+    if broken is not None:
+        broken.extend(replay.broken)
     return outcomes
 
 
@@ -4210,6 +4316,10 @@ def _check_expect(
     return problems
 
 
+# The status enum of a served Search part, one per part model.
+PART_STATUSES = frozenset({"definite", "candidates", "no_data", "unsupported"})
+
+
 def answer_status(parts: Sequence[Any]) -> Any:
     """An answer's top-level status as Search derives it from its parts: the
     parts' one status when they share it, else "mixed"."""
@@ -4221,8 +4331,9 @@ def answer_status(parts: Sequence[Any]) -> Any:
 
 def _status_problems(file_name: str, record: dict[str, Any]) -> list[str]:
     """Each Search answer's top-level status is the one its parts give
-    (`answer_status`). An answer with no parts list, or an empty one, is a
-    malformed answer a scenario may hold on purpose and is not checked."""
+    (`answer_status`). An answer with no parts list, an empty one, or a part
+    whose status is no PART_STATUSES value is a malformed answer a scenario
+    may hold on purpose and is not checked."""
     problems = []
     for index, exchange in enumerate(record["exchanges"]):
         body = exchange["response"].get("json")
@@ -4230,6 +4341,11 @@ def _status_problems(file_name: str, record: dict[str, Any]) -> list[str]:
             continue
         parts = body.get("parts")
         if not isinstance(parts, list) or not parts or "status" not in body:
+            continue
+        if not all(
+            isinstance(part, dict) and part.get("status") in PART_STATUSES
+            for part in parts
+        ):
             continue
         if body["status"] != (derived := answer_status(parts)):
             problems.append(
@@ -4400,11 +4516,13 @@ def _check_scenarios(
             reading=reading,
             selector_keys=selector_keys,
         )
+        broken: list[str] = []
         try:
-            derived = replay(record, base_url=base_url)
+            derived = replay(record, base_url=base_url, broken=broken)
         except ValueError as exc:
             problems.append(f"scenarios/{file_name}: {exc}")
             continue
+        problems.extend(f"scenarios/{file_name}: {problem}" for problem in broken)
         problems.extend(_check_expect(file_name, record, derived))
         problems.extend(_untouched_problems(file_name, derived))
         problems.extend(_status_problems(file_name, record))

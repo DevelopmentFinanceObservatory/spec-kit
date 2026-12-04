@@ -111,6 +111,7 @@ from validate_client_contract import (
     body_path,
     build_body,
     candidate_label,
+    carried_codes,
     choice_for,
     choice_input,
     chosen_outcome,
@@ -884,8 +885,10 @@ class Session:
                 posts = choice_input(answer, choice)
             except ClientError as error:
                 raise read_from(error, answer.trace_id) from None
-            answers.append(self._resolve(posts))
-            return chosen_outcome(answer, answers[0], choice.part, self.gap_kinds)
+            chosen = self._resolve(posts)
+            codes = carried_codes(answer, chosen, choice.part, followed=False)
+            answers.append(replace(chosen, codes=codes))
+            return chosen_outcome(answer, chosen, choice.part, self.gap_kinds)
 
         self._step(step, run)
         return answers[0] if answers else None
@@ -904,8 +907,10 @@ class Session:
                 posts = source_request(answer, part, source)
             except ClientError as error:
                 raise read_from(error, answer.trace_id) from None
-            answers.append(self._resolve(posts))
-            return followed_outcome(answer, answers[0], part, self.gap_kinds)
+            followed = self._resolve(posts)
+            codes = carried_codes(answer, followed, part, followed=True)
+            answers.append(replace(followed, codes=codes))
+            return followed_outcome(answer, followed, part, self.gap_kinds)
 
         self._step({"op": "follow_source", "part": part, "source": source}, run)
         return answers[0] if answers else None
@@ -2075,6 +2080,11 @@ def _choose_beside_followed_source(s: Session, ctx: Context) -> None:
         "the choice answers both parts definite",
     )
     _untouched(s)
+    posted = s.recorder.exchanges[-1]["request"]["json"]["input"]["entries"][1]
+    require(
+        posted == entry,
+        "the choice posts the followed part's switched entry, its origin included",
+    )
     if chosen is not None:
         current = [row["key"] for row in chosen.parts[1]["sources"] if row["current"]]
         require(current == [key], "part 1 stays on the source the click followed")
@@ -4638,57 +4648,6 @@ def _stored_versions_missing(parent: dict[str, Any], ctx: Context) -> Derived:
     return _run_stored_versions(ctx, [{"targets": targets}], canned)
 
 
-def _keeps_choices(
-    body: dict[str, Any], served: Sequence[dict[str, Any]]
-) -> dict[str, Any]:
-    """`body` as a server serves it when a no_data part that offers choices
-    keeps them: each part of `served`, the answer the client asked from,
-    with options and a restatement has its placeholder entry carry that
-    restatement, which Search rebuilds the part from with no model call, here
-    and in every source row's request that posts the part's earlier entry."""
-    body = copy.deepcopy(body)
-    kept = {
-        index: (part["entry"], {**part["entry"], "restatement": part["restatement"]})
-        for index, part in enumerate(served)
-        if part.get("no_data", {}).get("options")
-        and "restatement" in part
-        and part.get("entry", {}).get("entry_kind") == "placeholder"
-    }
-    require(bool(kept), "a part offers choices and carries its restatement")
-    for index, part in enumerate(body["parts"]):
-        if index in kept and part.get("entry") == kept[index][0]:
-            part["entry"] = copy.deepcopy(kept[index][1])
-        for row in part.get("sources", []):
-            entries = row.get("request", {}).get("entries", [])
-            for at, (before, after) in kept.items():
-                if at < len(entries) and entries[at] == before:
-                    entries[at] = copy.deepcopy(after)
-    return body
-
-
-def _sibling_keeps_choices(
-    parent: dict[str, Any], ctx: Context
-) -> list[dict[str, Any]]:
-    """The parent's search and its choice on part 1, each answer as the
-    server serves it when part 0's entry restates its choices
-    (`_keeps_choices`), and the choice's answer holding part 0 as the search
-    answered it, as an untouched part answers."""
-    search, choice = copy.deepcopy(parent["exchanges"][:2])
-    first = search["response"]["json"]
-    served = first["parts"]
-    search["response"]["json"] = _keeps_choices(first, served)
-    answer = answer_from_body(search["response"]["json"])
-    choose = parent["call"][1]
-    chosen = choice_for(
-        answer, gap_kinds(ctx.actions), choose["part"], choose["option"]
-    )
-    choice["request"]["json"] = search_body(choice_input(answer, chosen))
-    body = _keeps_choices(choice["response"]["json"], served)
-    body["parts"][0] = copy.deepcopy(search["response"]["json"]["parts"][0])
-    choice["response"]["json"] = body
-    return [search, choice]
-
-
 _SEARCH_DOWN = _problem(
     "service_unavailable",
     503,
@@ -4698,52 +4657,98 @@ _SEARCH_DOWN = _problem(
 )
 
 
-def _sibling_choices_kept(parent: dict[str, Any], ctx: Context) -> Derived:
-    """The parent's search and choice on part 1 with part 0 keeping its
-    choices (`_sibling_keeps_choices`), a click on part 1's first offered
-    other row, answered with that row current and part 0 as it was, part 1's
-    spec converting to no currency in both answers, then a
-    choice of PLACE_LABELS[0] on part 0, which posts the option's parsed part
-    and part 1's entry, and which Search refuses 503 not retryable."""
-    canned = _sibling_keeps_choices(parent, ctx)
+def _parent_choice(parent: dict[str, Any], *, sources: bool) -> list[dict[str, Any]]:
+    """The parent's search and its choice on part 1, as recorded, but that
+    the choice's answer serves no sentence_plan, its part 1 no
+    dataset_options, nor `sources` unless `sources`, and that part's spec no
+    scope_choices, slot_options or sentence_plan and converts to no currency
+    (`unit_conversion` null): members no step reads, left out to keep the
+    record small."""
+    canned = copy.deepcopy(parent["exchanges"][:2])
     body = canned[1]["response"]["json"]
-    # The two answers hold part 1's spec each; no step reads its currencies.
-    body["parts"][1]["spec"]["resolved"]["unit_conversion"] = None
-    (row, *_) = _offered(body["parts"][1])
-    clicked = copy.deepcopy(body)
-    for each in clicked["parts"][1]["sources"]:
-        each["current"] = each["key"] == row["key"]
-        if each["current"]:
-            each.pop("request", None)
-    posts = source_request(answer_from_body(body), 1, row["key"])
-    click = copy.deepcopy(canned[1])
-    click["request"]["json"] = search_body(posts)
-    click["response"]["json"] = clicked
-    answer = answer_from_body(clicked)
-    chosen = choice_for(answer, gap_kinds(ctx.actions), 0, PLACE_LABELS[0])
-    request = {
-        "method": "POST",
-        "path": "/search/resolve",
-        "json": search_body(choice_input(answer, chosen)),
-    }
-    canned += [click, _refusal(request, 503, _SEARCH_DOWN)]
+    body.pop("sentence_plan", None)
+    part = body["parts"][1]
+    part.pop("dataset_options", None)
+    if not sources:
+        part.pop("sources", None)
+    resolved = part["spec"]["resolved"]
+    for member in ("scope_choices", "slot_options", "sentence_plan"):
+        resolved.pop(member, None)
+    resolved["unit_conversion"] = None
+    return canned
+
+
+def _after_sibling_choice(
+    parent: dict[str, Any],
+    ctx: Context,
+    then: Callable[[Session, Answer], None],
+    *,
+    sources: bool,
+) -> Derived:
+    """The parent's search and choice on part 1 (`_parent_choice`), which
+    leaves part 0 awaiting its own choice, then the step `then` takes on
+    the choice's answer, whose one request Search refuses 503 not retryable.
+    The refusal answers the request the rules give, which `then` makes."""
+    canned = _parent_choice(parent, sources=sources)
     session = ctx.session("synthetic", canned=canned)
     first = session.search(parent["call"][0]["question"])
     settled = session.choose(first, PLACE_LABELS[0], part=1)
     require(settled is not None, "the choice answers")
     _untouched(session)
-    followed = None
-    if settled is not None:
-        followed = session.follow_source(settled, part=1, source=row["key"])
     require(
-        session.expect[-1].get("answer", {}).get("followed")
-        == {"current_source": row["key"], "changed_parts": []},
-        "the clicked row is part 1's current source and part 0 keeps its choices",
+        settled is not None and _statuses(settled) == ["no_data", "definite"],
+        "part 0 still awaits its choice beside the definite part 1",
     )
-    if followed is not None:
-        session.choose(followed, PLACE_LABELS[0], part=0)
+    if settled is not None:
+        then(session, settled)
     require(not session.recorder.canned, "the steps make every exchange")
     return Derived(session.call, session.recorder.exchanges, session.expect)
+
+
+def _choose_after_sibling_choice(parent: dict[str, Any], ctx: Context) -> Derived:
+    """A second choice, of PLACE_LABELS[0] on part 0, after the parent's
+    choice on part 1: no choice_invalid, since part 0 keeps its options, and
+    it posts the option's parsed part and part 1's entry unchanged."""
+
+    def then(session: Session, settled: Answer) -> None:
+        chosen = choice_for(settled, gap_kinds(ctx.actions), 0, PLACE_LABELS[0])
+        posts = choice_input(settled, chosen)
+        require(
+            posts["entries"][1] == settled.parts[1]["entry"],
+            "the second choice posts part 1's entry unchanged",
+        )
+        _refuse_next(session, posts)
+        session.choose(settled, PLACE_LABELS[0], part=0)
+
+    return _after_sibling_choice(parent, ctx, then, sources=False)
+
+
+def _follow_beside_sibling_choice(parent: dict[str, Any], ctx: Context) -> Derived:
+    """A click on part 1's first offered other row after the parent's
+    choice on part 1, beside part 0 still awaiting its choice: it posts the
+    row's request, which carries part 0's entry as Search built it."""
+
+    def then(session: Session, settled: Answer) -> None:
+        (row, *_) = _offered(settled.parts[1])
+        posts = source_request(settled, 1, row["key"])
+        require(
+            posts["entries"][0] == settled.parts[0]["entry"],
+            "the row's request posts part 0's entry",
+        )
+        _refuse_next(session, posts)
+        session.follow_source(settled, part=1, source=row["key"])
+
+    return _after_sibling_choice(parent, ctx, then, sources=True)
+
+
+def _refuse_next(session: Session, posts: dict[str, Any]) -> None:
+    """Cans Search's 503 refusal of the request that posts `posts`."""
+    request = {
+        "method": "POST",
+        "path": "/search/resolve",
+        "json": search_body(posts),
+    }
+    session.recorder.canned.append(_refusal(request, 503, _SEARCH_DOWN))
 
 
 SYNTHETIC = (
@@ -5647,17 +5652,25 @@ SYNTHETIC = (
     Synthetic(
         "choose-place-after-sibling-choice",
         "choose-place-two-parts",
-        "Part 0's placeholder entry, in the search's answer and in each source row's "
-        "request of the choice's, carries its restatement; the choice's answer holds part 0 "
-        "as the search answered it, and part 1's spec states unit_conversion null; a click "
-        "on part 1's first offered other row is "
-        "answered with that row current; Search refuses a second choice 503 not retryable.",
+        "The choice's answer has no sentence_plan, its part 1 no dataset_options or "
+        "sources, and that part's spec no scope_choices, slot_options or sentence_plan "
+        "and unit_conversion null; Search refuses a second choice 503 not retryable.",
         'After "Congo [DRC]" is chosen on part 1, part 0 still awaits its own choice with '
-        "both options. A click on an offered row of part 1 posts the row's request "
-        'unchanged and leaves part 0\'s options, and a choice of "Congo [DRC]" on part 0 '
-        "is no choice_invalid: it posts the option's data_query part as a parsed entry and "
-        "part 1's entry unchanged, and the refusal raises ServerError.",
-        _sibling_choices_kept,
+        'both options, so a choice of "Congo [DRC]" on part 0 is no choice_invalid: it '
+        "posts the option's data_query part as a parsed entry and part 1's entry unchanged, "
+        "and the refusal raises ServerError.",
+        _choose_after_sibling_choice,
+    ),
+    Synthetic(
+        "follow-source-beside-sibling-choice",
+        "choose-place-two-parts",
+        "The choice's answer has no sentence_plan, its part 1 no dataset_options, and "
+        "that part's spec no scope_choices, slot_options or sentence_plan and "
+        "unit_conversion null; Search refuses the click 503 not retryable.",
+        'After "Congo [DRC]" is chosen on part 1, a click on part 1\'s first offered other '
+        "row posts the row's request unchanged, which carries part 0's entry, still "
+        "awaiting its choice, as Search built it, and the refusal raises ServerError.",
+        _follow_beside_sibling_choice,
     ),
 )
 
