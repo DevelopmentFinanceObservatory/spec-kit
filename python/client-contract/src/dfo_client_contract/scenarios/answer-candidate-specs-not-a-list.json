@@ -30,7 +30,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "33db1b6cc8634ed3bb01ed88e0855259"
+          "x-dfo-trace-id": "1d55e4ec4a7248be9919b652d01dd93e"
         },
         "json": {
           "schema_version": 1,
@@ -38,28 +38,23 @@
             "entry_path": "raw_text",
             "raw_query": "mortality in Kenya from 2013 to 2022",
             "normalized_query": "mortality in Kenya from 2013 to 2022",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "33db1b6cc8634ed3bb01ed88e0855259",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "1d55e4ec4a7248be9919b652d01dd93e",
             "warnings": [],
             "timing_ms": {
-              "total": 4985,
+              "total": 4,
               "by_step": {
                 "coverage": 0,
-                "extract": 1341,
-                "exclusion_read": 561,
-                "sources": 0,
-                "cache_lookup": 1
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2961,
-              "output_tokens": 152,
-              "cached_tokens": 0,
-              "jev_input_tokens": 14038,
-              "jev_output_tokens": 2946
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -69,33 +64,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 3629,
+                "total": 3366,
                 "by_step": {
-                  "recall": 223,
-                  "phase_resolve_places": 1,
+                  "recall": 185,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 18,
-                  "shape_probe": 146,
+                  "shape_arcs": 8,
+                  "shape_probe": 105,
                   "shape_groups": 9,
                   "shape_labels": 2,
-                  "shape_admission": 5,
+                  "shape_admission": 6,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 74,
-                  "shape_rank": 29,
-                  "shape": 304,
+                  "shape_denominators": 2,
+                  "shape_quantity": 84,
+                  "shape_rank": 30,
+                  "shape": 265,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 138,
-                  "bind": 3,
-                  "phase_bind": 32,
+                  "jev_bind": 145,
+                  "bind": 4,
+                  "phase_bind": 40,
                   "phase_settle": 4,
-                  "phase_place_bindings": 145,
+                  "phase_place_bindings": 171,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 375,
-                  "phase_materialise": 45,
-                  "answer": 97,
-                  "phase_outcome": 2262
+                  "materialise": 195,
+                  "phase_materialise": 47,
+                  "answer": 125,
+                  "phase_outcome": 2185
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -355,7 +350,9 @@
                       "warnings": [],
                       "question": {
                         "members_in_words": true,
-                        "entity_words": {},
+                        "entity_words": {
+                          "Kenya": "Kenya"
+                        },
                         "named_sides": [],
                         "whole_sides": [],
                         "named_sets": [],
@@ -453,7 +450,9 @@
                       "warnings": [],
                       "question": {
                         "members_in_words": true,
-                        "entity_words": {},
+                        "entity_words": {
+                          "Kenya": "Kenya"
+                        },
                         "named_sides": [],
                         "whole_sides": [],
                         "named_sets": [],
@@ -969,7 +968,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_1331d31bedfeae92",
+                        "capability_version": "cap_2be596a43fdb9259",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2523,7 +2522,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_1331d31bedfeae92",
+                        "capability_version": "cap_2be596a43fdb9259",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2599,7 +2598,9 @@
                     "warnings": [],
                     "question": {
                       "members_in_words": true,
-                      "entity_words": {},
+                      "entity_words": {
+                        "Kenya": "Kenya"
+                      },
                       "named_sides": [],
                       "whole_sides": [],
                       "named_sets": [],
@@ -2700,7 +2701,9 @@
                     "warnings": [],
                     "question": {
                       "members_in_words": true,
-                      "entity_words": {},
+                      "entity_words": {
+                        "Kenya": "Kenya"
+                      },
                       "named_sides": [],
                       "whole_sides": [],
                       "named_sets": [],
@@ -2924,7 +2927,7 @@
       "error": {
         "class": "ContractError",
         "code": "contract_violation",
-        "trace_id": "33db1b6cc8634ed3bb01ed88e0855259"
+        "trace_id": "1d55e4ec4a7248be9919b652d01dd93e"
       }
     }
   ]

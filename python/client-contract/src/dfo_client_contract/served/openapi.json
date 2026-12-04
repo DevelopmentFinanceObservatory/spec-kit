@@ -1951,6 +1951,67 @@
         }
       }
     },
+    "/api/datasets/{id}/{content_version}/definition": {
+      "get": {
+        "tags": [
+          "Datasets"
+        ],
+        "summary": "Get Version Definition",
+        "operationId": "datasets_get_version_definition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "content_version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Content Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionDefinition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the request body or parameters failed validation (request_invalid)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/datasets/{id}/{content_version}/description": {
       "get": {
         "tags": [
@@ -3206,16 +3267,6 @@
             }
           },
           {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 200,
-              "title": "Limit"
-            }
-          },
-          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -3311,6 +3362,19 @@
               ],
               "title": "Measurement Method"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "items per page, 1 to 1000",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "title": "Limit"
+            }
           }
         ],
         "responses": {
@@ -3364,6 +3428,181 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph/variables": {
+      "get": {
+        "tags": [
+          "Graph"
+        ],
+        "summary": "List Variables",
+        "operationId": "graph_list_variables",
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "keep one origin group's StatVars",
+              "enum": [
+                "dfo",
+                "data_commons",
+                "un"
+              ],
+              "title": "Origin"
+            },
+            "description": "keep one origin group's StatVars"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "keep the StatVars any Dataset of this source holds",
+              "title": "Source"
+            },
+            "description": "keep the StatVars any Dataset of this source holds"
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "keep the StatVars this source-index entry holds",
+              "title": "Dataset"
+            },
+            "description": "keep the StatVars this source-index entry holds"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "items per page, 1 to 5000",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 1000,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariablesPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "any non-2xx response uses this envelope",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "the request body or parameters failed validation (request_invalid)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graph/variables/table": {
+      "get": {
+        "tags": [
+          "Graph"
+        ],
+        "summary": "Get Variables Table",
+        "description": "The Parquet table of every StatVar Search serves, under the weak `ETag` of its digest,\nthe sha256 hex of its identity bytes. An `If-None-Match` naming the digest answers 304.\nThe body and its digest arrive in one response, so no request can meet an instance on\nanother build.",
+        "operationId": "graph_get_variables_table",
+        "responses": {
+          "200": {
+            "description": "the Parquet table of every StatVar Search serves: stat_var, name, origins, datasets and sources",
+            "headers": {
+              "ETag": {
+                "description": "`W/\"{digest}\"`, the sha256 hex of the identity Parquet bytes",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.apache.parquet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "`If-None-Match` names the current digest"
           },
           "default": {
             "description": "any non-2xx response uses this envelope",
@@ -7393,7 +7632,7 @@
                 "type": "null"
               }
             ],
-            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates/placeholder kinds, which post an identity or stub rather than a phrase and have no per-part resolution inputs to echo -- a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
+            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates kinds, which post an identity rather than a phrase -- a placeholder entry carries the restated part's own, which its part states again, and a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
           },
           "entity_refs": {
             "items": {
@@ -7470,7 +7709,7 @@
               }
             ],
             "title": "Entry",
-            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, a no_data one carrying its origin and excluded_sources, which the door restates with no read. Posting every part's entry unchanged, in part order, reproduces the response's parts: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
+            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, its restatement and its warnings, a no_data one carrying its origin and excluded_sources. A no_data placeholder also carries the part's form where the door rebuilds the refusal with no model call: a refusal decided by reads, which the door resolves again from the form, and a unit_not_resolved or role_not_resolved choice, which posts bound_roles, or direction_readings and untold_groups, beside it, so a choice or a source followed on another part leaves this part's choice open. A placeholder without a form comes back as its stub, and so does one whose rebuild no longer holds; a stub part and a rebuilt choice part state entity_refs []. Posting every part's entry unchanged, in part order, reproduces the response's parts, a stub part's outcome payload aside: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
           },
           "status": {
             "type": "string",
@@ -9081,7 +9320,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -10279,7 +10518,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -11252,7 +11491,7 @@
                 "type": "null"
               }
             ],
-            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates/placeholder kinds, which post an identity or stub rather than a phrase and have no per-part resolution inputs to echo -- a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
+            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates kinds, which post an identity rather than a phrase -- a placeholder entry carries the restated part's own, which its part states again, and a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
           },
           "entity_refs": {
             "items": {
@@ -11329,7 +11568,7 @@
               }
             ],
             "title": "Entry",
-            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, a no_data one carrying its origin and excluded_sources, which the door restates with no read. Posting every part's entry unchanged, in part order, reproduces the response's parts: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
+            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, its restatement and its warnings, a no_data one carrying its origin and excluded_sources. A no_data placeholder also carries the part's form where the door rebuilds the refusal with no model call: a refusal decided by reads, which the door resolves again from the form, and a unit_not_resolved or role_not_resolved choice, which posts bound_roles, or direction_readings and untold_groups, beside it, so a choice or a source followed on another part leaves this part's choice open. A placeholder without a form comes back as its stub, and so does one whose rebuild no longer holds; a stub part and a rebuilt choice part state entity_refs []. Posting every part's entry unchanged, in part order, reproduces the response's parts, a stub part's outcome payload aside: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
           },
           "status": {
             "type": "string",
@@ -13494,7 +13733,7 @@
               }
             ],
             "title": "Change",
-            "description": "the stat_card's derived comparison between its two basis periods, null for every other member and for a stat_card whose intent carries no change"
+            "description": "the stat_card's derived comparison between its two basis periods, null for every other member, for a stat_card whose intent carries no change, and for a stat_card that leaves out the change its intent asks for, which its envelope names in a change_left_out warning or caveat"
           },
           "source_refs": {
             "anyOf": [
@@ -16493,7 +16732,7 @@
                 "type": "null"
               }
             ],
-            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates/placeholder kinds, which post an identity or stub rather than a phrase and have no per-part resolution inputs to echo -- a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
+            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates kinds, which post an identity rather than a phrase -- a placeholder entry carries the restated part's own, which its part states again, and a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
           },
           "entity_refs": {
             "items": {
@@ -16570,7 +16809,7 @@
               }
             ],
             "title": "Entry",
-            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, a no_data one carrying its origin and excluded_sources, which the door restates with no read. Posting every part's entry unchanged, in part order, reproduces the response's parts: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
+            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, its restatement and its warnings, a no_data one carrying its origin and excluded_sources. A no_data placeholder also carries the part's form where the door rebuilds the refusal with no model call: a refusal decided by reads, which the door resolves again from the form, and a unit_not_resolved or role_not_resolved choice, which posts bound_roles, or direction_readings and untold_groups, beside it, so a choice or a source followed on another part leaves this part's choice open. A placeholder without a form comes back as its stub, and so does one whose rebuild no longer holds; a stub part and a rebuilt choice part state entity_refs []. Posting every part's entry unchanged, in part order, reproduces the response's parts, a stub part's outcome payload aside: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
           },
           "status": {
             "type": "string",
@@ -17753,6 +17992,14 @@
         "title": "OriginCounts",
         "description": "`Counts` split by origin. An indicator, dataset or publisher held by\nmore than one group counts in each, so the groups can sum to more than\nthe global figure. The global `indicators` is the union of the groups'\nindicators."
       },
+      "OriginGroup": {
+        "type": "string",
+        "enum": [
+          "dfo",
+          "data_commons",
+          "un"
+        ]
+      },
       "OriginPublisher": {
         "properties": {
           "ref": {
@@ -18601,7 +18848,7 @@
                 "type": "null"
               }
             ],
-            "description": "the complete input of /api/search/resolve that answers the response with this part from this source: one dataset_resubmit entry per response part, in part order. This part posts as an identity entry carrying `origin`, so the part it rebuilds offers the same rows; the origin's own row posts the origin's identity, groups and assumptions. Every other part posts the entry that keeps its answer: a definite part its identity, entity groups, operations, assumptions and origin, or its own pre-merge identity where it shares this part's spec_id; a candidates part its candidate set; a no_data or unsupported part a parsed entry of its restatement, or a placeholder carrying its origin when it has none. The default row posts the origin's identity exactly, carrying the origin. Post it unchanged. Left out on the current row, on a greyed row, and on every row when a part sharing this part's spec_id has no entry of its own"
+            "description": "the complete input of /api/search/resolve that answers the response with this part from this source: one dataset_resubmit entry per response part, in part order. This part posts as an identity entry carrying `origin`, so the part it rebuilds offers the same rows; the origin's own row posts the origin's identity, groups and assumptions. Every other part posts the entry that keeps its answer: a definite part its identity, entity groups, operations, assumptions and origin, or its own pre-merge identity where it shares this part's spec_id; a candidates part its candidate set; a no_data or unsupported part a placeholder carrying its restatement, a no_data one its origin too and, where the engine can rebuild its refusal with no model call, its form. The default row posts the origin's identity exactly, carrying the origin. Post it unchanged. Left out on the current row, on a greyed row, and on every row when a part sharing this part's spec_id has no entry of its own"
           }
         },
         "additionalProperties": false,
@@ -22650,6 +22897,73 @@
             "maxItems": 32,
             "title": "Warnings",
             "description": "the warnings the restated part stated, which the rebuilt part states again unchanged, since it restates the outcome with no read. [], the default, states none"
+          },
+          "restatement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the restated part's own Part.restatement, which the rebuilt part carries again unchanged, so the part stays editable as a parsed entry after a click on another part. None, the default, restates none"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedPart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the restated no_data part's resolution inputs, written by the API when the part's refusal is decided by reads alone or offers a choice. The engine resolves a read-decided part again from them with no model call, and builds a choice part's options from them and the facts below with no read. None, the default, restates the part as a stub"
+          },
+          "bound_roles": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "observationAbout",
+                "origin",
+                "destination"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Bound Roles",
+            "description": "for a unit_not_resolved part, the roles its places were bound on when its unit text was read, which settle a currency named beside a place. [], the default, binds none"
+          },
+          "direction_readings": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/RoleAxis"
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object",
+              "maxProperties": 16
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Direction Readings",
+            "description": "for a role_not_resolved part, each reading it offers of the directions its question leaves untold: each untold entity of `form`, by its identity, to one flow axis. [], the default, offers none"
+          },
+          "untold_groups": {
+            "items": {
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": "array",
+              "maxItems": 16,
+              "minItems": 1
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Untold Groups",
+            "description": "for a role_not_resolved part, the identities of `form`'s entities whose direction its question leaves untold, one list per place they name, in query order. [], the default, names none"
           }
         },
         "additionalProperties": false,
@@ -22659,7 +22973,7 @@
           "status"
         ],
         "title": "ResubmitPlaceholderEntry",
-        "description": "One part restated as a stub from a no_data/unsupported outcome the\nclient already holds -- zero graph round-trips, zero LLM calls. Carried\nforward unresolved so its sibling parts' composed sentence and fold can\nstill be computed across the whole dataset. The rebuilt part states the\nwarnings the entry carries, so a verbatim replay reproduces the part."
+        "description": "One no_data or unsupported part the client already holds, posted back beside its\nsiblings with no model call, so their composed sentence and fold can still be computed\nacross the whole dataset. A no_data entry carrying `form` resolves again from that\nform, its reads alone deciding the refusal; a `unit_not_resolved` or\n`role_not_resolved` entry carrying `form` rebuilds its choice from the facts posted\nbeside it, with no read. Any other entry, and one whose rebuild no longer holds, is\nrestated as a stub. The rebuilt part states the warnings the entry carries."
       },
       "RetentionModel": {
         "properties": {
@@ -25427,7 +25741,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -29064,7 +29378,7 @@
                 "type": "null"
               }
             ],
-            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates/placeholder kinds, which post an identity or stub rather than a phrase and have no per-part resolution inputs to echo -- a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
+            "description": "the ParsedPart that reproduces this part's own resolution inputs -- the same entities, resolved time window, unit text, and source text the engine actually used to resolve this one leg -- so a client holding this part alone can copy it straight into a fresh ParsedInput.parts entry and re-resolve it faithfully, without flattening it into the whole query's variable_text the way variable_text alone would. Canonical, not verbatim: for a raw_text part, time_text is the equivalent phrase this door's own time grammar recognises (e.g. '2015 to 2020'), not the user's original words, since the engine's date extraction keeps only the structured window and discards the phrasing. Null whenever this part has no faithful echo to give. On a dataset_resubmit entry's identity/candidates kinds, which post an identity rather than a phrase -- a placeholder entry carries the restated part's own, which its part states again, and a dataset_resubmit parsed entry, genuinely re-resolved from its own posted ParsedPart, carries a real one like any parsed-door part. Also null when this leg's entity was bound to a directional role axis (origin/destination) and no door-supplied role named that axis, since an echo without the axis would resubmit the request with that entity reversed. Also null when one of this leg's own inputs does not fit ParsedPart's own field caps, since a truncated echo would misrepresent what was actually resolved."
           },
           "entity_refs": {
             "items": {
@@ -29141,7 +29455,7 @@
               }
             ],
             "title": "Entry",
-            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, a no_data one carrying its origin and excluded_sources, which the door restates with no read. Posting every part's entry unchanged, in part order, reproduces the response's parts: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
+            "description": "the dataset_resubmit entry that reproduces this part's answer, built from the part's own answer before any same-shape merge: an identity entry for a definite part, carrying the identity it answers (a latest window where its question asked for the latest year), entity groups, operations, assumptions, asked, excluded_sources and the origin it carries, none where it is its own; a candidates entry of its shown readings with their reading_assumptions and asked, and its excluded_sources; for a no_data part a dataset_resubmit identity entry answered, that entry again with the part's origin, so the part stays editable and a click on another part reads it again, from the part memo where it holds it; else a placeholder of its reason or code, its restatement and its warnings, a no_data one carrying its origin and excluded_sources. A no_data placeholder also carries the part's form where the door rebuilds the refusal with no model call: a refusal decided by reads, which the door resolves again from the form, and a unit_not_resolved or role_not_resolved choice, which posts bound_roles, or direction_readings and untold_groups, beside it, so a choice or a source followed on another part leaves this part's choice open. A placeholder without a form comes back as its stub, and so does one whose rebuild no longer holds; a stub part and a rebuilt choice part state entity_refs []. Posting every part's entry unchanged, in part order, reproduces the response's parts, a stub part's outcome payload aside: the same status, spec_id, asked, origin and sources. The entry posts the identity a part's scope entries or whole compiled to, with no scope_entries or whole, so the replayed part states no scope_choices of its own. A client editing a part edits this entry, replacing identity (and entity_groups, scope_entries or whole where the edit sets them), and posts every other part's entry verbatim; the door decides whether the edited part keeps its origin. Every row request in `sources` posts the other parts' entries as given here. Every part the engine builds carries the key; null for a part with no variable_text, an empty query's, and for one whose entry breaks a bound of the door other than its text (more than 67 assumptions, or more candidates than the door takes)"
           },
           "status": {
             "type": "string",
@@ -29364,6 +29678,61 @@
         "title": "GraphVariableDefinition",
         "description": "What a variable measures, part by part.\n\n`constraints` are ordered by property dcid: the code index holds a variable's constraints\nas a mapping with no declared order, and the graph's `constraintProperties` arc has none."
       },
+      "VariableItem": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "the StatVar's dcid"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "the StatVar's name; null where its owner holds none or no table holds it"
+          },
+          "origins": {
+            "items": {
+              "$ref": "#/components/schemas/OriginGroup"
+            },
+            "type": "array",
+            "title": "Origins",
+            "description": "the origin groups serving the StatVar"
+          },
+          "datasets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Datasets",
+            "description": "the Dataset refs holding the StatVar, each a value `dataset` takes"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "the sources listing any of the StatVar's datasets, each a value `source` takes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "label",
+          "origins",
+          "datasets",
+          "sources"
+        ],
+        "title": "GraphVariableItem",
+        "description": "One StatVar Search serves."
+      },
       "VariableSide": {
         "properties": {
           "stat_var": {
@@ -29391,6 +29760,96 @@
         ],
         "title": "VariableSide",
         "description": "One side of a composed unit that counts a variable in place of a unit, such as the\npopulation in a per-capita denominator. `stat_var` is the variable's bare dcid."
+      },
+      "VariablesPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VariableItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "the cursor for the next page; null when this page ends the list"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "whether the walk reached the end of a whole list"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "the list's length; null where the list is partial"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps",
+            "description": "the code of each way the list or its labels fall short"
+          },
+          "built_from": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "origin_catalogue",
+                "coverage_index",
+                "code_index",
+                "graph_release"
+              ]
+            },
+            "type": "object",
+            "title": "Built From",
+            "description": "the build of each table the list read"
+          },
+          "origins_served": {
+            "items": {
+              "$ref": "#/components/schemas/OriginGroup"
+            },
+            "type": "array",
+            "title": "Origins Served",
+            "description": "the origin groups the deployment serves, as the Parquet table names them"
+          },
+          "listing": {
+            "type": "string",
+            "title": "Listing",
+            "description": "the sha256 hex digest of the table this page's rows come from, the digest the Parquet table's `ETag` names for the same build. The cursor is bound to it, so a walk reads one listing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor",
+          "complete",
+          "total",
+          "gaps",
+          "built_from",
+          "origins_served",
+          "listing"
+        ],
+        "title": "GraphVariablesPage",
+        "description": "One page of `GET /api/graph/variables`."
       },
       "VaryingColumnModel": {
         "properties": {
@@ -29426,6 +29885,38 @@
         ],
         "title": "Verb",
         "description": "The closed verb set of nine. No synonym, no free-text escape hatch."
+      },
+      "VersionDefinition": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id",
+            "description": "the id the request named"
+          },
+          "content_version": {
+            "type": "string",
+            "title": "Content Version"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/DefinitionModel",
+            "description": "the definition the version was minted from. Its `spec_id` is the id the version was minted under: the served id when the version was recorded under it, otherwise the requested id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "content_version",
+          "definition"
+        ],
+        "title": "VersionDefinition",
+        "description": "The definition a stored dataset version was minted from."
       },
       "VersionHistoryEntry": {
         "properties": {
@@ -29995,7 +30486,7 @@
               "rolling"
             ],
             "title": "Period Mode",
-            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
+            "description": "whether the span of periods this revision draws stays put when the card is drawn on newer data. A stat card with a change follows its change basis alone: rolling when the basis states a relative period or the card leaves its change out, and fixed otherwise. Any other card is rolling when its window states a relative period or omits a side, when it has no window, when it picks one period from the data (a stat card without a change, an entity-mode bar chart) short of its window's end, or when its last drawn value falls before its window's end, and fixed otherwise. A note and a source card are fixed. Values and the series shown can change inside a fixed span"
           },
           "period_start": {
             "anyOf": [
@@ -30856,7 +31347,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "resolve, node, members, roots, sources, json_schema, schema, or schema_search"
+            "description": "resolve, node, members, roots, variables, sources, json_schema, schema, or schema_search"
           },
           "live": {
             "type": "boolean",

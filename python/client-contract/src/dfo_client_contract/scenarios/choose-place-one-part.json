@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "70c2157aabae56e56077d79891315a0b531c9652",
-    "recorded_at": "2026-12-04T07:52:13Z"
+    "dfo_commit": "46e53e5de7e02004752f3630b42326e715e9668c",
+    "recorded_at": "2026-12-04T13:31:51Z"
   },
   "call": [
     {
@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "5d439083a233461585402e01dafb5d30"
+          "x-dfo-trace-id": "2439661dfc34470ba783b1a4de9315c7"
         },
         "json": {
           "schema_version": 1,
@@ -46,14 +46,14 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "5d439083a233461585402e01dafb5d30",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "2439661dfc34470ba783b1a4de9315c7",
             "warnings": [],
             "timing_ms": {
-              "total": 14,
+              "total": 12,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
+                "extract": 2,
                 "exclusion_read": 0,
                 "sources": 0,
                 "cache_lookup": 0
@@ -72,11 +72,11 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 5,
+                "total": 3,
                 "by_step": {
-                  "recall": 4,
+                  "recall": 3,
                   "phase_resolve_places": 0,
-                  "phase_check_entities": 1
+                  "phase_check_entities": 0
                 }
               },
               "rendered_sentence": "\"Congo\" matches more than one entity: \"Congo [DRC]\" and \"Congo [Republic]\". Be more specific.",
@@ -142,7 +142,39 @@
                 "variable_text": "ODA disbursements",
                 "status": "no_data",
                 "reason": "entity_ambiguous",
-                "operations": []
+                "operations": [],
+                "restatement": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "time_text": "2018",
+                  "sources": [],
+                  "operations": []
+                },
+                "form": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "time_text": "2018",
+                  "sources": [],
+                  "operations": []
+                }
               },
               "status": "no_data",
               "no_data": {
@@ -306,7 +338,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "f51b75c6be8a4627a6b5033593e7bcb9"
+          "x-dfo-trace-id": "35c33a501d1e40c0936d4c0e6529ffda"
         },
         "json": {
           "schema_version": 1,
@@ -315,24 +347,20 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "f51b75c6be8a4627a6b5033593e7bcb9",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "35c33a501d1e40c0936d4c0e6529ffda",
             "warnings": [],
             "timing_ms": {
-              "total": 1819,
+              "total": 5,
               "by_step": {
                 "coverage": 0,
-                "confirm_pins": 1,
-                "interpret_parts": 0,
-                "sources": 52
+                "response_cache_layer2": 2
               }
             },
             "llm_usage": {
               "input_tokens": 0,
               "output_tokens": 0,
-              "cached_tokens": 0,
-              "jev_input_tokens": 8809,
-              "jev_output_tokens": 1772
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -348,35 +376,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 1810,
+                "total": 1870,
                 "by_step": {
                   "recall": 2,
                   "phase_resolve_places": 1,
                   "phase_check_entities": 0,
-                  "shape_arcs": 2,
-                  "shape_probe_coverage": 6,
-                  "shape_probe": 87,
-                  "shape_groups": 127,
+                  "shape_arcs": 1,
+                  "shape_probe_coverage": 10,
+                  "shape_probe": 108,
+                  "shape_groups": 123,
                   "shape_labels": 1,
-                  "shape_admission": 82,
+                  "shape_admission": 2,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 0,
+                  "shape_denominators": 1,
                   "shape_quantity": 1,
-                  "shape_rank": 94,
-                  "shape": 463,
+                  "shape_rank": 101,
+                  "shape": 421,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 138,
-                  "bind": 264,
-                  "phase_bind": 130,
-                  "phase_settle": 9,
-                  "phase_place_bindings": 324,
+                  "jev_bind": 110,
+                  "bind": 273,
+                  "phase_bind": 141,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 289,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 80,
-                  "phase_materialise": 8,
-                  "answer": 46,
-                  "options": 46,
-                  "phase_outcome": 298,
+                  "materialise": 36,
+                  "phase_materialise": 7,
+                  "answer": 22,
+                  "options": 35,
+                  "phase_outcome": 524,
                   "composite_plans": 1
                 }
               },
@@ -520,7 +548,10 @@
                   ],
                   "question": {
                     "members_in_words": false,
-                    "entity_words": {},
+                    "entity_words": {
+                      "country/DEU": "Germany",
+                      "country/COD": "Congo"
+                    },
                     "named_sides": [
                       "origin",
                       "destination"
@@ -1301,7 +1332,7 @@
                       "start_year": 2018,
                       "end_year": 2018
                     },
-                    "capability_version": "cap_1331d31bedfeae92",
+                    "capability_version": "cap_2be596a43fdb9259",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -3689,7 +3720,10 @@
                 ],
                 "question": {
                   "members_in_words": false,
-                  "entity_words": {},
+                  "entity_words": {
+                    "country/DEU": "Germany",
+                    "country/COD": "Congo"
+                  },
                   "named_sides": [
                     "origin",
                     "destination"
@@ -3890,7 +3924,10 @@
                             ],
                             "question": {
                               "members_in_words": false,
-                              "entity_words": {},
+                              "entity_words": {
+                                "country/DEU": "Germany",
+                                "country/COD": "Congo"
+                              },
                               "named_sides": [
                                 "origin",
                                 "destination"
@@ -4148,7 +4185,10 @@
                             ],
                             "question": {
                               "members_in_words": false,
-                              "entity_words": {},
+                              "entity_words": {
+                                "country/DEU": "Germany",
+                                "country/COD": "Congo"
+                              },
                               "named_sides": [
                                 "origin",
                                 "destination"
@@ -4403,7 +4443,10 @@
         "specs": [
           "spec_1f49edc1cb34ebb3ea772ca68f04a34e"
         ],
-        "gaps": []
+        "gaps": [],
+        "chosen": {
+          "changed_parts": []
+        }
       }
     }
   ]

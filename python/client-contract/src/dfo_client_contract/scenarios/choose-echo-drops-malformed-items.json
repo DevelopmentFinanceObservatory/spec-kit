@@ -5,7 +5,7 @@
   "origin": {
     "kind": "synthetic",
     "derived_from": "choose-candidate-echoes-assumptions",
-    "edit": "The definite part loses its entry, its operations hold 42, an operation whose verb is a number and one whose over and target_year are not read, its assumptions gain a string, an assumption whose text is null and one with a number among its refs and an unknown member, and the chosen candidate's reading_assumptions hold 7 and an assumption whose text is null."
+    "edit": "The definite part loses its entry, the candidates part its reading_entries, its operations hold 42, an operation whose verb is a number and one whose over and target_year are not read, its assumptions gain a string, an assumption whose text is null and one with a number among its refs and an unknown member, and the chosen candidate's reading_assumptions hold 7 and an assumption whose text is null."
   },
   "call": [
     {
@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "ba0fa3a3273f464fa3715391caa5f891"
+          "x-dfo-trace-id": "75e626ab967f43bd934796738559b819"
         },
         "json": {
           "schema_version": 1,
@@ -46,17 +46,17 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "ba0fa3a3273f464fa3715391caa5f891",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "75e626ab967f43bd934796738559b819",
             "warnings": [],
             "timing_ms": {
-              "total": 3491,
+              "total": 3279,
               "by_step": {
                 "coverage": 0,
                 "extract": 1,
                 "exclusion_read": 0,
-                "sources": 48,
-                "cache_lookup": 0
+                "sources": 49,
+                "cache_lookup": 1
               }
             },
             "llm_usage": {
@@ -74,33 +74,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 3469,
+                "total": 3258,
                 "by_step": {
-                  "recall": 5,
+                  "recall": 7,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 5,
-                  "shape_probe": 165,
-                  "shape_groups": 14,
+                  "shape_arcs": 3,
+                  "shape_probe": 163,
+                  "shape_groups": 15,
                   "shape_labels": 2,
-                  "shape_admission": 24,
+                  "shape_admission": 43,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 700,
-                  "shape_rank": 29,
-                  "shape": 970,
+                  "shape_quantity": 302,
+                  "shape_rank": 30,
+                  "shape": 580,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 142,
-                  "bind": 5,
-                  "phase_bind": 6,
-                  "phase_settle": 3,
-                  "phase_place_bindings": 170,
+                  "jev_bind": 155,
+                  "bind": 4,
+                  "phase_bind": 7,
+                  "phase_settle": 4,
+                  "phase_place_bindings": 414,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 48,
-                  "phase_materialise": 33,
-                  "answer": 49,
-                  "phase_outcome": 2038
+                  "materialise": 231,
+                  "phase_materialise": 28,
+                  "answer": 42,
+                  "phase_outcome": 1786
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -360,7 +360,9 @@
                       "warnings": [],
                       "question": {
                         "members_in_words": true,
-                        "entity_words": {},
+                        "entity_words": {
+                          "Kenya": "Kenya"
+                        },
                         "named_sides": [],
                         "whole_sides": [],
                         "named_sets": [],
@@ -458,7 +460,9 @@
                       "warnings": [],
                       "question": {
                         "members_in_words": true,
-                        "entity_words": {},
+                        "entity_words": {
+                          "Kenya": "Kenya"
+                        },
                         "named_sides": [],
                         "whole_sides": [],
                         "named_sets": [],
@@ -974,7 +978,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_1331d31bedfeae92",
+                        "capability_version": "cap_2be596a43fdb9259",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2528,7 +2532,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_1331d31bedfeae92",
+                        "capability_version": "cap_2be596a43fdb9259",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2555,171 +2559,6 @@
                   }
                 ],
                 "spec_7923e67e0706d6d9738c78cb374ee8fb": []
-              },
-              "reading_entries": {
-                "spec_10bf62f9687154286b463d206f03a086": {
-                  "entry_kind": "identity",
-                  "variable_text": "mortality",
-                  "identity": {
-                    "identity_version": "spec1",
-                    "shape": {
-                      "kind": "statvar_schema",
-                      "population_type": "MortalityEvent",
-                      "measured_property": "count",
-                      "stat_type": "measuredValue",
-                      "measurement_denominator": {
-                        "ref": "Count_Person"
-                      }
-                    },
-                    "slots": [
-                      {
-                        "property": "causeOfDeath",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      }
-                    ],
-                    "entities": {
-                      "observationAbout": [
-                        "country/KEN"
-                      ]
-                    },
-                    "requested_window": {
-                      "kind": "range",
-                      "start_year": 2013,
-                      "end_year": 2022
-                    }
-                  },
-                  "operations": [],
-                  "assumptions": [],
-                  "asked": {
-                    "measure": [
-                      {
-                        "axis": "populationType",
-                        "value": "MortalityEvent",
-                        "kind": "elected"
-                      },
-                      {
-                        "axis": "measuredProperty",
-                        "value": "count",
-                        "kind": "elected"
-                      }
-                    ],
-                    "window": "named",
-                    "excluded_datasets": [],
-                    "exclusions": [],
-                    "warnings": [],
-                    "question": {
-                      "members_in_words": true,
-                      "entity_words": {},
-                      "named_sides": [],
-                      "whole_sides": [],
-                      "named_sets": [],
-                      "whole_named": []
-                    }
-                  }
-                },
-                "spec_7923e67e0706d6d9738c78cb374ee8fb": {
-                  "entry_kind": "identity",
-                  "variable_text": "mortality",
-                  "identity": {
-                    "identity_version": "spec1",
-                    "shape": {
-                      "kind": "statvar_schema",
-                      "population_type": "MortalityEvent",
-                      "measured_property": "count",
-                      "stat_type": "measuredValue"
-                    },
-                    "slots": [
-                      {
-                        "property": "age",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "ageGroupClassification",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "causeOfDeath",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "ethnicity",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "gender",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "incidentType",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "race",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "residentStatus",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      }
-                    ],
-                    "entities": {
-                      "observationAbout": [
-                        "country/KEN"
-                      ]
-                    },
-                    "requested_window": {
-                      "kind": "range",
-                      "start_year": 2013,
-                      "end_year": 2022
-                    }
-                  },
-                  "operations": [],
-                  "assumptions": [],
-                  "asked": {
-                    "measure": [
-                      {
-                        "axis": "populationType",
-                        "value": "MortalityEvent",
-                        "kind": "elected"
-                      },
-                      {
-                        "axis": "measuredProperty",
-                        "value": "count",
-                        "kind": "elected"
-                      }
-                    ],
-                    "window": "named",
-                    "excluded_datasets": [],
-                    "exclusions": [],
-                    "warnings": [],
-                    "question": {
-                      "members_in_words": true,
-                      "entity_words": {},
-                      "named_sides": [],
-                      "whole_sides": [],
-                      "named_sets": [],
-                      "whole_named": []
-                    }
-                  }
-                }
               }
             },
             {
@@ -2737,35 +2576,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 3446,
+                "total": 2845,
                 "by_step": {
-                  "recall": 11,
+                  "recall": 6,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 2,
-                  "shape_probe": 98,
-                  "shape_groups": 106,
+                  "shape_probe_coverage": 11,
+                  "shape_probe": 93,
+                  "shape_groups": 117,
                   "shape_labels": 0,
-                  "shape_admission": 2,
+                  "shape_admission": 3,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 77,
-                  "shape_rank": 507,
-                  "shape": 799,
+                  "shape_quantity": 68,
+                  "shape_rank": 116,
+                  "shape": 412,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 140,
+                  "jev_bind": 145,
                   "bind": 16,
-                  "phase_bind": 113,
-                  "phase_settle": 11,
-                  "phase_place_bindings": 1096,
+                  "phase_bind": 114,
+                  "phase_settle": 8,
+                  "phase_place_bindings": 1287,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 299,
-                  "phase_materialise": 6,
-                  "answer": 146,
-                  "options": 59,
-                  "phase_outcome": 749,
+                  "materialise": 567,
+                  "phase_materialise": 7,
+                  "answer": 22,
+                  "options": 22,
+                  "phase_outcome": 238,
                   "composite_plans": 1
                 }
               },
@@ -3672,7 +3511,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_1331d31bedfeae92",
+                    "capability_version": "cap_2be596a43fdb9259",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -6019,7 +5858,9 @@
                 ],
                 "question": {
                   "members_in_words": true,
-                  "entity_words": {},
+                  "entity_words": {
+                    "Kenya": "Kenya"
+                  },
                   "named_sides": [
                     "destination"
                   ],
@@ -6113,7 +5954,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -6211,7 +6054,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -6420,7 +6265,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -6564,7 +6411,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -6662,7 +6511,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -6878,7 +6729,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -6995,7 +6848,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -7093,7 +6948,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -7302,7 +7159,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -7409,7 +7268,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -7507,7 +7368,9 @@
                               "warnings": [],
                               "question": {
                                 "members_in_words": true,
-                                "entity_words": {},
+                                "entity_words": {
+                                  "Kenya": "Kenya"
+                                },
                                 "named_sides": [],
                                 "whole_sides": [],
                                 "named_sets": [],
@@ -7723,7 +7586,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -8394,7 +8259,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "4cd0756aad604686b0c4cf366a4124f4"
+          "x-dfo-trace-id": "49d4bfc7d47045739bbaacee4f7c217b"
         },
         "json": {
           "schema_version": 1,
@@ -8403,14 +8268,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "4cd0756aad604686b0c4cf366a4124f4",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "49d4bfc7d47045739bbaacee4f7c217b",
             "warnings": [],
             "timing_ms": {
-              "total": 497,
+              "total": 224,
               "by_step": {
                 "coverage": 0,
-                "sources": 82
+                "sources": 58
               }
             },
             "timed_out": false
@@ -8421,9 +8286,9 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 245,
+                "total": 140,
                 "by_step": {
-                  "validate": 0,
+                  "validate": 1,
                   "phase_validate": 0,
                   "walk": 0,
                   "reread_arcs": 0,
@@ -8432,27 +8297,27 @@
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 13,
+                  "shape": 15,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 147,
+                  "materialise": 115,
                   "phase_materialise": 0,
-                  "ground_related": 2,
+                  "ground_related": 1,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 3,
-                  "ground_gates": 1,
-                  "phase_ground_build": 3,
+                  "answer": 2,
+                  "ground_gates": 0,
+                  "phase_ground_build": 4,
                   "finalize_preview": 0,
                   "options": 0,
-                  "finalize_related": 75,
+                  "finalize_related": 1,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 1,
-                  "phase_finalize": 0,
+                  "finalize_relaunch": 0,
+                  "phase_finalize": 1,
                   "served_entry": 0
                 }
               },
@@ -8461,8 +8326,9 @@
               "departures": [
                 {
                   "code": "closest_match",
+                  "asked": "mortality",
                   "shown": "deaths rate",
-                  "text": "This shows deaths rate, the closest measure the data holds."
+                  "text": "You asked for mortality. This shows deaths rate, the closest measure the data holds."
                 }
               ],
               "assumptions": [],
@@ -8506,18 +8372,28 @@
                     {
                       "axis": "populationType",
                       "value": "MortalityEvent",
-                      "kind": "named"
+                      "kind": "elected"
                     },
                     {
                       "axis": "measuredProperty",
                       "value": "count",
-                      "kind": "named"
+                      "kind": "elected"
                     }
                   ],
                   "window": "named",
                   "excluded_datasets": [],
                   "exclusions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "question": {
+                    "members_in_words": true,
+                    "entity_words": {
+                      "Kenya": "Kenya"
+                    },
+                    "named_sides": [],
+                    "whole_sides": [],
+                    "named_sets": [],
+                    "whole_named": []
+                  }
                 }
               },
               "status": "definite",
@@ -9018,7 +8894,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_1331d31bedfeae92"
+                    "capability_version": "cap_2be596a43fdb9259"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -9069,18 +8945,28 @@
                   {
                     "axis": "populationType",
                     "value": "MortalityEvent",
-                    "kind": "named"
+                    "kind": "elected"
                   },
                   {
                     "axis": "measuredProperty",
                     "value": "count",
-                    "kind": "named"
+                    "kind": "elected"
                   }
                 ],
                 "window": "named",
                 "excluded_datasets": [],
                 "exclusions": [],
-                "warnings": []
+                "warnings": [],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {
+                    "Kenya": "Kenya"
+                  },
+                  "named_sides": [],
+                  "whole_sides": [],
+                  "named_sets": [],
+                  "whole_named": []
+                }
               },
               "sources": [
                 {
@@ -9108,41 +8994,12 @@
                 }
               ],
               "timing_ms": {
-                "total": 439,
+                "total": 22,
                 "by_step": {
-                  "validate": 0,
-                  "phase_validate": 0,
-                  "walk": 28,
-                  "reread_arcs": 0,
-                  "phase_reread_arcs": 0,
-                  "detect_edits": 0,
-                  "phase_detect_edits": 0,
-                  "resolve_survivors": 0,
-                  "phase_resolve_survivors": 0,
-                  "shape": 1,
-                  "phase_build_shape": 0,
-                  "bind": 0,
-                  "phase_build_bindings": 0,
-                  "where_places": 101,
-                  "phase_where_places": 0,
-                  "materialise": 23,
-                  "phase_materialise": 0,
-                  "ground_related": 12,
-                  "ground_units": 0,
-                  "ground_facets": 0,
-                  "ground_convert": 0,
-                  "answer": 185,
-                  "ground_gates": 3,
-                  "phase_ground_build": 76,
-                  "finalize_preview": 0,
-                  "options": 3,
-                  "finalize_related": 0,
-                  "finalize_wholes": 0,
-                  "finalize_relaunch": 0,
-                  "phase_finalize": 0,
+                  "response_cache_part_memo": 0,
                   "served_entry": 0,
                   "as_composite": 0,
-                  "composite_plans": 7
+                  "composite_plans": 22
                 }
               },
               "entity_refs": [],
@@ -9300,7 +9157,9 @@
                   ],
                   "question": {
                     "members_in_words": true,
-                    "entity_words": {},
+                    "entity_words": {
+                      "Kenya": "Kenya"
+                    },
                     "named_sides": [
                       "destination"
                     ],
@@ -10152,7 +10011,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_1331d31bedfeae92"
+                    "capability_version": "cap_2be596a43fdb9259"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -12331,7 +12190,9 @@
                 ],
                 "question": {
                   "members_in_words": true,
-                  "entity_words": {},
+                  "entity_words": {
+                    "Kenya": "Kenya"
+                  },
                   "named_sides": [
                     "destination"
                   ],
@@ -12408,18 +12269,28 @@
                             {
                               "axis": "populationType",
                               "value": "MortalityEvent",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "count",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",
                           "excluded_datasets": [],
                           "exclusions": [],
-                          "warnings": []
+                          "warnings": [],
+                          "question": {
+                            "members_in_words": true,
+                            "entity_words": {
+                              "Kenya": "Kenya"
+                            },
+                            "named_sides": [],
+                            "whole_sides": [],
+                            "named_sets": [],
+                            "whole_named": []
+                          }
                         }
                       },
                       {
@@ -12620,7 +12491,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -12746,18 +12619,28 @@
                             {
                               "axis": "populationType",
                               "value": "MortalityEvent",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "count",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",
                           "excluded_datasets": [],
                           "exclusions": [],
-                          "warnings": []
+                          "warnings": [],
+                          "question": {
+                            "members_in_words": true,
+                            "entity_words": {
+                              "Kenya": "Kenya"
+                            },
+                            "named_sides": [],
+                            "whole_sides": [],
+                            "named_sets": [],
+                            "whole_named": []
+                          }
                         }
                       },
                       {
@@ -12965,7 +12848,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -13064,18 +12949,28 @@
                             {
                               "axis": "populationType",
                               "value": "MortalityEvent",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "count",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",
                           "excluded_datasets": [],
                           "exclusions": [],
-                          "warnings": []
+                          "warnings": [],
+                          "question": {
+                            "members_in_words": true,
+                            "entity_words": {
+                              "Kenya": "Kenya"
+                            },
+                            "named_sides": [],
+                            "whole_sides": [],
+                            "named_sets": [],
+                            "whole_named": []
+                          }
                         }
                       },
                       {
@@ -13276,7 +13171,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -13365,18 +13262,28 @@
                             {
                               "axis": "populationType",
                               "value": "MortalityEvent",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "count",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",
                           "excluded_datasets": [],
                           "exclusions": [],
-                          "warnings": []
+                          "warnings": [],
+                          "question": {
+                            "members_in_words": true,
+                            "entity_words": {
+                              "Kenya": "Kenya"
+                            },
+                            "named_sides": [],
+                            "whole_sides": [],
+                            "named_sets": [],
+                            "whole_named": []
+                          }
                         }
                       },
                       {
@@ -13584,7 +13491,9 @@
                             ],
                             "question": {
                               "members_in_words": true,
-                              "entity_words": {},
+                              "entity_words": {
+                                "Kenya": "Kenya"
+                              },
                               "named_sides": [
                                 "destination"
                               ],
@@ -13622,7 +13531,7 @@
               ]
             }
           ],
-          "rendered_sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
+          "rendered_sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. You asked for mortality. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
           "sentence_plan": [
             {
               "kind": "slot",
@@ -13757,7 +13666,7 @@
             },
             {
               "kind": "text",
-              "text": "This shows deaths rate, the closest measure the data holds.",
+              "text": "You asked for mortality. This shows deaths rate, the closest measure the data holds.",
               "segment": "departure",
               "entity_refs": [],
               "states": [],
@@ -14036,13 +13945,16 @@
       "answer": {
         "kind": "resolution",
         "status": "definite",
-        "sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
+        "sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. You asked for mortality. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
         "complete": true,
         "specs": [
           "spec_10bf62f9687154286b463d206f03a086",
           "spec_d128bf4fdab3a45191ee3727f431cdda"
         ],
-        "gaps": []
+        "gaps": [],
+        "chosen": {
+          "changed_parts": []
+        }
       }
     }
   ]

@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "70c2157aabae56e56077d79891315a0b531c9652",
-    "recorded_at": "2026-12-04T07:52:11Z"
+    "dfo_commit": "46e53e5de7e02004752f3630b42326e715e9668c",
+    "recorded_at": "2026-12-04T13:31:51Z"
   },
   "call": [
     {
@@ -31,7 +31,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "3dc5004ac0734645a4a7c83a800287b2"
+          "x-dfo-trace-id": "b257ea872f65435d8e91960ffc8c1d0d"
         },
         "json": {
           "schema_version": 1,
@@ -39,28 +39,23 @@
             "entry_path": "raw_text",
             "raw_query": "aid from Congo to Congo",
             "normalized_query": "aid from Congo to Congo",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "3dc5004ac0734645a4a7c83a800287b2",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "b257ea872f65435d8e91960ffc8c1d0d",
             "warnings": [],
             "timing_ms": {
-              "total": 1145,
+              "total": 1,
               "by_step": {
                 "coverage": 0,
-                "extract": 958,
-                "exclusion_read": 599,
-                "sources": 0,
-                "cache_lookup": 0
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2939,
-              "output_tokens": 180,
-              "cached_tokens": 976,
-              "jev_input_tokens": 769,
-              "jev_output_tokens": 113
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -70,9 +65,9 @@
               "variable_text": "aid",
               "warnings": [],
               "timing_ms": {
-                "total": 178,
+                "total": 203,
                 "by_step": {
-                  "recall": 178,
+                  "recall": 203,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -153,7 +148,37 @@
                 "variable_text": "aid",
                 "status": "no_data",
                 "reason": "entity_ambiguous",
-                "operations": []
+                "operations": [],
+                "restatement": {
+                  "variable_text": "aid",
+                  "entities": [
+                    {
+                      "text": "Congo",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                },
+                "form": {
+                  "variable_text": "aid",
+                  "entities": [
+                    {
+                      "text": "Congo",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                }
               },
               "status": "no_data",
               "no_data": {

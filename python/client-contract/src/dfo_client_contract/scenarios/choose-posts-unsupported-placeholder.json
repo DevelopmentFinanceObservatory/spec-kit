@@ -5,7 +5,7 @@
   "origin": {
     "kind": "synthetic",
     "derived_from": "choose-option-beside-definite",
-    "edit": "Part 0 becomes an unsupported part with code scope_too_broad, no entry and no restatement."
+    "edit": "Part 0 becomes an unsupported part with code scope_too_broad, no entry and no restatement, in the search's answer and in the choice's."
   },
   "call": [
     {
@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "772bcbdeb30545abae7276798667dc15"
+          "x-dfo-trace-id": "487a572203f24e598ac2375703e2cbe9"
         },
         "json": {
           "schema_version": 1,
@@ -43,28 +43,23 @@
             "entry_path": "raw_text",
             "raw_query": "GDP of the G20 in 2015, and Germany India ODA",
             "normalized_query": "GDP of the G20 in 2015, and Germany India ODA",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "772bcbdeb30545abae7276798667dc15",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "487a572203f24e598ac2375703e2cbe9",
             "warnings": [],
             "timing_ms": {
-              "total": 4161,
+              "total": 6,
               "by_step": {
                 "coverage": 0,
-                "extract": 1128,
-                "exclusion_read": 549,
-                "sources": 1,
-                "cache_lookup": 1
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2965,
-              "output_tokens": 283,
-              "cached_tokens": 0,
-              "jev_input_tokens": 27396,
-              "jev_output_tokens": 5447
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -74,35 +69,35 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 2741,
+                "total": 2134,
                 "by_step": {
-                  "recall": 351,
-                  "phase_resolve_places": 1,
+                  "recall": 9,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 15,
+                  "shape_arcs": 2,
                   "shape_probe": 0,
-                  "shape_groups": 128,
-                  "shape_labels": 18,
-                  "shape_admission": 10,
-                  "phase_derive_shapes": 1,
-                  "shape_denominators": 0,
-                  "shape_quantity": 76,
+                  "shape_groups": 104,
+                  "shape_labels": 26,
+                  "shape_admission": 5,
+                  "phase_derive_shapes": 0,
+                  "shape_denominators": 1,
+                  "shape_quantity": 80,
                   "shape_rank": 8,
-                  "shape_availability": 237,
-                  "shape": 1131,
+                  "shape_availability": 206,
+                  "shape": 940,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 147,
-                  "bind": 3,
-                  "phase_bind": 35,
-                  "phase_settle": 17,
-                  "phase_place_bindings": 42,
+                  "jev_bind": 238,
+                  "bind": 15,
+                  "phase_bind": 14,
+                  "phase_settle": 12,
+                  "phase_place_bindings": 38,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 247,
-                  "phase_materialise": 21,
-                  "answer": 356,
-                  "options": 234,
-                  "phase_outcome": 155
+                  "materialise": 206,
+                  "phase_materialise": 26,
+                  "answer": 280,
+                  "options": 191,
+                  "phase_outcome": 165
                 }
               },
               "entity_refs": [
@@ -167,7 +162,10 @@
                 "question": {
                   "members_in_words": true,
                   "entity_words": {
-                    "G20": "G20"
+                    "Group of Twenty": "G20",
+                    "G20": "G20",
+                    "Germany": "Germany",
+                    "India": "India"
                   },
                   "named_sides": [],
                   "whole_sides": [],
@@ -175,7 +173,7 @@
                     {
                       "role": "observationAbout",
                       "group": {
-                        "label": "G20",
+                        "label": "Group of Twenty",
                         "group_id": "groups/G20"
                       },
                       "members": [
@@ -231,27 +229,27 @@
                 }
               ],
               "timing_ms": {
-                "total": 1665,
+                "total": 1425,
                 "by_step": {
-                  "recall": 311,
+                  "recall": 746,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 4,
-                  "shape_probe_coverage": 207,
-                  "shape_probe": 324,
-                  "shape_groups": 136,
+                  "shape_arcs": 1,
+                  "shape_probe_coverage": 9,
+                  "shape_probe": 91,
+                  "shape_groups": 194,
                   "shape_labels": 0,
-                  "shape_admission": 3,
-                  "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 78,
+                  "shape_admission": 1,
+                  "phase_derive_shapes": 1,
+                  "shape_denominators": 0,
+                  "shape_quantity": 57,
                   "shape_rank": 3,
-                  "shape": 1108,
+                  "shape": 438,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 110,
-                  "bind": 98,
-                  "phase_bind": 9,
-                  "phase_settle": 18,
+                  "jev_bind": 111,
+                  "bind": 91,
+                  "phase_bind": 7,
+                  "phase_settle": 20,
                   "phase_place_bindings": 11
                 }
               },
@@ -281,6 +279,38 @@
                     "severity": "info",
                     "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match."
                   }
+                ],
+                "form": {
+                  "variable_text": "official development assistance",
+                  "entities": [
+                    {
+                      "text": "Germany"
+                    },
+                    {
+                      "text": "India"
+                    }
+                  ],
+                  "time_text": "2015",
+                  "sources": [],
+                  "operations": []
+                },
+                "direction_readings": [
+                  {
+                    "Germany": "origin",
+                    "India": "destination"
+                  },
+                  {
+                    "Germany": "destination",
+                    "India": "origin"
+                  }
+                ],
+                "untold_groups": [
+                  [
+                    "Germany"
+                  ],
+                  [
+                    "India"
+                  ]
                 ]
               },
               "status": "no_data",
@@ -357,7 +387,7 @@
               }
             }
           ],
-          "rendered_sentence": "Answered 1 of 2 parts. GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
+          "rendered_sentence": "Answered 1 of 2 parts. GDP in the 19 Group of Twenty members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
           "sentence_plan": [
             {
               "kind": "text",
@@ -441,7 +471,7 @@
             },
             {
               "kind": "slot",
-              "text": "the 19 G20 members",
+              "text": "the 19 Group of Twenty members",
               "axis": "where",
               "segment": "heading",
               "binding_ref": "where:",
@@ -605,7 +635,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "4307eb37325c43709d54d4da50572710"
+          "x-dfo-trace-id": "d1f3b2a1f2a640b3a17e68f94fd12847"
         },
         "json": {
           "schema_version": 1,
@@ -614,17 +644,17 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "4307eb37325c43709d54d4da50572710",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "d1f3b2a1f2a640b3a17e68f94fd12847",
             "warnings": [],
             "timing_ms": {
-              "total": 2386,
+              "total": 1836,
               "by_step": {
                 "coverage": 0,
                 "confirm_pins": 0,
                 "interpret_parts": 0,
-                "resolve_entities": 172,
-                "sources": 63
+                "resolve_entities": 2,
+                "sources": 50
               }
             },
             "llm_usage": {
@@ -642,42 +672,64 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 2359,
+                "total": 2134,
                 "by_step": {
-                  "validate": 1,
-                  "phase_validate": 0,
-                  "walk": 0,
-                  "reread_arcs": 0,
-                  "phase_reread_arcs": 0,
-                  "detect_edits": 0,
-                  "phase_detect_edits": 0,
-                  "resolve_survivors": 0,
-                  "phase_resolve_survivors": 0,
-                  "shape": 1119,
-                  "phase_build_shape": 0,
-                  "bind": 0,
-                  "phase_build_bindings": 0,
-                  "where_places": 412,
-                  "phase_where_places": 0,
-                  "materialise": 229,
-                  "phase_materialise": 0,
-                  "ground_related": 1,
-                  "ground_units": 0,
-                  "ground_facets": 10,
-                  "ground_convert": 0,
-                  "answer": 161,
-                  "ground_gates": 212,
-                  "phase_ground_build": 39,
-                  "finalize_preview": 0,
-                  "options": 173,
-                  "finalize_related": 1,
-                  "finalize_wholes": 0,
-                  "finalize_relaunch": 0,
-                  "phase_finalize": 1,
-                  "served_entry": 0
+                  "recall": 9,
+                  "phase_resolve_places": 0,
+                  "phase_check_entities": 0,
+                  "shape_arcs": 2,
+                  "shape_probe": 0,
+                  "shape_groups": 104,
+                  "shape_labels": 26,
+                  "shape_admission": 5,
+                  "phase_derive_shapes": 0,
+                  "shape_denominators": 1,
+                  "shape_quantity": 80,
+                  "shape_rank": 8,
+                  "shape_availability": 206,
+                  "shape": 940,
+                  "phase_prune_and_rank": 0,
+                  "jev_bind": 238,
+                  "bind": 15,
+                  "phase_bind": 14,
+                  "phase_settle": 12,
+                  "phase_place_bindings": 38,
+                  "phase_facet_requests": 0,
+                  "phase_unit_hold_shape": 0,
+                  "materialise": 206,
+                  "phase_materialise": 26,
+                  "answer": 280,
+                  "options": 191,
+                  "phase_outcome": 165
                 }
               },
-              "entity_refs": [],
+              "entity_refs": [
+                {
+                  "text": "G20",
+                  "refs": [
+                    "groups/G20",
+                    "country/ARG",
+                    "country/AUS",
+                    "country/BRA",
+                    "country/CAN",
+                    "country/CHN",
+                    "country/DEU",
+                    "country/FRA",
+                    "country/GBR",
+                    "country/IDN",
+                    "country/IND",
+                    "country/ITA",
+                    "country/JPN",
+                    "country/KOR",
+                    "country/MEX",
+                    "country/RUS",
+                    "country/SAU",
+                    "country/TUR",
+                    "country/USA",
+                    "country/ZAF"
+                  ]
+                }
+              ],
               "operations": [],
               "departures": [
                 {
@@ -687,1738 +739,7 @@
                   "text": "You asked for G20. This shows its members, each on its own."
                 }
               ],
-              "assumptions": [],
-              "entry": {
-                "entry_kind": "identity",
-                "variable_text": "GDP",
-                "identity": {
-                  "identity_version": "spec1",
-                  "shape": {
-                    "kind": "statvar_schema",
-                    "population_type": "EconomicActivity",
-                    "measured_property": "amount",
-                    "stat_type": "measuredValue",
-                    "measurement_qualifier": "Nominal"
-                  },
-                  "slots": [
-                    {
-                      "property": "activitySource",
-                      "binding": {
-                        "state": "value",
-                        "ref": "GrossDomesticProduction"
-                      }
-                    },
-                    {
-                      "property": "economicSector",
-                      "binding": {
-                        "state": "unbound"
-                      }
-                    },
-                    {
-                      "property": "naics",
-                      "binding": {
-                        "state": "unbound"
-                      }
-                    },
-                    {
-                      "property": "schoolGradeLevel",
-                      "binding": {
-                        "state": "unbound"
-                      }
-                    }
-                  ],
-                  "entities": {
-                    "observationAbout": [
-                      "country/ARG",
-                      "country/AUS",
-                      "country/BRA",
-                      "country/CAN",
-                      "country/CHN",
-                      "country/DEU",
-                      "country/FRA",
-                      "country/GBR",
-                      "country/IDN",
-                      "country/IND",
-                      "country/ITA",
-                      "country/JPN",
-                      "country/KOR",
-                      "country/MEX",
-                      "country/RUS",
-                      "country/SAU",
-                      "country/TUR",
-                      "country/USA",
-                      "country/ZAF"
-                    ]
-                  },
-                  "requested_window": {
-                    "kind": "range",
-                    "start_year": 2015,
-                    "end_year": 2015
-                  },
-                  "facets": {
-                    "unit": {
-                      "state": "value",
-                      "ref": "USDollar"
-                    }
-                  }
-                },
-                "entity_groups": {
-                  "observationAbout": {
-                    "label": "G20",
-                    "group_id": "groups/G20"
-                  }
-                },
-                "operations": [],
-                "assumptions": [],
-                "asked": {
-                  "measure": [
-                    {
-                      "axis": "populationType",
-                      "value": "EconomicActivity",
-                      "kind": "elected"
-                    },
-                    {
-                      "axis": "measuredProperty",
-                      "value": "amount",
-                      "kind": "elected"
-                    },
-                    {
-                      "axis": "measurementQualifier",
-                      "value": "Nominal",
-                      "kind": "elected"
-                    }
-                  ],
-                  "window": "named",
-                  "excluded_datasets": [],
-                  "exclusions": [],
-                  "warnings": [],
-                  "question": {
-                    "members_in_words": true,
-                    "entity_words": {
-                      "G20": "G20"
-                    },
-                    "named_sides": [],
-                    "whole_sides": [],
-                    "named_sets": [
-                      {
-                        "role": "observationAbout",
-                        "group": {
-                          "label": "Group of Twenty",
-                          "group_id": "groups/G20"
-                        },
-                        "members": [
-                          "country/ARG",
-                          "country/AUS",
-                          "country/BRA",
-                          "country/CAN",
-                          "country/CHN",
-                          "country/DEU",
-                          "country/FRA",
-                          "country/GBR",
-                          "country/IDN",
-                          "country/IND",
-                          "country/ITA",
-                          "country/JPN",
-                          "country/KOR",
-                          "country/MEX",
-                          "country/RUS",
-                          "country/SAU",
-                          "country/TUR",
-                          "country/USA",
-                          "country/ZAF"
-                        ],
-                        "named_alone": []
-                      }
-                    ],
-                    "whole_named": []
-                  }
-                }
-              },
-              "status": "definite",
-              "spec": {
-                "spec_id": "spec_66fdfe785d6a2bc455d49daaf76d6f89",
-                "definition": {
-                  "schema_version": 1,
-                  "spec_id": "spec_66fdfe785d6a2bc455d49daaf76d6f89",
-                  "identity": {
-                    "identity_version": "spec1",
-                    "shape": {
-                      "kind": "statvar_schema",
-                      "population_type": "EconomicActivity",
-                      "measured_property": "amount",
-                      "stat_type": "measuredValue",
-                      "measurement_qualifier": "Nominal"
-                    },
-                    "slots": [
-                      {
-                        "property": "activitySource",
-                        "binding": {
-                          "state": "value",
-                          "ref": "GrossDomesticProduction"
-                        }
-                      },
-                      {
-                        "property": "economicSector",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "naics",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      },
-                      {
-                        "property": "schoolGradeLevel",
-                        "binding": {
-                          "state": "unbound"
-                        }
-                      }
-                    ],
-                    "entities": {
-                      "observationAbout": [
-                        "country/ARG",
-                        "country/AUS",
-                        "country/BRA",
-                        "country/CAN",
-                        "country/CHN",
-                        "country/DEU",
-                        "country/FRA",
-                        "country/GBR",
-                        "country/IDN",
-                        "country/IND",
-                        "country/ITA",
-                        "country/JPN",
-                        "country/KOR",
-                        "country/MEX",
-                        "country/RUS",
-                        "country/SAU",
-                        "country/TUR",
-                        "country/USA",
-                        "country/ZAF"
-                      ]
-                    },
-                    "requested_window": {
-                      "kind": "range",
-                      "start_year": 2015,
-                      "end_year": 2015
-                    },
-                    "facets": {
-                      "unit": {
-                        "state": "value",
-                        "ref": "USDollar"
-                      }
-                    }
-                  }
-                },
-                "resolved": {
-                  "shape": {
-                    "shape_id": "economicactivity_amount_measuredvalue_nominal",
-                    "label": "Nominal gross domestic product",
-                    "population_type": {
-                      "ref": "EconomicActivity",
-                      "label": "EconomicActivity"
-                    },
-                    "measured_property": {
-                      "ref": "amount",
-                      "label": "amount"
-                    },
-                    "stat_type": {
-                      "ref": "measuredValue",
-                      "label": "measuredValue"
-                    },
-                    "measurement_qualifier": {
-                      "ref": "Nominal",
-                      "label": "Nominal"
-                    },
-                    "measurement_denominator_unresolved": false,
-                    "slot_keys": [
-                      {
-                        "axis": "how",
-                        "property": {
-                          "ref": "activitySource",
-                          "label": "activitySource"
-                        },
-                        "label": "activity source"
-                      },
-                      {
-                        "axis": "how",
-                        "property": {
-                          "ref": "economicSector",
-                          "label": "economicSector"
-                        },
-                        "label": "economic sector"
-                      },
-                      {
-                        "axis": "how",
-                        "property": {
-                          "ref": "naics",
-                          "label": "naics"
-                        },
-                        "label": "naics"
-                      },
-                      {
-                        "axis": "how",
-                        "property": {
-                          "ref": "schoolGradeLevel",
-                          "label": "schoolGradeLevel"
-                        },
-                        "label": "school grade level"
-                      },
-                      {
-                        "axis": "where",
-                        "label": "place"
-                      },
-                      {
-                        "axis": "when",
-                        "label": "time window"
-                      },
-                      {
-                        "axis": "source",
-                        "label": "data source"
-                      }
-                    ],
-                    "member_count": 65,
-                    "member_digest": "73519eeb75639bdae33042fc844830cd46becc08e4f9122dfcd0886e9875f657",
-                    "refine_supported": true,
-                    "data_commons": [
-                      {
-                        "id": "base",
-                        "label": "Data Commons by Google"
-                      }
-                    ]
-                  },
-                  "slots": [
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "activitySource",
-                          "label": "activitySource"
-                        },
-                        "label": "activity source"
-                      },
-                      "binding": {
-                        "kind": "value",
-                        "value": {
-                          "ref": {
-                            "ref": "GrossDomesticProduction",
-                            "label": "GrossDomesticProduction"
-                          },
-                          "value_kind": "enum_value"
-                        }
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "economicSector",
-                          "label": "economicSector"
-                        },
-                        "label": "economic sector"
-                      },
-                      "binding": {
-                        "kind": "unbound"
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "naics",
-                          "label": "naics"
-                        },
-                        "label": "naics"
-                      },
-                      "binding": {
-                        "kind": "unbound"
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "schoolGradeLevel",
-                          "label": "schoolGradeLevel"
-                        },
-                        "label": "school grade level"
-                      },
-                      "binding": {
-                        "kind": "unbound"
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "where",
-                        "label": "place"
-                      },
-                      "binding": {
-                        "kind": "set",
-                        "values": [
-                          {
-                            "ref": {
-                              "ref": "country/ARG",
-                              "label": "Argentina"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/AUS",
-                              "label": "Australia"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/BRA",
-                              "label": "Brazil"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/CAN",
-                              "label": "Canada"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/CHN",
-                              "label": "People's Republic of China"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/DEU",
-                              "label": "Germany"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/FRA",
-                              "label": "France"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/GBR",
-                              "label": "United Kingdom"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/IDN",
-                              "label": "Indonesia"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/IND",
-                              "label": "India"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/ITA",
-                              "label": "Italy"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/JPN",
-                              "label": "Japan"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/KOR",
-                              "label": "South Korea"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/MEX",
-                              "label": "Mexico"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/RUS",
-                              "label": "Russia"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/SAU",
-                              "label": "Saudi Arabia"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/TUR",
-                              "label": "Turkey"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/USA",
-                              "label": "United States of America"
-                            },
-                            "value_kind": "entity"
-                          },
-                          {
-                            "ref": {
-                              "ref": "country/ZAF",
-                              "label": "South Africa"
-                            },
-                            "value_kind": "entity"
-                          }
-                        ]
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "when",
-                        "label": "time window"
-                      },
-                      "binding": {
-                        "kind": "value",
-                        "value": {
-                          "value_kind": "time_window",
-                          "time_window": {
-                            "start_year": 2015,
-                            "end_year": 2015
-                          }
-                        }
-                      },
-                      "summable": false
-                    },
-                    {
-                      "key": {
-                        "axis": "source",
-                        "label": "data source"
-                      },
-                      "binding": {
-                        "kind": "unbound"
-                      },
-                      "summable": false
-                    }
-                  ],
-                  "inapplicable_slots": [
-                    "economicSector",
-                    "naics",
-                    "schoolGradeLevel"
-                  ],
-                  "unresolved_slots": [],
-                  "stat_vars": {
-                    "member_count": 1,
-                    "member_count_exact": true,
-                    "served_count": 1,
-                    "data_date_range": {
-                      "start": "2015",
-                      "end": "2015"
-                    }
-                  },
-                  "entities": [
-                    {
-                      "ref": "country/ARG",
-                      "label": "Argentina",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/AUS",
-                      "label": "Australia",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/BRA",
-                      "label": "Brazil",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/CAN",
-                      "label": "Canada",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/CHN",
-                      "label": "People's Republic of China",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/DEU",
-                      "label": "Germany",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/FRA",
-                      "label": "France",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/GBR",
-                      "label": "United Kingdom",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/IDN",
-                      "label": "Indonesia",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/IND",
-                      "label": "India",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/ITA",
-                      "label": "Italy",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/JPN",
-                      "label": "Japan",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/KOR",
-                      "label": "South Korea",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/MEX",
-                      "label": "Mexico",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/RUS",
-                      "label": "Russia",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/SAU",
-                      "label": "Saudi Arabia",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/TUR",
-                      "label": "Turkey",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/USA",
-                      "label": "United States of America",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    },
-                    {
-                      "ref": "country/ZAF",
-                      "label": "South Africa",
-                      "entity_type": "Country",
-                      "role": "observationAbout"
-                    }
-                  ],
-                  "entity_groups": {
-                    "observationAbout": {
-                      "label": "G20",
-                      "group_id": "groups/G20"
-                    }
-                  },
-                  "coverage": {
-                    "kind": "exact",
-                    "has_data": true,
-                    "observation_count": 19,
-                    "evidence": "facet_metadata",
-                    "dimensions": [
-                      {
-                        "label": "countries",
-                        "count": 19
-                      },
-                      {
-                        "label": "observations",
-                        "count": 1
-                      },
-                      {
-                        "label": "variables",
-                        "count": 1
-                      }
-                    ],
-                    "window": {
-                      "start_year": 2015,
-                      "end_year": 2015
-                    }
-                  },
-                  "download": {
-                    "rows": 19,
-                    "rows_exact": true,
-                    "series": 19,
-                    "window": {
-                      "start_year": 2015,
-                      "end_year": 2015
-                    },
-                    "licence": {
-                      "label": "Creative Commons Attribution License"
-                    }
-                  },
-                  "facets": {
-                    "provenance": {
-                      "basis": "fallback",
-                      "ref": "dc/base/WorldDevelopmentIndicators",
-                      "label": "World Development Indicators",
-                      "source": {
-                        "ref": "dc/s/WorldBank",
-                        "label": "World Bank"
-                      },
-                      "data_commons": {
-                        "id": "base",
-                        "label": "Data Commons by Google"
-                      },
-                      "documentation": "/api/graph/documentation/dc/base/WorldDevelopmentIndicators"
-                    },
-                    "unit": {
-                      "basis": "bound",
-                      "ref": "USDollar",
-                      "label": "USDollar",
-                      "currency": "USD",
-                      "prices": [
-                        "current"
-                      ],
-                      "stated_prices": [
-                        "current"
-                      ]
-                    }
-                  },
-                  "slot_options": [
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "activitySource",
-                          "label": "activitySource"
-                        },
-                        "label": "activity source"
-                      },
-                      "options": [
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "GrossDomesticProduction",
-                              "label": "GrossDomesticProduction"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        }
-                      ],
-                      "truncated": true,
-                      "source": "observed"
-                    },
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "economicSector",
-                          "label": "economicSector"
-                        },
-                        "label": "economic sector"
-                      },
-                      "options": [
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AccommodationAndFoodSector",
-                              "label": "Accommodation and food sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AdministrativeAndSupportServices",
-                              "label": "Administrative and support services"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AgriculturalSupportActivities",
-                              "label": "Agricultural support activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "Agriculture",
-                              "label": "Agriculture"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AgricultureForestryFishingSector",
-                              "label": "Agriculture,Forestry and Fishing Sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AirTransportAndSupportServices",
-                              "label": "Air transport and support services"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AllEconomicActivities",
-                              "label": "All economic activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "AnimalProduction",
-                              "label": "Animal production"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ArtsEntertainmentRecreation",
-                              "label": "Arts entertainment recreation"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ConstructionSector",
-                              "label": "Construction Sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "Education",
-                              "label": "Education"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ElectricitySupply",
-                              "label": "Electricity supply"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "EmployerHouseholdActivities",
-                              "label": "Employer household activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "FinancialActivities",
-                              "label": "Financial activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "FinancialAndInsuranceActivities",
-                              "label": "Financial and insurance activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "FinancialIntermediationServicesIndirectlyMeasured",
-                              "label": "Financial intermediation services indirectly measured"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "FishingAquaculture",
-                              "label": "Fishing aquaculture"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "FoodBeveragesTobaccoManufacture",
-                              "label": "Food beverages tobacco manufacture"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ForestryLogging",
-                              "label": "Forestry logging"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "HumanHealthAndSocialWork",
-                              "label": "Human health and social work"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "InformationAndCommunication",
-                              "label": "Information and communication"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "InsuranceActivities",
-                              "label": "Insurance activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "LandTransport",
-                              "label": "Land transport"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ManufacturingSector",
-                              "label": "Manufacturing Sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "MiningQuarrying",
-                              "label": "Mining quarrying"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "OtherManufacturingAndRepair",
-                              "label": "Other manufacturing and repair"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "OtherServiceSector",
-                              "label": "Other service sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "OtherTransportPostalCourierActivities",
-                              "label": "Other transport postal courier activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ProductTaxes",
-                              "label": "Product taxes"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ProfessionalScientificTechnicalActivities",
-                              "label": "Professional scientific technical activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "PublicAdministrationAndDefence",
-                              "label": "Public administration and defence"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "PublishingBroadcastingInformationActivities",
-                              "label": "Publishing Broadcasting Information Activities"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "RealEstate",
-                              "label": "Real estate"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "Telecommunications",
-                              "label": "Telecommunications"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "TransportStorageSector",
-                              "label": "Transport and Storage"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "WaterSupplySewerageWasteManagement",
-                              "label": "Water supply sewerage waste management"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "WholesaleRetailTradeAndRepair",
-                              "label": "Wholesale retail trade and repair"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "BankingAndInsuranceSector",
-                              "label": "Banking And Insurance Sector"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "Construction",
-                              "label": "Manufacturing"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "ElectricityGasSteamAirConditionSupply",
-                              "label": "Electric Gas Steam Air Condition Supply"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        }
-                      ],
-                      "truncated": true,
-                      "source": "observed"
-                    },
-                    {
-                      "key": {
-                        "axis": "how",
-                        "property": {
-                          "ref": "schoolGradeLevel",
-                          "label": "schoolGradeLevel"
-                        },
-                        "label": "school grade level"
-                      },
-                      "options": [
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "HigherSecondaryEducation",
-                              "label": "Higher Secondary Education"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "PrePrimaryAndPrimaryEducation",
-                              "label": "PrePrimary and Primary"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "SecondaryEducation",
-                              "label": "SecondaryEducation"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        }
-                      ],
-                      "truncated": true,
-                      "source": "observed"
-                    }
-                  ],
-                  "entity_options": [],
-                  "facet_options": [
-                    {
-                      "axis": "provenance",
-                      "options": [
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "dc/base/WorldDevelopmentIndicators",
-                              "label": "World Development Indicators"
-                            },
-                            "value_kind": "source"
-                          }
-                        }
-                      ],
-                      "truncated": false,
-                      "source": "observed"
-                    },
-                    {
-                      "axis": "unit",
-                      "options": [
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "USDollar",
-                              "label": "USDollar"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "Euro",
-                              "label": "Euro"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "NationalCurrency",
-                              "label": "NationalCurrency"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "PurchasingPowerStandard",
-                              "label": "PurchasingPowerStandard"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        },
-                        {
-                          "value": {
-                            "ref": {
-                              "ref": "INR",
-                              "label": "INR"
-                            },
-                            "value_kind": "enum_value"
-                          }
-                        }
-                      ],
-                      "truncated": false,
-                      "source": "observed"
-                    }
-                  ],
-                  "rendered_sentence": "GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators.",
-                  "sentence_plan": [
-                    {
-                      "kind": "slot",
-                      "text": "GDP",
-                      "axis": "what",
-                      "segment": "heading",
-                      "entity_refs": [],
-                      "states": [
-                        "how:activitySource",
-                        "axis:populationType",
-                        "axis:measuredProperty",
-                        "axis:statType"
-                      ]
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "",
-                      "axis": "how",
-                      "segment": "heading",
-                      "property_dcid": "economicSector",
-                      "binding_ref": "how:economicSector",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "",
-                      "axis": "how",
-                      "segment": "heading",
-                      "property_dcid": "naics",
-                      "binding_ref": "how:naics",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "",
-                      "axis": "how",
-                      "segment": "heading",
-                      "property_dcid": "schoolGradeLevel",
-                      "binding_ref": "how:schoolGradeLevel",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "",
-                      "axis": "how",
-                      "segment": "heading",
-                      "property_dcid": "activitySource",
-                      "binding_ref": "how:activitySource",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "text",
-                      "text": " in ",
-                      "segment": "heading",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "the 19 G20 members",
-                      "axis": "where",
-                      "segment": "heading",
-                      "binding_ref": "where:",
-                      "entity_refs": [],
-                      "states": [
-                        "where:"
-                      ]
-                    },
-                    {
-                      "kind": "text",
-                      "text": " ",
-                      "segment": "heading",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "in 2015",
-                      "axis": "when",
-                      "segment": "heading",
-                      "binding_ref": "when:",
-                      "entity_refs": [],
-                      "states": [
-                        "when:"
-                      ]
-                    },
-                    {
-                      "kind": "text",
-                      "text": ".",
-                      "segment": "heading",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "text",
-                      "text": " ",
-                      "segment": "byline",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "Current US dollars",
-                      "axis": "unit",
-                      "segment": "byline",
-                      "binding_ref": "unit:",
-                      "entity_refs": [],
-                      "states": [
-                        "unit:",
-                        "axis:measurementQualifier"
-                      ]
-                    },
-                    {
-                      "kind": "text",
-                      "text": " · ",
-                      "segment": "byline",
-                      "entity_refs": [],
-                      "states": []
-                    },
-                    {
-                      "kind": "slot",
-                      "text": "World Development Indicators",
-                      "axis": "source",
-                      "segment": "byline",
-                      "entity_refs": [],
-                      "states": [
-                        "source:"
-                      ]
-                    },
-                    {
-                      "kind": "text",
-                      "text": ".",
-                      "segment": "byline",
-                      "entity_refs": [],
-                      "states": []
-                    }
-                  ],
-                  "trace": {
-                    "resolved_entities": [
-                      {
-                        "ref": "country/ARG",
-                        "label": "Argentina"
-                      },
-                      {
-                        "ref": "country/AUS",
-                        "label": "Australia"
-                      },
-                      {
-                        "ref": "country/BRA",
-                        "label": "Brazil"
-                      },
-                      {
-                        "ref": "country/CAN",
-                        "label": "Canada"
-                      },
-                      {
-                        "ref": "country/CHN",
-                        "label": "People's Republic of China"
-                      },
-                      {
-                        "ref": "country/DEU",
-                        "label": "Germany"
-                      },
-                      {
-                        "ref": "country/FRA",
-                        "label": "France"
-                      },
-                      {
-                        "ref": "country/GBR",
-                        "label": "United Kingdom"
-                      },
-                      {
-                        "ref": "country/IDN",
-                        "label": "Indonesia"
-                      },
-                      {
-                        "ref": "country/IND",
-                        "label": "India"
-                      },
-                      {
-                        "ref": "country/ITA",
-                        "label": "Italy"
-                      },
-                      {
-                        "ref": "country/JPN",
-                        "label": "Japan"
-                      },
-                      {
-                        "ref": "country/KOR",
-                        "label": "South Korea"
-                      },
-                      {
-                        "ref": "country/MEX",
-                        "label": "Mexico"
-                      },
-                      {
-                        "ref": "country/RUS",
-                        "label": "Russia"
-                      },
-                      {
-                        "ref": "country/SAU",
-                        "label": "Saudi Arabia"
-                      },
-                      {
-                        "ref": "country/TUR",
-                        "label": "Turkey"
-                      },
-                      {
-                        "ref": "country/USA",
-                        "label": "United States of America"
-                      },
-                      {
-                        "ref": "country/ZAF",
-                        "label": "South Africa"
-                      }
-                    ],
-                    "resolved_sources": [
-                      {
-                        "ref": "dc/base/WorldDevelopmentIndicators",
-                        "label": "World Development Indicators",
-                        "source": {
-                          "ref": "dc/s/WorldBank",
-                          "label": "World Bank"
-                        },
-                        "data_commons": {
-                          "id": "base",
-                          "label": "Data Commons by Google"
-                        },
-                        "documentation": "/api/graph/documentation/dc/base/WorldDevelopmentIndicators"
-                      }
-                    ],
-                    "slot_filters": [
-                      {
-                        "key": {
-                          "axis": "how",
-                          "property": {
-                            "ref": "activitySource",
-                            "label": "activitySource"
-                          },
-                          "label": "activity source"
-                        },
-                        "binding_kind": "value",
-                        "refs": [
-                          {
-                            "ref": "GrossDomesticProduction",
-                            "label": "GrossDomesticProduction"
-                          }
-                        ],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "how",
-                          "property": {
-                            "ref": "economicSector",
-                            "label": "economicSector"
-                          },
-                          "label": "economic sector"
-                        },
-                        "binding_kind": "unbound",
-                        "refs": [],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "how",
-                          "property": {
-                            "ref": "naics",
-                            "label": "naics"
-                          },
-                          "label": "naics"
-                        },
-                        "binding_kind": "unbound",
-                        "refs": [],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "how",
-                          "property": {
-                            "ref": "schoolGradeLevel",
-                            "label": "schoolGradeLevel"
-                          },
-                          "label": "school grade level"
-                        },
-                        "binding_kind": "unbound",
-                        "refs": [],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "where",
-                          "label": "place"
-                        },
-                        "binding_kind": "set",
-                        "refs": [
-                          {
-                            "ref": "country/ARG",
-                            "label": "Argentina"
-                          },
-                          {
-                            "ref": "country/AUS",
-                            "label": "Australia"
-                          },
-                          {
-                            "ref": "country/BRA",
-                            "label": "Brazil"
-                          },
-                          {
-                            "ref": "country/CAN",
-                            "label": "Canada"
-                          },
-                          {
-                            "ref": "country/CHN",
-                            "label": "People's Republic of China"
-                          },
-                          {
-                            "ref": "country/DEU",
-                            "label": "Germany"
-                          },
-                          {
-                            "ref": "country/FRA",
-                            "label": "France"
-                          },
-                          {
-                            "ref": "country/GBR",
-                            "label": "United Kingdom"
-                          },
-                          {
-                            "ref": "country/IDN",
-                            "label": "Indonesia"
-                          },
-                          {
-                            "ref": "country/IND",
-                            "label": "India"
-                          },
-                          {
-                            "ref": "country/ITA",
-                            "label": "Italy"
-                          },
-                          {
-                            "ref": "country/JPN",
-                            "label": "Japan"
-                          },
-                          {
-                            "ref": "country/KOR",
-                            "label": "South Korea"
-                          },
-                          {
-                            "ref": "country/MEX",
-                            "label": "Mexico"
-                          },
-                          {
-                            "ref": "country/RUS",
-                            "label": "Russia"
-                          },
-                          {
-                            "ref": "country/SAU",
-                            "label": "Saudi Arabia"
-                          },
-                          {
-                            "ref": "country/TUR",
-                            "label": "Turkey"
-                          },
-                          {
-                            "ref": "country/USA",
-                            "label": "United States of America"
-                          },
-                          {
-                            "ref": "country/ZAF",
-                            "label": "South Africa"
-                          }
-                        ],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "when",
-                          "label": "time window"
-                        },
-                        "binding_kind": "value",
-                        "refs": [],
-                        "provenance": "binder"
-                      },
-                      {
-                        "key": {
-                          "axis": "source",
-                          "label": "data source"
-                        },
-                        "binding_kind": "unbound",
-                        "refs": [],
-                        "provenance": "binder"
-                      }
-                    ],
-                    "query_qualifiers": [],
-                    "requested_window": {
-                      "start_year": 2015,
-                      "end_year": 2015
-                    },
-                    "capability_version": "cap_1331d31bedfeae92"
-                  },
-                  "confidence": "high",
-                  "available_at_place": true,
-                  "measure_label_axes": [],
-                  "measure_axis_values": [],
-                  "published_tables": "World Development Indicators",
-                  "related_group": {
-                    "ref": "dc/g/EconomicActivity_ActivitySource-GrossDomesticProduction",
-                    "label": "Economic Activity With Activity Source = Gross Domestic Production"
-                  },
-                  "related_measures": [
-                    {
-                      "stat_var": {
-                        "ref": "GrowthRate_Amount_EconomicActivity_GrossDomesticProduction",
-                        "label": "Gross domestic product growth rate"
-                      },
-                      "definition": {
-                        "schema_version": 1,
-                        "spec_id": "spec_6a275ffe4c22b60bf44d5cbb54e60538",
-                        "identity": {
-                          "identity_version": "spec1",
-                          "shape": {
-                            "kind": "statvar_schema",
-                            "population_type": "EconomicActivity",
-                            "measured_property": "amount",
-                            "stat_type": "growthRate"
-                          },
-                          "slots": [
-                            {
-                              "property": "activitySource",
-                              "binding": {
-                                "state": "value",
-                                "ref": "GrossDomesticProduction"
-                              }
-                            }
-                          ],
-                          "entities": {
-                            "observationAbout": [
-                              "country/ARG",
-                              "country/AUS",
-                              "country/BRA",
-                              "country/CAN",
-                              "country/CHN",
-                              "country/DEU",
-                              "country/FRA",
-                              "country/GBR",
-                              "country/IDN",
-                              "country/IND",
-                              "country/ITA",
-                              "country/JPN",
-                              "country/KOR",
-                              "country/MEX",
-                              "country/RUS",
-                              "country/SAU",
-                              "country/TUR",
-                              "country/USA",
-                              "country/ZAF"
-                            ]
-                          },
-                          "requested_window": {
-                            "kind": "range",
-                            "start_year": 2015,
-                            "end_year": 2015
-                          }
-                        }
-                      }
-                    }
-                  ],
-                  "price_bases": [
-                    {
-                      "prices": "current",
-                      "via": "served"
-                    }
-                  ]
-                }
-              },
+              "status": "unsupported",
               "asked": {
                 "measure": [
                   {
@@ -2444,7 +765,10 @@
                 "question": {
                   "members_in_words": true,
                   "entity_words": {
-                    "G20": "G20"
+                    "Group of Twenty": "G20",
+                    "G20": "G20",
+                    "Germany": "Germany",
+                    "India": "India"
                   },
                   "named_sides": [],
                   "whole_sides": [],
@@ -2491,7 +815,12 @@
                   "status": "offered",
                   "measure_differs": false
                 }
-              ]
+              ],
+              "unsupported": {
+                "code": "scope_too_broad",
+                "pointer": "/definition/identity",
+                "detail": "the family is too broad to settle; bind a what or how slot"
+              }
             },
             {
               "variable_text": "official development assistance",
@@ -2503,35 +832,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 1923,
+                "total": 1821,
                 "by_step": {
-                  "recall": 5,
+                  "recall": 9,
                   "phase_resolve_places": 0,
-                  "phase_check_entities": 0,
-                  "shape_arcs": 1,
+                  "phase_check_entities": 1,
+                  "shape_arcs": 2,
                   "shape_probe_coverage": 8,
-                  "shape_probe": 96,
-                  "shape_groups": 126,
+                  "shape_probe": 98,
+                  "shape_groups": 127,
                   "shape_labels": 0,
-                  "shape_admission": 7,
+                  "shape_admission": 2,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 77,
-                  "shape_rank": 145,
-                  "shape": 535,
+                  "shape_quantity": 69,
+                  "shape_rank": 132,
+                  "shape": 706,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 103,
-                  "bind": 17,
-                  "phase_bind": 158,
-                  "phase_settle": 13,
-                  "phase_place_bindings": 686,
+                  "jev_bind": 109,
+                  "bind": 16,
+                  "phase_bind": 151,
+                  "phase_settle": 7,
+                  "phase_place_bindings": 418,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 105,
-                  "phase_materialise": 11,
-                  "answer": 24,
-                  "options": 32,
-                  "phase_outcome": 233,
+                  "materialise": 30,
+                  "phase_materialise": 6,
+                  "answer": 23,
+                  "options": 28,
+                  "phase_outcome": 316,
                   "composite_plans": 1
                 }
               },
@@ -3481,7 +1810,7 @@
                       "start_year": 2015,
                       "end_year": 2015
                     },
-                    "capability_version": "cap_1331d31bedfeae92",
+                    "capability_version": "cap_2be596a43fdb9259",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -5973,7 +4302,7 @@
                         },
                         "entity_groups": {
                           "observationAbout": {
-                            "label": "G20",
+                            "label": "Group of Twenty",
                             "group_id": "groups/G20"
                           }
                         },
@@ -6004,7 +4333,10 @@
                           "question": {
                             "members_in_words": true,
                             "entity_words": {
-                              "G20": "G20"
+                              "Group of Twenty": "G20",
+                              "G20": "G20",
+                              "Germany": "Germany",
+                              "India": "India"
                             },
                             "named_sides": [],
                             "whole_sides": [],
@@ -6377,7 +4709,7 @@
                         },
                         "entity_groups": {
                           "observationAbout": {
-                            "label": "G20",
+                            "label": "Group of Twenty",
                             "group_id": "groups/G20"
                           }
                         },
@@ -6408,7 +4740,10 @@
                           "question": {
                             "members_in_words": true,
                             "entity_words": {
-                              "G20": "G20"
+                              "Group of Twenty": "G20",
+                              "G20": "G20",
+                              "Germany": "Germany",
+                              "India": "India"
                             },
                             "named_sides": [],
                             "whole_sides": [],
@@ -6649,7 +4984,7 @@
               ]
             }
           ],
-          "rendered_sentence": "GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Germany's net disbursements (bilateral flows) to India for official development assistance in 2015. Current US dollars · OECD DAC2a.",
+          "rendered_sentence": "GDP in the 19 Group of Twenty members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Germany's net disbursements (bilateral flows) to India for official development assistance in 2015. Current US dollars · OECD DAC2a.",
           "sentence_plan": [
             {
               "kind": "slot",
@@ -6719,7 +5054,7 @@
             },
             {
               "kind": "slot",
-              "text": "the 19 G20 members",
+              "text": "the 19 Group of Twenty members",
               "axis": "where",
               "segment": "heading",
               "binding_ref": "where:",
@@ -7026,7 +5361,7 @@
               "part_index": 1
             }
           ],
-          "status": "definite"
+          "status": "mixed"
         }
       }
     }
@@ -7036,7 +5371,7 @@
       "answer": {
         "kind": "resolution",
         "status": "mixed",
-        "sentence": "Answered 1 of 2 parts. GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
+        "sentence": "Answered 1 of 2 parts. GDP in the 19 Group of Twenty members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
         "complete": false,
         "specs": [],
         "gaps": [
@@ -7056,14 +5391,22 @@
     {
       "answer": {
         "kind": "resolution",
-        "status": "definite",
-        "sentence": "GDP in the 19 G20 members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Germany's net disbursements (bilateral flows) to India for official development assistance in 2015. Current US dollars · OECD DAC2a.",
-        "complete": true,
+        "status": "mixed",
+        "sentence": "GDP in the 19 Group of Twenty members in 2015. Current US dollars · World Development Indicators. You asked for G20. This shows its members, each on its own. Germany's net disbursements (bilateral flows) to India for official development assistance in 2015. Current US dollars · OECD DAC2a.",
+        "complete": false,
         "specs": [
-          "spec_66fdfe785d6a2bc455d49daaf76d6f89",
           "spec_feb9e6a7dec891771bb823ff24ceca86"
         ],
-        "gaps": []
+        "gaps": [
+          {
+            "part": 0,
+            "kind": "unsupported",
+            "options": 0
+          }
+        ],
+        "chosen": {
+          "changed_parts": []
+        }
       }
     }
   ]

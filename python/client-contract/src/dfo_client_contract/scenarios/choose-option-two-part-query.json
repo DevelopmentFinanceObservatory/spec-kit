@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "5d439083a233461585402e01dafb5d30"
+          "x-dfo-trace-id": "2439661dfc34470ba783b1a4de9315c7"
         },
         "json": {
           "schema_version": 1,
@@ -45,14 +45,14 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "5d439083a233461585402e01dafb5d30",
+            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
+            "trace_id": "2439661dfc34470ba783b1a4de9315c7",
             "warnings": [],
             "timing_ms": {
-              "total": 14,
+              "total": 12,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
+                "extract": 2,
                 "exclusion_read": 0,
                 "sources": 0,
                 "cache_lookup": 0
@@ -71,11 +71,11 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 5,
+                "total": 3,
                 "by_step": {
-                  "recall": 4,
+                  "recall": 3,
                   "phase_resolve_places": 0,
-                  "phase_check_entities": 1
+                  "phase_check_entities": 0
                 }
               },
               "rendered_sentence": "\"Congo\" matches more than one entity: \"Congo [DRC]\" and \"Congo [Republic]\". Be more specific.",
@@ -141,7 +141,39 @@
                 "variable_text": "ODA disbursements",
                 "status": "no_data",
                 "reason": "entity_ambiguous",
-                "operations": []
+                "operations": [],
+                "restatement": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "time_text": "2018",
+                  "sources": [],
+                  "operations": []
+                },
+                "form": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "time_text": "2018",
+                  "sources": [],
+                  "operations": []
+                }
               },
               "status": "no_data",
               "no_data": {
@@ -310,7 +342,7 @@
       "error": {
         "class": "ContractError",
         "code": "contract_violation",
-        "trace_id": "5d439083a233461585402e01dafb5d30"
+        "trace_id": "2439661dfc34470ba783b1a4de9315c7"
       }
     }
   ]
