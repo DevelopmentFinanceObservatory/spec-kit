@@ -888,8 +888,19 @@ def test_a_long_build_scan_starts_after_the_recorded_year(
 
 
 def test_the_long_build_scans_start_after_the_recorded_picks() -> None:
-    """The records hold the DAC and OECD picks at 1967."""
-    assert capture.long_build_starts(SCENARIOS) == {"DAC": 1968, "OECD": 1968}
+    """Each donor group's scan starts the year after its record's pick, so a
+    re-record moves the start with the pick."""
+    recorded = {
+        donors: capture.recorded_start_year(
+            json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+        )
+        for donors, name in capture.LONG_BUILD_RECORDS.items()
+    }
+    assert set(recorded) == {"DAC", "OECD"}
+    assert all(isinstance(year, int) for year in recorded.values())
+    assert capture.long_build_starts(SCENARIOS) == {
+        donors: year + 1 for donors, year in recorded.items()
+    }
 
 
 def test_a_long_build_scan_skips_a_year_without_an_estimate(

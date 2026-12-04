@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "name": "choose-option-beside-definite",
-  "description": "Choosing option 0 on part 1, a no_data part whose direction the question leaves open, beside a definite part whose places are a named group posts dataset_resubmit with the definite part's identity, entity_groups and assumptions as an identity entry, and the chosen option's data_query part as a parsed entry. Part 0 answers definite again, and part 1 answers the ODA read in the chosen direction.",
+  "description": "Choosing option 0 on part 1, a no_data part whose direction the question leaves open, beside a definite part whose places are a named group posts dataset_resubmit with the definite part's entry unchanged, which carries its identity, entity_groups and assumptions, and the chosen option's data_query part as a parsed entry. Part 0 answers definite again, and part 1 answers the ODA read in the chosen direction.",
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-    "recorded_at": "2026-12-03T17:26:09Z"
+    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+    "recorded_at": "2026-12-03T22:01:50Z"
   },
   "call": [
     {
@@ -36,7 +36,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "df5c5155fb39423c9d96df1d43df7962"
+          "x-dfo-trace-id": "f0716a24ba0a4ca3b53a7a3987beb5a8"
         },
         "json": {
           "schema_version": 1,
@@ -44,28 +44,23 @@
             "entry_path": "raw_text",
             "raw_query": "GDP of the G20 in 2015, and Germany India ODA",
             "normalized_query": "GDP of the G20 in 2015, and Germany India ODA",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "df5c5155fb39423c9d96df1d43df7962",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "f0716a24ba0a4ca3b53a7a3987beb5a8",
             "warnings": [],
             "timing_ms": {
-              "total": 4203,
+              "total": 6,
               "by_step": {
-                "coverage": 0,
-                "extract": 1269,
-                "exclusion_read": 793,
-                "sources": 1,
-                "cache_lookup": 0
+                "coverage": 1,
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 2965,
-              "output_tokens": 283,
-              "cached_tokens": 0,
-              "jev_input_tokens": 27396,
-              "jev_output_tokens": 5447
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -75,35 +70,35 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 2831,
+                "total": 2259,
                 "by_step": {
-                  "recall": 6,
+                  "recall": 8,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
                   "shape_probe": 0,
-                  "shape_groups": 768,
-                  "shape_labels": 12,
-                  "shape_admission": 7,
+                  "shape_groups": 100,
+                  "shape_labels": 14,
+                  "shape_admission": 27,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 104,
-                  "shape_rank": 6,
-                  "shape_availability": 206,
-                  "shape": 1930,
+                  "shape_quantity": 97,
+                  "shape_rank": 7,
+                  "shape_availability": 136,
+                  "shape": 1220,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 101,
+                  "jev_bind": 131,
                   "bind": 4,
                   "phase_bind": 11,
-                  "phase_settle": 8,
-                  "phase_place_bindings": 32,
+                  "phase_settle": 9,
+                  "phase_place_bindings": 25,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 129,
-                  "phase_materialise": 14,
-                  "answer": 277,
-                  "options": 189,
-                  "phase_outcome": 130
+                  "materialise": 179,
+                  "phase_materialise": 15,
+                  "answer": 306,
+                  "options": 193,
+                  "phase_outcome": 158
                 }
               },
               "restatement": {
@@ -5091,28 +5086,28 @@
                 }
               ],
               "timing_ms": {
-                "total": 2176,
+                "total": 1548,
                 "by_step": {
-                  "recall": 5,
+                  "recall": 234,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 1,
-                  "shape_probe_coverage": 800,
-                  "shape_probe": 897,
-                  "shape_groups": 136,
+                  "shape_arcs": 2,
+                  "shape_probe_coverage": 10,
+                  "shape_probe": 138,
+                  "shape_groups": 206,
                   "shape_labels": 0,
                   "shape_admission": 1,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 125,
-                  "shape_rank": 2,
-                  "shape": 1917,
+                  "shape_quantity": 89,
+                  "shape_rank": 3,
+                  "shape": 1093,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 145,
-                  "bind": 82,
-                  "phase_bind": 4,
-                  "phase_settle": 15,
-                  "phase_place_bindings": 8
+                  "jev_bind": 112,
+                  "bind": 85,
+                  "phase_bind": 6,
+                  "phase_settle": 12,
+                  "phase_place_bindings": 6
                 }
               },
               "rendered_sentence": "Could not tell who is giving and who is receiving among \"Germany\" and \"India\". Put \"from\" or \"to\" before a name.",
@@ -5434,6 +5429,7 @@
             "entries": [
               {
                 "entry_kind": "identity",
+                "variable_text": "GDP",
                 "identity": {
                   "identity_version": "spec1",
                   "shape": {
@@ -5511,8 +5507,31 @@
                     "group_id": "groups/G20"
                   }
                 },
+                "operations": [],
                 "assumptions": [],
-                "variable_text": "GDP"
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "EconomicActivity",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
               },
               {
                 "entry_kind": "parsed",
@@ -5541,7 +5560,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "7db640f640c7489ebb4a40d1ead94e19"
+          "x-dfo-trace-id": "af699ac67b7541d0beefb6631ff65339"
         },
         "json": {
           "schema_version": 1,
@@ -5550,17 +5569,17 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "5596076f7689f0c5d86dd2aeb9ca04b574768db1",
-            "trace_id": "7db640f640c7489ebb4a40d1ead94e19",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "af699ac67b7541d0beefb6631ff65339",
             "warnings": [],
             "timing_ms": {
-              "total": 2622,
+              "total": 1427,
               "by_step": {
-                "coverage": 1,
+                "coverage": 0,
                 "confirm_pins": 0,
-                "interpret_parts": 0,
-                "resolve_entities": 4,
-                "sources": 52
+                "interpret_parts": 1,
+                "resolve_entities": 1,
+                "sources": 68
               }
             },
             "llm_usage": {
@@ -5578,38 +5597,9 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 2598,
+                "total": 0,
                 "by_step": {
-                  "validate": 0,
-                  "phase_validate": 0,
-                  "walk": 1,
-                  "reread_arcs": 0,
-                  "phase_reread_arcs": 0,
-                  "detect_edits": 0,
-                  "phase_detect_edits": 0,
-                  "resolve_survivors": 0,
-                  "phase_resolve_survivors": 0,
-                  "shape": 2199,
-                  "phase_build_shape": 0,
-                  "bind": 0,
-                  "phase_build_bindings": 0,
-                  "where_places": 0,
-                  "phase_where_places": 0,
-                  "materialise": 147,
-                  "phase_materialise": 0,
-                  "ground_related": 1,
-                  "ground_units": 0,
-                  "ground_facets": 6,
-                  "ground_convert": 0,
-                  "answer": 7,
-                  "ground_gates": 108,
-                  "phase_ground_build": 15,
-                  "finalize_preview": 0,
-                  "options": 112,
-                  "finalize_related": 1,
-                  "finalize_wholes": 0,
-                  "finalize_relaunch": 0,
-                  "phase_finalize": 1,
+                  "response_cache_part_memo": 0,
                   "served_entry": 0
                 }
               },
@@ -5710,17 +5700,17 @@
                     {
                       "axis": "populationType",
                       "value": "EconomicActivity",
-                      "kind": "named"
+                      "kind": "elected"
                     },
                     {
                       "axis": "measuredProperty",
                       "value": "amount",
-                      "kind": "named"
+                      "kind": "elected"
                     },
                     {
                       "axis": "measurementQualifier",
                       "value": "Nominal",
-                      "kind": "named"
+                      "kind": "elected"
                     }
                   ],
                   "window": "named",
@@ -7319,17 +7309,17 @@
                   {
                     "axis": "populationType",
                     "value": "EconomicActivity",
-                    "kind": "named"
+                    "kind": "elected"
                   },
                   {
                     "axis": "measuredProperty",
                     "value": "amount",
-                    "kind": "named"
+                    "kind": "elected"
                   },
                   {
                     "axis": "measurementQualifier",
                     "value": "Nominal",
-                    "kind": "named"
+                    "kind": "elected"
                   }
                 ],
                 "window": "named",
@@ -7358,35 +7348,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 2055,
+                "total": 1416,
                 "by_step": {
-                  "recall": 2,
-                  "phase_resolve_places": 1,
+                  "recall": 3,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 14,
-                  "shape_probe": 121,
-                  "shape_groups": 100,
+                  "shape_probe_coverage": 7,
+                  "shape_probe": 80,
+                  "shape_groups": 104,
                   "shape_labels": 0,
-                  "shape_admission": 2,
-                  "phase_derive_shapes": 1,
+                  "shape_admission": 1,
+                  "phase_derive_shapes": 0,
                   "shape_denominators": 0,
-                  "shape_quantity": 82,
-                  "shape_rank": 172,
-                  "shape": 532,
+                  "shape_quantity": 99,
+                  "shape_rank": 167,
+                  "shape": 506,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 113,
-                  "bind": 14,
-                  "phase_bind": 193,
-                  "phase_settle": 8,
-                  "phase_place_bindings": 292,
+                  "jev_bind": 98,
+                  "bind": 12,
+                  "phase_bind": 187,
+                  "phase_settle": 7,
+                  "phase_place_bindings": 291,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 52,
+                  "materialise": 29,
                   "phase_materialise": 5,
-                  "answer": 20,
-                  "options": 58,
-                  "phase_outcome": 763,
+                  "answer": 32,
+                  "options": 36,
+                  "phase_outcome": 209,
                   "composite_plans": 1
                 }
               },
@@ -10809,17 +10799,17 @@
                             {
                               "axis": "populationType",
                               "value": "EconomicActivity",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "amount",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measurementQualifier",
                               "value": "Nominal",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",
@@ -11158,17 +11148,17 @@
                             {
                               "axis": "populationType",
                               "value": "EconomicActivity",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measuredProperty",
                               "value": "amount",
-                              "kind": "named"
+                              "kind": "elected"
                             },
                             {
                               "axis": "measurementQualifier",
                               "value": "Nominal",
-                              "kind": "named"
+                              "kind": "elected"
                             }
                           ],
                           "window": "named",

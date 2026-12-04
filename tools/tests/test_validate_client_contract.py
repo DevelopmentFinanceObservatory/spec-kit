@@ -983,7 +983,12 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         ),
         (
             "scenarios/choose-place-two-parts.json",
-            _posted(0, lambda entry: entry.update(entry_kind="placeholder")),
+            _posted(0, lambda entry: entry.update(entry_kind="parsed")),
+            "where the rules post",
+        ),
+        (
+            "scenarios/choose-option-beside-definite.json",
+            _posted(0, lambda entry: entry.pop("asked")),
             "where the rules post",
         ),
         (
@@ -2466,7 +2471,8 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "candidates-entry-ordering-recomputed",
         "placeholder-entry-wrong-reason",
         "definite-part-posted-parsed",
-        "restated-part-posted-placeholder",
+        "refused-part-entry-posted-parsed",
+        "definite-entry-without-asked",
         "identity-resubmit-wrong-variable-text",
         "kept-group-dropped",
         "rebound-role-group-kept",
@@ -3172,6 +3178,44 @@ def test_an_assumptions_list_with_no_item_read_echoes_empty() -> None:
     part = {"status": "definite", "assumptions": [7, {**_ASSUMED, "kind": 1}]}
     assert validator.reading_echo(part, spec) == []
     assert validator.reading_echo({"status": "definite"}, spec) is None
+
+
+_IDENTITY = {"identity_version": "spec1", "shape": {"kind": "statvar_schema"}}
+_SERVED_ENTRY = {
+    "entry_kind": "identity",
+    "variable_text": "aid flows",
+    "identity": _IDENTITY,
+    "asked": {"excluded_datasets": ["dataset/OECDDAC1"]},
+}
+_DEFINITE = {
+    "status": "definite",
+    "variable_text": "aid flows",
+    "spec": {"spec_id": "spec_a", "definition": {"identity": _IDENTITY}},
+}
+_BUILT = {"entry_kind": "identity", "identity": _IDENTITY, "variable_text": "aid flows"}
+
+
+@pytest.mark.parametrize(
+    ("part", "posted"),
+    [
+        ({**_DEFINITE, "entry": _SERVED_ENTRY}, _SERVED_ENTRY),
+        (
+            {
+                **_DEFINITE,
+                "entry": {**_SERVED_ENTRY, "origin": {"identity": _IDENTITY}},
+            },
+            {**_SERVED_ENTRY, "origin": {"identity": _IDENTITY}},
+        ),
+        (_DEFINITE, _BUILT),
+        ({**_DEFINITE, "entry": None}, _BUILT),
+    ],
+    ids=["entry-verbatim", "entry-with-origin", "no-entry-builds", "null-entry-builds"],
+)
+def test_a_part_not_chosen_posts_its_entry(part: Any, posted: Any) -> None:
+    """A part the choice leaves alone posts the entry the server built for
+    it, origin and asked included, and a part without one posts the entry a
+    client builds."""
+    assert validator.resubmit_entry(copy.deepcopy(part), None) == posted
 
 
 def _answer(*parts: dict[str, Any]) -> Any:
