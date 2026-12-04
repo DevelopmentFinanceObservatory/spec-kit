@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
-    "recorded_at": "2026-12-03T21:58:39Z"
+    "dfo_commit": "70c2157aabae56e56077d79891315a0b531c9652",
+    "recorded_at": "2026-12-04T07:50:16Z"
   },
   "call": [
     {
@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "2284989ca48c4e1588e770b8a2f937f4"
+          "x-dfo-trace-id": "d32d681fca664eaf8634bee86acc0b5c"
         },
         "json": {
           "schema_version": 1,
@@ -45,23 +45,23 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
-            "trace_id": "2284989ca48c4e1588e770b8a2f937f4",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "d32d681fca664eaf8634bee86acc0b5c",
             "warnings": [],
             "timing_ms": {
-              "total": 6242,
+              "total": 7753,
               "by_step": {
                 "coverage": 0,
-                "extract": 860,
-                "exclusion_read": 559,
-                "sources": 19,
+                "extract": 1216,
+                "exclusion_read": 795,
+                "sources": 21,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
               "input_tokens": 2961,
               "output_tokens": 193,
-              "cached_tokens": 0,
+              "cached_tokens": 978,
               "jev_input_tokens": 27464,
               "jev_output_tokens": 6359
             },
@@ -73,35 +73,35 @@
               "variable_text": "ODA disbursements for health",
               "warnings": [],
               "timing_ms": {
-                "total": 5091,
+                "total": 6243,
                 "by_step": {
-                  "recall": 1016,
+                  "recall": 714,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 2,
-                  "shape_probe_coverage": 91,
-                  "shape_probe": 678,
-                  "shape_groups": 202,
-                  "shape_labels": 21,
-                  "shape_admission": 6,
-                  "phase_derive_shapes": 0,
-                  "shape_denominators": 0,
+                  "shape_arcs": 3,
+                  "shape_probe_coverage": 30,
+                  "shape_probe": 144,
+                  "shape_groups": 541,
+                  "shape_labels": 60,
+                  "shape_admission": 269,
+                  "phase_derive_shapes": 1,
+                  "shape_denominators": 13,
                   "shape_quantity": 1,
-                  "shape_rank": 130,
-                  "shape": 1159,
+                  "shape_rank": 316,
+                  "shape": 1724,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 386,
-                  "bind": 38,
-                  "phase_bind": 113,
-                  "phase_settle": 197,
-                  "phase_place_bindings": 85,
+                  "jev_bind": 886,
+                  "bind": 383,
+                  "phase_bind": 125,
+                  "phase_settle": 209,
+                  "phase_place_bindings": 62,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 1400,
-                  "phase_materialise": 193,
-                  "answer": 130,
-                  "options": 206,
-                  "phase_outcome": 168
+                  "materialise": 1447,
+                  "phase_materialise": 249,
+                  "answer": 53,
+                  "options": 215,
+                  "phase_outcome": 175
                 }
               },
               "restatement": {
@@ -238,7 +238,22 @@
                   "window": "all",
                   "excluded_datasets": [],
                   "exclusions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "question": {
+                    "members_in_words": true,
+                    "entity_words": {},
+                    "named_sides": [
+                      "origin",
+                      "destination"
+                    ],
+                    "whole_sides": [],
+                    "dataset": "provenance/OECDCreditorReportingSystem",
+                    "named_sets": [],
+                    "whole_named": [],
+                    "noted_words": [
+                      "oda"
+                    ]
+                  }
                 }
               },
               "status": "definite",
@@ -2044,7 +2059,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_0ef7295c4567b9d3",
+                    "capability_version": "cap_1331d31bedfeae92",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -4563,7 +4578,22 @@
                 "window": "all",
                 "excluded_datasets": [],
                 "exclusions": [],
-                "warnings": []
+                "warnings": [],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {},
+                  "named_sides": [
+                    "origin",
+                    "destination"
+                  ],
+                  "whole_sides": [],
+                  "dataset": "provenance/OECDCreditorReportingSystem",
+                  "named_sets": [],
+                  "whole_named": [],
+                  "noted_words": [
+                    "oda"
+                  ]
+                }
               },
               "sources": [
                 {
@@ -4631,35 +4661,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 4285,
+                "total": 5514,
                 "by_step": {
-                  "recall": 627,
+                  "recall": 713,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 2,
-                  "shape_probe_coverage": 8,
-                  "shape_probe": 148,
-                  "shape_groups": 195,
-                  "shape_labels": 14,
-                  "shape_admission": 51,
+                  "shape_probe_coverage": 4,
+                  "shape_probe": 267,
+                  "shape_groups": 482,
+                  "shape_labels": 51,
+                  "shape_admission": 274,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 0,
-                  "shape_rank": 144,
-                  "shape": 644,
+                  "shape_denominators": 568,
+                  "shape_quantity": 2,
+                  "shape_rank": 91,
+                  "shape": 2042,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 391,
-                  "bind": 36,
-                  "phase_bind": 695,
-                  "phase_settle": 128,
-                  "phase_place_bindings": 50,
+                  "jev_bind": 385,
+                  "bind": 52,
+                  "phase_bind": 106,
+                  "phase_settle": 419,
+                  "phase_place_bindings": 44,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 926,
-                  "phase_materialise": 232,
-                  "answer": 79,
-                  "options": 299,
-                  "phase_outcome": 178
+                  "materialise": 987,
+                  "phase_materialise": 337,
+                  "answer": 56,
+                  "options": 197,
+                  "phase_outcome": 176
                 }
               },
               "restatement": {
@@ -4793,7 +4823,19 @@
                   "window": "all",
                   "excluded_datasets": [],
                   "exclusions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "question": {
+                    "members_in_words": true,
+                    "entity_words": {},
+                    "named_sides": [
+                      "origin",
+                      "destination"
+                    ],
+                    "whole_sides": [],
+                    "dataset": "provenance/OECDCreditorReportingSystem",
+                    "named_sets": [],
+                    "whole_named": []
+                  }
                 }
               },
               "status": "definite",
@@ -6599,7 +6641,7 @@
                         "held_by": []
                       }
                     ],
-                    "capability_version": "cap_0ef7295c4567b9d3",
+                    "capability_version": "cap_1331d31bedfeae92",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -9118,7 +9160,19 @@
                 "window": "all",
                 "excluded_datasets": [],
                 "exclusions": [],
-                "warnings": []
+                "warnings": [],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {},
+                  "named_sides": [
+                    "origin",
+                    "destination"
+                  ],
+                  "whole_sides": [],
+                  "dataset": "provenance/OECDCreditorReportingSystem",
+                  "named_sets": [],
+                  "whole_named": []
+                }
               },
               "sources": [
                 {
@@ -9186,35 +9240,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 4177,
+                "total": 5261,
                 "by_step": {
-                  "recall": 7,
-                  "phase_resolve_places": 1,
+                  "recall": 16,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 5,
-                  "shape_probe_coverage": 1,
-                  "shape_probe": 455,
-                  "shape_groups": 105,
-                  "shape_labels": 11,
-                  "shape_admission": 3,
+                  "shape_arcs": 11,
+                  "shape_probe_coverage": 7,
+                  "shape_probe": 359,
+                  "shape_groups": 215,
+                  "shape_labels": 46,
+                  "shape_admission": 17,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 0,
-                  "shape_quantity": 110,
-                  "shape_rank": 303,
-                  "shape": 1006,
+                  "shape_denominators": 6,
+                  "shape_quantity": 116,
+                  "shape_rank": 776,
+                  "shape": 1725,
                   "phase_prune_and_rank": 0,
-                  "jev_bind": 1288,
-                  "bind": 4,
-                  "phase_bind": 14,
-                  "phase_settle": 11,
-                  "phase_place_bindings": 41,
+                  "jev_bind": 1223,
+                  "bind": 9,
+                  "phase_bind": 256,
+                  "phase_settle": 19,
+                  "phase_place_bindings": 31,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 198,
-                  "phase_materialise": 11,
-                  "answer": 253,
-                  "options": 106,
-                  "phase_outcome": 1237
+                  "materialise": 481,
+                  "phase_materialise": 16,
+                  "answer": 419,
+                  "options": 98,
+                  "phase_outcome": 968
                 }
               },
               "restatement": {
@@ -9317,7 +9371,15 @@
                   "window": "all",
                   "excluded_datasets": [],
                   "exclusions": [],
-                  "warnings": []
+                  "warnings": [],
+                  "question": {
+                    "members_in_words": true,
+                    "entity_words": {},
+                    "named_sides": [],
+                    "whole_sides": [],
+                    "named_sets": [],
+                    "whole_named": []
+                  }
                 }
               },
               "status": "definite",
@@ -10665,7 +10727,7 @@
                       }
                     ],
                     "query_qualifiers": [],
-                    "capability_version": "cap_0ef7295c4567b9d3",
+                    "capability_version": "cap_1331d31bedfeae92",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": [
@@ -11202,7 +11264,7 @@
                             }
                           ],
                           "query_qualifiers": [],
-                          "capability_version": "cap_0ef7295c4567b9d3",
+                          "capability_version": "cap_1331d31bedfeae92",
                           "default_reading": {
                             "applied": true,
                             "removed_stat_vars": [
@@ -13339,7 +13401,15 @@
                 "window": "all",
                 "excluded_datasets": [],
                 "exclusions": [],
-                "warnings": []
+                "warnings": [],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {},
+                  "named_sides": [],
+                  "whole_sides": [],
+                  "named_sets": [],
+                  "whole_named": []
+                }
               },
               "sources": [
                 {
@@ -13836,7 +13906,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "3e0da0d5d2bb42f6a89a8c465dd3d28e"
+          "x-dfo-trace-id": "972be0f251b34b3cbb349ef2be4070b7"
         },
         "json": {
           "schema_version": 1,
@@ -19162,7 +19232,7 @@
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261029T171521Z-7d0a5854",
             "served_from": "head",
-            "confirmed_at": "2026-12-03T21:58:46.964317+00:00"
+            "confirmed_at": "2026-12-04T07:50:25.505683+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -19499,7 +19569,7 @@
               ]
             }
           },
-          "series_coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
+          "series_coverage_stamp": "f11c1f2dee6ecfc2b065184da77b9afd858c338afc975b60aa45e64cccef65ae",
           "retention": {
             "pinned": false,
             "held_until": "2026-12-31T19:41:02.591623Z"
@@ -19517,7 +19587,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A228f4a6d447c0e6a811c951c10522dda47f68ae38efede7be384c4c7e7d6f2d2?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "3e9de80d74d14e9dbe8cd6f694c5e163"
+          "x-dfo-trace-id": "004c10dabe57448fb39c90620d1793ed"
         }
       }
     },
@@ -19604,7 +19674,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "0672b9eaecb7431e80d4a40d4eb972ac"
+          "x-dfo-trace-id": "38c0e542d19c472da5b48857b3b357d1"
         },
         "json": {
           "schema_version": 1,
@@ -19776,8 +19846,8 @@
             "family_member_digest": "73519eeb75639bdae33042fc844830cd46becc08e4f9122dfcd0886e9875f657",
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261020T170016Z-691bf0da",
-            "served_from": "head",
-            "confirmed_at": "2026-12-03T21:58:48.431526+00:00"
+            "served_from": "materialise",
+            "confirmed_at": "2026-12-04T07:50:28.626106+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -19962,7 +20032,7 @@
               ]
             }
           },
-          "series_coverage_stamp": "bc8d21052fcc0d54c6de95c329057abb128e4a7fffca2d9d4e3412fc1c982733",
+          "series_coverage_stamp": "f11c1f2dee6ecfc2b065184da77b9afd858c338afc975b60aa45e64cccef65ae",
           "retention": {
             "pinned": true
           }
@@ -19979,7 +20049,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3Af4ab978dd264c4891a5a44241180631ab51c8c135218e6a94f356f82455f65f8?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "e28889eb70ac4b3a84080727061e03e4"
+          "x-dfo-trace-id": "39333909da0a43169522b7d045b141f3"
         }
       }
     },
