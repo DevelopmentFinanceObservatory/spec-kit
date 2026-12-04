@@ -131,6 +131,7 @@
             "graph.documentation",
             "graph.sources",
             "graph.resolve",
+            "graph.variables",
             "graph.schema",
             "graph.schema_node",
             "graph.schema_check",
@@ -335,6 +336,7 @@
                   "graph.documentation",
                   "graph.sources",
                   "graph.resolve",
+                  "graph.variables",
                   "graph.schema",
                   "graph.schema_node",
                   "graph.schema_check",
@@ -1182,6 +1184,32 @@
                 "items": {
                   "enum": [
                     "GET /api/graph/roots"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "endpoint": {
+                "const": "graph.variables"
+              }
+            },
+            "required": [
+              "endpoint"
+            ]
+          },
+          "then": {
+            "required": [
+              "operations"
+            ],
+            "properties": {
+              "operations": {
+                "items": {
+                  "enum": [
+                    "GET /api/graph/variables"
                   ]
                 }
               }

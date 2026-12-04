@@ -3845,6 +3845,14 @@
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        },
+        {
+          "endpoint": "graph.variables",
+          "operations": [
+            "GET /api/graph/variables"
+          ],
+          "channel": "problem_details",
+          "http_status": 404
         }
       ],
       "lifecycle": "active"
@@ -6238,6 +6246,14 @@
           "endpoint": "graph.schema",
           "operations": [
             "GET /api/graph/schema/search"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "graph.variables",
+          "operations": [
+            "GET /api/graph/variables"
           ],
           "channel": "problem_details",
           "http_status": 400
