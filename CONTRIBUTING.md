@@ -33,7 +33,7 @@ uv run ty check src/<import_name>
 The validators under `tools/` check the registries and vector suites without importing the packages, so they test the fixtures independently of the implementations. Run them from the repository root. Each is a self-contained script and uv installs its dependencies.
 
 ```bash
-uv run tools/validate_registry.py
+uv run tools/validate_registry.py --baseline origin/main  # refuses to run without a baseline
 uv run tools/validate_unit_registry.py
 uv run tools/validate_limit_registry.py
 uv run tools/validate_warning_reasons.py

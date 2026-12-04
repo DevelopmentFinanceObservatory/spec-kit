@@ -5,12 +5,13 @@
 # schemas with the operation list in python/descriptions/, which the
 # envelope references by $id.
 #
-# "Released" below means reachable from the most recent git tag on this
-# repo (pattern v*, found the same way `git describe --tags --abbrev=0`
-# does). This is the release point dataset-spec.toml uses and the one
-# `tools/validate_registry.py` diffs the working registry against.
-# Before the first tag, nothing below is enforceable yet and every artifact
-# may change freely.
+# "Released" below means reachable from the published release: the most
+# recent git tag on this repo (pattern v*, found the same way
+# `git describe --tags --abbrev=0` does), or, while no tag exists,
+# `origin/main`. This is the release point dataset-spec.toml uses.
+# `tools/validate_registry.py` diffs the working registry against
+# `--baseline <ref>`, or else that tag, and refuses to run with neither;
+# CI passes `--baseline origin/main`.
 #
 # The code registry entries this family adds (the presentation write
 # surface's refusal codes) are governed by the existing registry-wide

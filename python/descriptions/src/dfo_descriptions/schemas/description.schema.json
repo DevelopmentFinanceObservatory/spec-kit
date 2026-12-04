@@ -1294,7 +1294,7 @@
       }
     },
     "caveat": {
-      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out or summed the rows of several reporting organisations, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks. A `reporters_summed` caveat names the step whose values add the rows of two or more reporting organisations of a dataset whose members report overlapping accounts, the step's `reporters_summed`. A `reporters_combined` caveat applies to the whole frame, which sets the figures of two or more such reporting organisations side by side with no value adding two of them, so it names no series, entities, periods or step, and its `count` counts them.",
+      "description": "A fact about the data, naming what it applies to: series, entities, periods, or the step that left data out or summed the rows of several reporting organisations, with `text`, the composer's sentence for it. A stored caveat holds the facts and no `text`. A `step` names a step in the description's `steps`, which `check_description` checks. A `reporters_summed` caveat names the step whose values add the rows of two or more reporting organisations of a dataset whose members report overlapping accounts, the step's `reporters_summed`. A `reporters_combined` caveat applies to the whole frame, which sets the figures of two or more such reporting organisations side by side with no value adding two of them, so it names no series, entities, periods or step, and its `count` counts them. A `change_left_out` caveat says a stat card draws its headline without the change its intent asks for, because the change's basis period is unobserved or the change is undefined (a percent change from a base of zero or less, or a result that is not finite); it names in `periods` the basis periods it concerns, one or two, and may say why in `reason`: `basis_unobserved` when those periods hold no observed value, `change_undefined` when the change is undefined over them.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1341,7 +1341,8 @@
             "break_in_series",
             "coverage_gap",
             "reporters_summed",
-            "reporters_combined"
+            "reporters_combined",
+            "change_left_out"
           ]
         },
         "series": {
@@ -1370,6 +1371,13 @@
         },
         "step": {
           "$ref": "steps.schema.json#/$defs/step_id"
+        },
+        "reason": {
+          "description": "On `change_left_out`, why the change is left out: `basis_unobserved` when the periods it names hold no observed value, `change_undefined` when the change is undefined over them (a percent change from a base of zero or less, or a result that is not finite). Every other kind refuses it.",
+          "enum": [
+            "basis_unobserved",
+            "change_undefined"
+          ]
         },
         "count": {
           "description": "On `reporters_combined`, how many reporting organisations the rows set side by side, at least 2: a version's rows, or the rows a card draws. On every other kind, how many values or entities it applies to, when more than the references name.",
@@ -1423,6 +1431,33 @@
               "entities": false,
               "periods": false,
               "step": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "change_left_out"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "periods"
+            ],
+            "properties": {
+              "periods": {
+                "maxItems": 2
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": false
             }
           }
         }

@@ -2,10 +2,10 @@
 
 Validators for the registries and the conformance vector suites. Each script checks committed JSON against its schema and against the rules the schema cannot express. None of them generates files or imports the package whose vectors it checks. Their tests are in `tools/tests`.
 
-`validate_registry.py` validates `registries/codes.json` against `schemas/registry/code-registry.schema.json` (which enforces field shapes, the lower-snake-case code pattern, and the closed endpoint/door/channel vocabulary documented in `schemas/registry/README.md`) and checks what a JSON Schema cannot express on its own: code uniqueness, sort order, and classification/channel consistency. It is a PEP 723 script. Run it with:
+`validate_registry.py` validates `registries/codes.json` against `schemas/registry/code-registry.schema.json` (which enforces field shapes, the lower-snake-case code pattern, and the closed endpoint/door/channel vocabulary documented in `schemas/registry/README.md`) and checks what a JSON Schema cannot express on its own: code uniqueness, sort order, classification/channel consistency, the sort order of each mapping's `operations`, that every endpoint in the schema's `endpoint` enum has exactly one operation rule, byte-identity with the packaged mirror, and `registries/operation-corrections.json`. It then compares the registry with a baseline, the registry consumers pin, and fails on a changed published entry or a narrowed mapping. A published operation may leave a mapping only when it is retired (no endpoint's operation rule lists it), moved (another mapping of the same code serves it on the same channel and status), or corrected (the corrections file names its code, endpoint, channel and operation with a reason). The baseline is `--baseline <ref>`, or else the latest `v*` tag reachable from HEAD; with neither the script refuses to run, and CI passes `origin/main`. It is a PEP 723 script. Run it with:
 
 ```bash
-uv run tools/validate_registry.py
+uv run tools/validate_registry.py --baseline origin/main
 ```
 
 `validate_limit_registry.py` validates `registries/limit-names.json` against `schemas/registry/limit-name-registry.schema.json` and checks what the schema cannot express: entries sorted by `name` with each `name` once, and byte-identity with the packaged mirror. It does not import `dfo_spec_kit`. Also a PEP 723 script:

@@ -1,21 +1,33 @@
 """Tests for tools/validate_registry.py's check_immutability, specifically the
-`mappings`-growth rule: mappings are matched across tags by `(endpoint,
+`mappings`-growth rule: mappings are matched against the baseline by `(endpoint,
 channel)`, a matched pair may only add doors and must keep its `http_status`,
 and a new key is permitted when its channel is legal for the entry's
-classification. Every other field stays byte-equal to what a release tag
+classification. Every other field stays byte-equal to what the baseline
 published, and reordering `mappings` changes nothing.
 
 Also tests schema_legal_doors' retirement carve-out: a door dropped from the
 schema's own doors enum (`spec_resubmit` is the real example) may disappear
-from a tagged mapping's `doors`, or take its whole mapping with it if it was
+from a published mapping's `doors`, or take its whole mapping with it if it was
 the mapping's only door, without either counting as narrowing; a door still
 in the enum may not shrink, even alongside a retired one in the same mapping.
 
 Also tests check_entries' precondition for that matching: an entry's
 `mappings` may not repeat an `(endpoint, channel)` pair.
 
-Also tests the schema's coupling of `mappings`: doors to endpoints, and
-`mcp.tools` to `mcp_refusal` in both directions.
+Also tests the per-operation rules: a published mapping's `operations` only
+grow, a published mapping from format version 1, which lists none, may be
+narrowed once, and check_entries refuses operations out of order.
+
+Also tests the schema's coupling of `mappings`: doors to endpoints,
+operations to endpoints, and `mcp.tools` to `mcp_refusal` in both
+directions.
+
+Also tests the rules for a published operation leaving a mapping: allowed
+when its route is gone from the schema's operation rule (the review's
+retirement of `GET /api/presentation/share-sample`, replayed on the real
+registry) or when the corrections file names it, refused otherwise; the
+corrections file's own checks; the explicit baseline; and that every endpoint
+in the schema's vocabulary has exactly one operation rule.
 
 Run with: uv run --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
 (importing tools/validate_registry.py imports jsonschema at module scope,
@@ -35,7 +47,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-CheckFn = Callable[[dict[str, Any]], list[str]]
+CheckFn = Callable[..., list[str]]
 
 _MODULE_PATH = Path(__file__).resolve().parent.parent / "validate_registry.py"
 _spec = importlib.util.spec_from_file_location("validate_registry", _MODULE_PATH)
@@ -89,28 +101,34 @@ def _legal_doors() -> frozenset[str]:
     return validate_registry.schema_legal_doors(schema)
 
 
+def _schema() -> Any:
+    return json.loads(_SCHEMA_PATH.read_text())
+
+
 @pytest.fixture
-def check(monkeypatch: pytest.MonkeyPatch) -> CheckFn:
-    """Run check_immutability against one fixed tagged entry, with no git
-    involved: `latest_release_tag` and `registry_at_tag` are monkeypatched to
-    a literal tag name and a literal old registry, so nothing shells out to
-    git or reads this worktree's own history. `legal_doors` defaults to the
-    real schema's current door enum.
+def check() -> CheckFn:
+    """Run check_immutability against one fixed published entry, with no git
+    involved: the baseline registry is a literal holding `old_entry`.
+    `legal_doors` defaults to the real schema's current door enum, the
+    operation rules to the real schema's, and the corrections to none.
     """
 
     def _run(
         new_entry: dict[str, Any],
         old_entry: dict[str, Any] | None = None,
         legal_doors: frozenset[str] | None = None,
+        format_version: int = 2,
+        corrections: frozenset[tuple[str, str, str, str]] = frozenset(),
     ) -> list[str]:
         old = old_entry if old_entry is not None else _entry(_OLD_MAPPINGS)
-        monkeypatch.setattr(validate_registry, "latest_release_tag", lambda: _TAG)
-        monkeypatch.setattr(
-            validate_registry, "registry_at_tag", lambda tag: {"entries": [old]}
+        return validate_registry.check_immutability(
+            [new_entry],
+            {"format_version": format_version, "entries": [old]},
+            baseline=_TAG,
+            legal_doors=legal_doors if legal_doors is not None else _legal_doors(),
+            operation_rules=validate_registry.schema_operation_rules(_schema()),
+            corrections=corrections,
         )
-        doors = legal_doors if legal_doors is not None else _legal_doors()
-        _, problems = validate_registry.check_immutability([new_entry], doors)
-        return problems
 
     return _run
 
@@ -280,26 +298,89 @@ def test_channel_changed_fails_naming_removed_key(check: CheckFn) -> None:
     assert "'no_data_reason'" in problems[0]
 
 
-def test_status_changed_fails(check: CheckFn) -> None:
+@pytest.mark.parametrize("format_version", [1, 2])
+def test_status_changed_fails(check: CheckFn, format_version: int) -> None:
     new_mappings = [
         _OLD_MAPPINGS[0],
         {**_OLD_MAPPINGS[1], "http_status": 422},
     ]
-    problems = check(_entry(new_mappings))
+    problems = check(_entry(new_mappings), format_version=format_version)
     assert len(problems) == 1
     assert "http_status changed from 409 to 422" in problems[0]
+
+
+_SHARE_READ = "GET /api/presentation/shares/{share_id}"
+_SHARE_CREATE = "POST /api/presentation/shares"
+
+
+@pytest.mark.parametrize(
+    ("format_version", "old_operations", "new_operations", "expected"),
+    [
+        pytest.param(
+            1,
+            [_SHARE_CREATE, _SHARE_READ],
+            [_SHARE_CREATE],
+            [],
+            id="format-1-narrows-once",
+        ),
+        pytest.param(2, [_SHARE_CREATE], [_SHARE_CREATE, _SHARE_READ], [], id="grows"),
+        pytest.param(
+            2,
+            [_SHARE_CREATE, _SHARE_READ],
+            [_SHARE_CREATE],
+            [f"dropped operation(s) [{_SHARE_READ!r}]"],
+            id="drops",
+        ),
+    ],
+)
+def test_operations_only_grow(
+    check: CheckFn,
+    format_version: int,
+    old_operations: list[str],
+    new_operations: list[str],
+    expected: list[str],
+) -> None:
+    old_mapping: dict[str, Any] = {
+        "endpoint": "presentation.shares",
+        "operations": old_operations,
+        "channel": "problem_details",
+        "http_status": 413,
+    }
+    new_mapping = {**old_mapping, "operations": new_operations}
+    problems = check(
+        _entry([new_mapping]),
+        old_entry=_entry([old_mapping]),
+        format_version=format_version,
+    )
+    assert len(problems) == len(expected)
+    for problem, fragment in zip(problems, expected, strict=True):
+        assert fragment in problem
+
+
+def test_check_entries_rejects_unsorted_operations() -> None:
+    mapping = {
+        "endpoint": "presentation.shares",
+        "operations": [_SHARE_CREATE, _SHARE_READ],
+        "channel": "problem_details",
+        "http_status": 404,
+    }
+    assert validate_registry.check_entries([_entry([mapping])]) != []
+    mapping["operations"].sort()
+    assert validate_registry.check_entries([_entry([mapping])]) == []
 
 
 def test_mappings_reordered_passes(check: CheckFn) -> None:
     assert check(_entry(list(reversed(_OLD_MAPPINGS)))) == []
 
 
-def test_non_mapping_field_change_fails(check: CheckFn) -> None:
+@pytest.mark.parametrize("format_version", [1, 2])
+def test_non_mapping_field_change_fails(check: CheckFn, format_version: int) -> None:
     problems = check(
-        _entry(_OLD_MAPPINGS, definition="A different definition entirely.")
+        _entry(_OLD_MAPPINGS, definition="A different definition entirely."),
+        format_version=format_version,
     )
     assert len(problems) == 1
-    assert "other than lifecycle or mappings" in problems[0]
+    assert "['definition']" in problems[0]
 
 
 def test_check_entries_rejects_duplicate_mapping_key() -> None:
@@ -330,6 +411,18 @@ def schema_validator() -> Draft202012Validator:
     return Draft202012Validator(schema["$defs"]["mapping"])
 
 
+def _operations(endpoint: str) -> dict[str, Any]:
+    """The `operations` member that names every operation the real schema gives `endpoint`,
+    or nothing for an endpoint that takes none."""
+    schema = json.loads(_SCHEMA_PATH.read_text())
+    for clause in schema["$defs"]["mapping"]["allOf"]:
+        const = clause["if"].get("properties", {}).get("endpoint", {}).get("const")
+        operations = clause["then"].get("properties", {}).get("operations")
+        if const == endpoint and operations is not None:
+            return {"operations": operations["items"]["enum"]}
+    return {}
+
+
 @pytest.mark.parametrize(
     "endpoint",
     [
@@ -350,11 +443,12 @@ def test_schema_rejects_doors_on_non_search_endpoint(
 ) -> None:
     mapping = {
         "endpoint": endpoint,
-        "doors": ["raw_text"],
+        **_operations(endpoint),
         "channel": "problem_details",
         "http_status": 400,
     }
-    assert list(schema_validator.iter_errors(mapping))
+    assert schema_validator.is_valid(mapping)
+    assert not schema_validator.is_valid({**mapping, "doors": ["raw_text"]})
 
 
 @pytest.mark.parametrize(
@@ -370,11 +464,51 @@ def test_schema_rejects_invalid_search_doors(
 ) -> None:
     mapping = {
         "endpoint": endpoint,
-        "doors": doors,
+        **_operations(endpoint),
         "channel": "problem_details",
         "http_status": 400,
     }
-    assert list(schema_validator.iter_errors(mapping))
+    assert schema_validator.is_valid(mapping)
+    assert not schema_validator.is_valid({**mapping, "doors": doors})
+
+
+@pytest.mark.parametrize(
+    ("mapping", "valid"),
+    [
+        pytest.param(
+            {"endpoint": "presentation.shares", "operations": [_SHARE_CREATE]},
+            True,
+            id="own-operation",
+        ),
+        pytest.param(
+            {"endpoint": "presentation.shares"}, False, id="route-endpoint-names-none"
+        ),
+        pytest.param(
+            {"endpoint": "presentation.write", "operations": [_SHARE_CREATE]},
+            False,
+            id="another-endpoints-operation",
+        ),
+        pytest.param({"endpoint": "platform.any"}, True, id="platform-any-names-none"),
+        pytest.param(
+            {"endpoint": "platform.any", "operations": [_SHARE_CREATE]},
+            False,
+            id="platform-any-names-one",
+        ),
+        pytest.param(
+            {
+                "endpoint": "graph.schema_node",
+                "operations": ["GET /api/graph/schema/node/{dcid}"],
+            },
+            True,
+            id="schema-node-read",
+        ),
+    ],
+)
+def test_schema_couples_operations_to_their_endpoint(
+    schema_validator: Draft202012Validator, mapping: dict[str, Any], valid: bool
+) -> None:
+    problem = {**mapping, "channel": "problem_details", "http_status": 404}
+    assert schema_validator.is_valid(problem) is valid
 
 
 @pytest.mark.parametrize(
@@ -390,10 +524,420 @@ def test_schema_rejects_invalid_search_doors(
             False,
         ),
         ({"endpoint": "mcp.tools", "channel": "no_data_reason"}, False),
-        ({"endpoint": "datasets.mint", "channel": "mcp_refusal"}, False),
+        (
+            {
+                "endpoint": "datasets.mint",
+                "operations": ["POST /api/datasets"],
+                "channel": "mcp_refusal",
+            },
+            False,
+        ),
     ],
 )
 def test_schema_couples_mcp_tools_and_mcp_refusal(
     schema_validator: Draft202012Validator, mapping: dict[str, Any], valid: bool
 ) -> None:
     assert schema_validator.is_valid(mapping) is valid
+
+
+_SHARE_SAMPLE = "GET /api/presentation/share-sample"
+_REGISTRY_PATH = _SCHEMA_PATH.parents[2] / "registries/codes.json"
+
+
+def _without_operation(document: Any, operation: str) -> Any:
+    """A copy of a registry with `operation` removed from every mapping, and a
+    mapping that named only `operation` removed whole."""
+    copy = json.loads(json.dumps(document))
+    for entry in copy["entries"]:
+        for mapping in entry["mappings"]:
+            if operation in (mapping.get("operations") or ()):
+                mapping["operations"].remove(operation)
+        entry["mappings"] = [m for m in entry["mappings"] if m.get("operations") != []]
+    return copy
+
+
+def _listings(document: Any, operation: str) -> list[tuple[str, str, str, str]]:
+    """Every (code, endpoint, channel, operation) whose mapping lists `operation`."""
+    return [
+        (entry["code"], mapping["endpoint"], mapping["channel"], operation)
+        for entry in document["entries"]
+        for mapping in entry["mappings"]
+        if operation in (mapping.get("operations") or ())
+    ]
+
+
+def _codes_listing(document: Any, operation: str) -> list[str]:
+    return sorted({code for code, *_ in _listings(document, operation)})
+
+
+def _published() -> Any:
+    return json.loads(_REGISTRY_PATH.read_text())
+
+
+def _compare(
+    schema: Any,
+    working: Any,
+    corrections: frozenset[tuple[str, str, str, str]] = frozenset(),
+) -> list[str]:
+    """Publish the real registry as the baseline, then validate `working`
+    against `schema` and compare it with the baseline."""
+    return validate_registry.check_schema(
+        working, schema
+    ) + validate_registry.check_immutability(
+        working["entries"],
+        _published(),
+        baseline=_TAG,
+        legal_doors=validate_registry.schema_legal_doors(schema),
+        operation_rules=validate_registry.schema_operation_rules(schema),
+        corrections=corrections,
+    )
+
+
+def _run_share_sample_drop(
+    schema: Any, corrections: frozenset[tuple[str, str, str, str]] = frozenset()
+) -> list[str]:
+    """Drop the share-sample route from every mapping that names it."""
+    return _compare(
+        schema, _without_operation(_published(), _SHARE_SAMPLE), corrections
+    )
+
+
+def test_retired_route_may_leave_published_mappings() -> None:
+    """The review's simulation: retiring the share-sample route from the
+    schema's presentation.shares rule and from the registry passes."""
+    schema = _schema()
+    for clause in schema["$defs"]["mapping"]["allOf"]:
+        endpoint = clause["if"].get("properties", {}).get("endpoint", {})
+        if endpoint.get("const") == "presentation.shares":
+            clause["then"]["properties"]["operations"]["items"]["enum"].remove(
+                _SHARE_SAMPLE
+            )
+    assert _run_share_sample_drop(schema) == []
+
+
+def test_operation_dropped_from_live_route_fails() -> None:
+    published = json.loads(_REGISTRY_PATH.read_text())
+    codes = _codes_listing(published, _SHARE_SAMPLE)
+    assert codes
+
+    problems = _run_share_sample_drop(_schema())
+
+    assert len(problems) == len(codes)
+    for code, problem in zip(codes, problems, strict=True):
+        assert problem.startswith(f"{code}: ")
+        assert "'presentation.shares'" in problem
+        assert _SHARE_SAMPLE in problem
+
+
+def test_corrected_operation_may_leave_live_route() -> None:
+    published = json.loads(_REGISTRY_PATH.read_text())
+    corrections = frozenset(_listings(published, _SHARE_SAMPLE))
+    assert _run_share_sample_drop(_schema(), corrections) == []
+
+
+@pytest.mark.parametrize(
+    ("corrections", "expected"),
+    [
+        pytest.param(frozenset(), ["removed"], id="live-route-refused"),
+        pytest.param(
+            frozenset(
+                {
+                    (
+                        "widget_missing",
+                        "presentation.shares",
+                        "problem_details",
+                        _SHARE_READ,
+                    )
+                }
+            ),
+            [],
+            id="corrected",
+        ),
+        pytest.param(
+            frozenset(
+                {("other_code", "presentation.shares", "problem_details", _SHARE_READ)}
+            ),
+            ["removed"],
+            id="correction-for-another-code",
+        ),
+        pytest.param(
+            frozenset(
+                {
+                    (
+                        "widget_missing",
+                        "presentation.shares",
+                        "no_data_reason",
+                        _SHARE_READ,
+                    )
+                }
+            ),
+            ["removed"],
+            id="correction-for-another-channel",
+        ),
+    ],
+)
+def test_mapping_whose_operations_are_all_released_may_be_removed(
+    check: CheckFn,
+    corrections: frozenset[tuple[str, str, str, str]],
+    expected: list[str],
+) -> None:
+    old_mapping = {
+        "endpoint": "presentation.shares",
+        "operations": [_SHARE_READ],
+        "channel": "problem_details",
+        "http_status": 404,
+    }
+    problems = check(
+        _entry([]), old_entry=_entry([old_mapping]), corrections=corrections
+    )
+    assert len(problems) == len(expected)
+    for problem, fragment in zip(problems, expected, strict=True):
+        assert fragment in problem
+
+
+def _corrections_schema() -> Any:
+    return json.loads(
+        (_SCHEMA_PATH.parent / "operation-corrections.schema.json").read_text()
+    )
+
+
+def _correction(code: str, operation: str = _SHARE_READ) -> dict[str, str]:
+    return {
+        "code": code,
+        "endpoint": "presentation.shares",
+        "channel": "problem_details",
+        "operation": operation,
+        "reason": "The share read handler never raises this code.",
+    }
+
+
+@pytest.mark.parametrize(
+    ("corrections", "expected"),
+    [
+        pytest.param([_correction("a_code"), _correction("b_code")], 0, id="valid"),
+        pytest.param([_correction("b_code"), _correction("a_code")], 1, id="unsorted"),
+        pytest.param([_correction("a_code"), _correction("a_code")], 1, id="repeated"),
+        pytest.param([{**_correction("a_code"), "reason": ""}], 1, id="no-reason"),
+        pytest.param(
+            [{k: v for k, v in _correction("a_code").items() if k != "operation"}],
+            1,
+            id="no-operation",
+        ),
+        pytest.param(
+            [{k: v for k, v in _correction("a_code").items() if k != "channel"}],
+            1,
+            id="no-channel",
+        ),
+    ],
+)
+def test_load_corrections(corrections: list[dict[str, str]], expected: int) -> None:
+    _, problems = validate_registry.load_corrections(
+        {"format_version": 1, "corrections": corrections}, _corrections_schema()
+    )
+    assert len(problems) == expected
+
+
+def test_committed_corrections_file_is_valid() -> None:
+    document = json.loads(
+        (_REGISTRY_PATH.parent / "operation-corrections.json").read_text()
+    )
+    _, problems = validate_registry.load_corrections(document, _corrections_schema())
+    assert problems == []
+
+
+def test_correction_of_an_operation_still_listed_fails() -> None:
+    mapping = {
+        "endpoint": "presentation.shares",
+        "operations": [_SHARE_READ],
+        "channel": "problem_details",
+        "http_status": 404,
+    }
+    correction = (
+        "widget_missing",
+        "presentation.shares",
+        "problem_details",
+        _SHARE_READ,
+    )
+    entries = [_entry([mapping])]
+    assert validate_registry.check_corrections_applied(frozenset({correction}), entries)
+    assert not validate_registry.check_corrections_applied(
+        frozenset({correction}), [_entry([])]
+    )
+
+
+def test_baseline_is_required_without_a_release_tag(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(validate_registry, "latest_release_tag", lambda: None)
+    assert validate_registry.resolve_baseline("origin/main") == "origin/main"
+    with pytest.raises(validate_registry.ValidationError, match="--baseline"):
+        validate_registry.resolve_baseline(None)
+
+    def _unreachable(ref: str) -> Any:
+        raise AssertionError(f"read the registry at {ref!r} with no baseline")
+
+    monkeypatch.setattr(validate_registry, "registry_at_ref", _unreachable)
+    assert validate_registry.main([]) == 1
+    assert "--baseline" in capsys.readouterr().err
+
+
+def test_baseline_defaults_to_the_latest_release_tag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(validate_registry, "latest_release_tag", lambda: _TAG)
+    assert validate_registry.resolve_baseline(None) == _TAG
+
+
+def _http_endpoints(schema: Any) -> dict[str, frozenset[str]]:
+    rules = validate_registry.schema_operation_rules(schema)
+    return {endpoint: rule for endpoint, rule in rules.items() if rule is not None}
+
+
+def test_every_endpoint_has_exactly_one_operation_rule() -> None:
+    schema = _schema()
+    assert validate_registry.check_operation_rules(schema) == []
+    assert _http_endpoints(schema)
+
+    schema["$defs"]["mapping"]["properties"]["endpoint"]["enum"].append(
+        "presentation.unruled"
+    )
+    problems = validate_registry.check_operation_rules(schema)
+    assert len(problems) == 1
+    assert "'presentation.unruled' has 0 operation rules" in problems[0]
+
+
+def test_http_operation_rule_must_require_operations() -> None:
+    schema = _schema()
+    clause = _rule_clause(schema, "presentation.shares")
+    clause["then"]["required"].remove("operations")
+    problems = validate_registry.check_operation_rules(schema)
+    assert len(problems) == 1
+    assert "'presentation.shares'" in problems[0]
+    assert "required" in problems[0]
+
+
+def _rule_clause(schema: Any, endpoint: str) -> dict[str, Any]:
+    """The `$defs.mapping.allOf` clause holding `endpoint`'s operation rule."""
+    for clause in schema["$defs"]["mapping"]["allOf"]:
+        const = clause["if"].get("properties", {}).get("endpoint", {}).get("const")
+        if const == endpoint and "operations" in clause["then"].get("properties", {}):
+            return clause
+    raise AssertionError(f"no operation rule for {endpoint!r}")
+
+
+def _renamed(document: Any, old: str, new: str) -> Any:
+    """A copy of a schema or registry with endpoint `old` spelled `new`."""
+    return json.loads(json.dumps(document).replace(f'"{old}"', f'"{new}"'))
+
+
+def _fold_schema(schema: Any, source: str, target: str) -> Any:
+    """A copy of `schema` with endpoint `source` removed and its routes
+    moved into `target`'s operation rule."""
+    schema = json.loads(json.dumps(schema))
+    mapping_schema = schema["$defs"]["mapping"]
+    operations = _rule_clause(schema, source)["then"]["properties"]["operations"]
+    target_enum = _rule_clause(schema, target)["then"]["properties"]["operations"][
+        "items"
+    ]["enum"]
+    target_enum[:] = sorted({*target_enum, *operations["items"]["enum"]})
+    mapping_schema["properties"]["endpoint"]["enum"].remove(source)
+    kept = []
+    for clause in mapping_schema["allOf"]:
+        endpoint_test = clause["if"].get("properties", {}).get("endpoint", {})
+        if endpoint_test.get("const") == source:
+            continue
+        if source in endpoint_test.get("enum", ()):
+            endpoint_test["enum"].remove(source)
+        kept.append(clause)
+    mapping_schema["allOf"] = kept
+    return schema
+
+
+def _fold_registry(document: Any, source: str, target: str, *, follow: bool) -> Any:
+    """A copy of a registry with every mapping on `source` removed, its
+    operations joining the code's mapping on `target` when `follow` is set."""
+    document = json.loads(json.dumps(document))
+    for entry in document["entries"]:
+        moved = [m for m in entry["mappings"] if m["endpoint"] == source]
+        entry["mappings"] = [m for m in entry["mappings"] if m["endpoint"] != source]
+        if not follow:
+            continue
+        for mapping in moved:
+            existing = next(
+                (
+                    m
+                    for m in entry["mappings"]
+                    if (m["endpoint"], m["channel"]) == (target, mapping["channel"])
+                ),
+                None,
+            )
+            if existing is None:
+                entry["mappings"].append({**mapping, "endpoint": target})
+                continue
+            assert existing.get("http_status") == mapping.get("http_status")
+            existing["operations"] = sorted(
+                {*existing["operations"], *mapping["operations"]}
+            )
+    return document
+
+
+_SCHEMA_CHECK = "POST /api/graph/schema/check"
+
+
+def test_renamed_endpoint_keeps_its_published_codes() -> None:
+    """Renaming graph.schema_node passes while every mapping follows, and a
+    code dropped in the same change fails."""
+    schema = _renamed(_schema(), "graph.schema_node", "graph.schema_read")
+    working = _renamed(_published(), "graph.schema_node", "graph.schema_read")
+    assert _compare(schema, working) == []
+
+    timeout = next(e for e in working["entries"] if e["code"] == "timeout")
+    timeout["mappings"] = [
+        m for m in timeout["mappings"] if m["endpoint"] != "graph.schema_read"
+    ]
+    problems = _compare(schema, working)
+    assert len(problems) == 1
+    assert problems[0].startswith("timeout: ")
+    assert "'graph.schema_node'" in problems[0]
+
+
+@pytest.mark.parametrize("follow", [True, False])
+def test_route_moved_to_another_endpoint_keeps_its_published_codes(
+    follow: bool,
+) -> None:
+    """Folding graph.schema_check into graph.schema_node passes when its
+    codes follow the route and fails for each code left behind."""
+    published = _published()
+    codes = _codes_listing(published, _SCHEMA_CHECK)
+    assert codes
+
+    problems = _compare(
+        _fold_schema(_schema(), "graph.schema_check", "graph.schema_node"),
+        _fold_registry(
+            published, "graph.schema_check", "graph.schema_node", follow=follow
+        ),
+    )
+
+    if follow:
+        assert problems == []
+        return
+    assert [problem.split(":")[0] for problem in problems] == codes
+    for problem in problems:
+        assert _SCHEMA_CHECK in problem
+
+
+@pytest.mark.parametrize("endpoint", sorted(_http_endpoints(_schema())))
+def test_http_endpoint_mapping_needs_its_own_operations(
+    schema_validator: Draft202012Validator, endpoint: str
+) -> None:
+    operation = min(_http_endpoints(_schema())[endpoint])
+    mapping = {
+        "endpoint": endpoint,
+        "operations": [operation],
+        "channel": "problem_details",
+        "http_status": 404,
+    }
+    assert schema_validator.is_valid(mapping)
+    omitted = {k: v for k, v in mapping.items() if k != "operations"}
+    assert not schema_validator.is_valid(omitted)
+    assert not schema_validator.is_valid({**mapping, "operations": ["GET /unrelated"]})
