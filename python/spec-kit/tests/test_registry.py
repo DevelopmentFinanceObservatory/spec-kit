@@ -20,6 +20,7 @@ from dfo_spec_kit.registry import (
     WARNING_REASONS,
     CodeEntry,
     CodeMapping,
+    _registry_from_json,
     _warning_reasons_from_json,
     load_registry,
 )
@@ -103,6 +104,40 @@ def test_permits_ignores_door_when_mapping_declares_none() -> None:
         endpoint="search.resolve", channel="diagnostics_warning", door="parsed"
     )
     assert entry.permits(endpoint="search.resolve", channel="diagnostics_warning")
+
+
+@pytest.mark.parametrize(
+    ("operation", "permitted"),
+    [
+        ("POST /api/presentation/shares", True),
+        ("GET /api/presentation/shares/{share_id}", False),
+        (None, True),
+    ],
+)
+def test_permits_matches_an_operation_the_mapping_lists(
+    operation: str | None, permitted: bool
+) -> None:
+    entry = REGISTRY["payload_too_large"]
+    assert (
+        entry.permits(
+            endpoint="presentation.shares",
+            channel="problem_details",
+            operation=operation,
+        )
+        is permitted
+    )
+
+
+def test_platform_any_mapping_names_no_operations() -> None:
+    mapping = next(
+        m for m in REGISTRY["internal_error"].mappings if m.endpoint == "platform.any"
+    )
+    assert mapping.operations is None
+
+
+def test_registry_loader_refuses_another_format_version() -> None:
+    with pytest.raises(ValueError):
+        _registry_from_json({"format_version": 1, "entries": []})
 
 
 def test_options_endpoint_codes_carry_the_extended_vocabulary() -> None:
