@@ -6192,6 +6192,64 @@
         ],
         "title": "ArtifactEntryModel"
       },
+      "AskedDirection": {
+        "properties": {
+          "words": {
+            "$ref": "#/components/schemas/AskedName",
+            "description": "the question's words for the place"
+          },
+          "places": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Places",
+            "description": "the places the answer binds for those words"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/RoleAxis",
+            "description": "the flow side the answer reads the place on"
+          },
+          "read_by": {
+            "$ref": "#/components/schemas/UndirectedRule",
+            "description": "why: 'complement', the question names the other side; 'operation', its operation looks across the other side; 'declaration', a dataset lists the place among its providers; 'coverage', only that side holds data at the place"
+          },
+          "listed_by": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Listed By",
+            "description": "for 'declaration', the datasets, by provenance dcid, that list the place among their providers. [] for another reason"
+          },
+          "listed_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskedName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "for 'declaration', the name of the dataset the answer cited, which a rebuilt part cites where it serves none of listed_by. None for another reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "words",
+          "places",
+          "axis",
+          "read_by"
+        ],
+        "title": "AskedDirection",
+        "description": "The place a question named without a direction, and the flow side and reason the\nanswer read it on, as its direction_inferred departure states them."
+      },
       "AskedExclusion": {
         "properties": {
           "phrase": {
@@ -6266,6 +6324,16 @@
         "title": "AskedMeasure",
         "description": "One measure-axis value an answer reads, and whether the request named it or the\nmeasure election chose it."
       },
+      "AskedName": {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+      },
+      "AskedNotedWord": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+      },
       "AskedOrganisation": {
         "properties": {
           "name": {
@@ -6295,6 +6363,207 @@
         ],
         "title": "AskedOrganisation",
         "description": "An organisation an exclusion names by its bare name, which the question left out as\na source, with the parties the entity pack stores for it."
+      },
+      "AskedPopulation": {
+        "properties": {
+          "words": {
+            "$ref": "#/components/schemas/AskedName",
+            "description": "the question's words for it"
+          },
+          "parties": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Parties",
+            "description": "the parties it names: the totals of the whole set its phrase names, else the one party its words resolved to"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "words",
+          "parties"
+        ],
+        "title": "AskedPopulation",
+        "description": "A whole population a text of the question named, such as \"all donors\"."
+      },
+      "AskedQuestion": {
+        "properties": {
+          "members_in_words": {
+            "type": "boolean",
+            "title": "Members In Words",
+            "description": "whether the question was asked in words, so a side read whole offers its members with an each phrase ('for each donor'); false on the parsed door, which offers open_roles",
+            "default": false
+          },
+          "entity_words": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AskedName"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/AskedName"
+            },
+            "type": "object",
+            "maxProperties": 8,
+            "title": "Entity Words",
+            "description": "the question's words for each group the answer names, keyed by the group's label (EntityGroup.label), which its departures quote ('official donors' for 'official donors (DAC)'). A group absent here is quoted by its label"
+          },
+          "named_sides": {
+            "items": {
+              "$ref": "#/components/schemas/RoleAxis"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Named Sides",
+            "description": "the flow sides the question named a place, a group or a population on, or asked every member of. A side read whole that is absent here states that nothing was named on it, on whichever dataset the part reads"
+          },
+          "whole_sides": {
+            "items": {
+              "$ref": "#/components/schemas/AskedSide"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Whole Sides",
+            "description": "each side the answer reads whole that is absent from named_sides, with the totals its identity binds there. An edit binding other totals on such a side names it, so the rebuilt part no longer states that nothing was named there"
+          },
+          "dataset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset",
+            "description": "the dataset the code index elects for the answer's family, whose totals whole_sides holds. An edit compares a side's totals with whole_sides only while the part reads this dataset; a measure edit to another dataset binds that dataset's totals, which name nothing. None where the index elects none"
+          },
+          "named_sets": {
+            "items": {
+              "$ref": "#/components/schemas/AskedSet"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Named Sets",
+            "description": "each set the question named whose every member a role binds beside other places; a rebuilt part whose role still binds every member counts a member without values against the set (entity_unavailable), as the first answer did"
+          },
+          "whole_named": {
+            "items": {
+              "$ref": "#/components/schemas/AskedPopulation"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Whole Named",
+            "description": "each whole population a text of the question named; a part whose dataset publishes no total of one states so (whole_total_unpublished)"
+          },
+          "undirected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskedDirection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the place named without a direction that the answer states it read on one side (direction_inferred); a rebuilt part states it while its identity still binds the place on that side. None where the answer states none"
+          },
+          "noted_words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AskedNotedWord"
+                },
+                "type": "array",
+                "maxItems": 8,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noted Words",
+            "description": "the words of the question some declared dataset notes, such as 'aid', which ONE Data Climate Finance notes since its figures count other official flows as well as ODA. The answer states the note each dataset it reads declares on these words, so a switch to another publisher states that publisher's note, and a switch to a dataset noting none of them states none. None when the question states no such word"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AskedQuestion",
+        "description": "What a part's question gave its departures and dataset notes, beyond its identity. A\nrebuilt part states its departures from it against the identity it then answers: a\nswitch to another dataset states what a fresh question answered from that dataset\nwould, and an untouched part states what it stated."
+      },
+      "AskedSet": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Role",
+            "description": "the identity role key that binds the members"
+          },
+          "group": {
+            "$ref": "#/components/schemas/EntityGroup",
+            "description": "the set: its label, and its graph node or registry id"
+          },
+          "members": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 1024,
+            "minItems": 1,
+            "title": "Members",
+            "description": "the set's members, sorted"
+          },
+          "named_alone": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 1024,
+            "title": "Named Alone",
+            "description": "the members the question also named on their own on the role, sorted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "group",
+          "members"
+        ],
+        "title": "AskedSet",
+        "description": "A set the question named (\"Africa\") whose every member a role of the answer binds\nbeside other places, so a member without values counts against the set."
+      },
+      "AskedSide": {
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/RoleAxis",
+            "description": "the flow side: origin or destination"
+          },
+          "entities": {
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Entities",
+            "description": "the entity dcids the answer's identity binds on the side, sorted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "entities"
+        ],
+        "title": "AskedSide",
+        "description": "A flow side an answer reads as its whole population though the question named nothing\non it, with the totals its identity binds there."
       },
       "AskedWarning": {
         "properties": {
@@ -13495,7 +13764,7 @@
           "total_count": {
             "type": "integer",
             "title": "Total Count",
-            "description": "this dimension's own value count before capping"
+            "description": "this dimension's own count of non-null values before capping; a null is no value, so where `holds_null` is true and a select leaves this dimension unbound, the rows holding a null resolve one series more than `total_count`, unless the dimension is a facet (`unit`, `measurementMethod`, `provenance`): an unbound facet never splits a series, so its null adds none"
           },
           "truncated": {
             "type": "boolean",
@@ -13506,6 +13775,11 @@
             "type": "boolean",
             "title": "Plural",
             "description": "whether this frame's series hold more than one value of this dimension, a null counting as one; the estimates continuing a series hold its method, so they leave measurementMethod not plural"
+          },
+          "holds_null": {
+            "type": "boolean",
+            "title": "Holds Null",
+            "description": "whether any row of this frame holds a null in this dimension's column"
           }
         },
         "additionalProperties": false,
@@ -13515,7 +13789,8 @@
           "values",
           "total_count",
           "truncated",
-          "plural"
+          "plural",
+          "holds_null"
         ],
         "title": "FrameDimensionSummary",
         "description": "One dimension of a frame's structural view (`GET .../frames/{...}`\nwith neither `dimension` nor `query` given). Its values are capped to\nthe per-dimension listing cap."
@@ -13706,6 +13981,11 @@
             "type": "integer",
             "title": "Series Count",
             "description": "how many distinct series this frame resolves"
+          },
+          "selects_per_period": {
+            "type": "boolean",
+            "title": "Selects Per Period",
+            "description": "whether this frame keeps a selection of entities in each period, as a rank over each period with a limit upstream keeps each period's top or bottom entities; a table over such a frame lists only the rows each period kept, plus a missing row per series in a period the frame holds no row in, and its row count must be read from the frame's rows"
           }
         },
         "additionalProperties": false,
@@ -13714,7 +13994,8 @@
           "dimensions",
           "period_grain",
           "coverage",
-          "series_count"
+          "series_count",
+          "selects_per_period"
         ],
         "title": "FrameStructuralViewResponse",
         "description": "`GET /api/presentation/frames/{spec_id}/{content_version}`'s body\nwith neither `dimension` nor `query` given. It reports the frame's own\nstructural view, every dimension capped."
@@ -15830,6 +16111,11 @@
             "type": "integer",
             "title": "Series Count",
             "description": "how many distinct series this frame resolves"
+          },
+          "selects_per_period": {
+            "type": "boolean",
+            "title": "Selects Per Period",
+            "description": "whether this frame keeps a selection of entities in each period, as a rank over each period with a limit upstream keeps each period's top or bottom entities; a table over such a frame lists only the rows each period kept, plus a missing row per series in a period the frame holds no row in, and its row count must be read from the frame's rows"
           }
         },
         "additionalProperties": false,
@@ -15840,7 +16126,8 @@
           "dimensions",
           "period_grain",
           "coverage",
-          "series_count"
+          "series_count",
+          "selects_per_period"
         ],
         "title": "NewestFrameStructuralViewResponse",
         "description": "`GET /api/presentation/frames/{spec_id}`'s body with neither `dimension` nor `query`\ngiven: the structural view of the frame it resolved, and that frame's pair."
@@ -18030,6 +18317,17 @@
             "maxItems": 8,
             "title": "Warnings",
             "description": "the warnings about how the question was read that the answer states, which a rebuilt part states again while it answers the same measure (AskedWarning). A switch and an edit carry them, as excluded_datasets. [] when the answer states none"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AskedQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what the question gave the answer's departures and dataset notes (AskedQuestion), which a rebuilt part reads them from again, with no model call, against the identity it then answers. Present on every part a raw-text or parsed question answered, carried by a switch and an edit as excluded_datasets are. None, and absent from the response, on a part a bare identity or candidate post built, which states its departures without the question's words"
           }
         },
         "additionalProperties": false,
@@ -20207,6 +20505,10 @@
             "type": "object",
             "title": "Minimal Intents",
             "description": "each member type's own minimal legal intent"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/ReleaseLimits",
+            "description": "the chart limits a write is checked against, keyed by the `limit_name` a refusal of each states. A write over one is refused `resource_exhausted` with that `limit_name`"
           }
         },
         "additionalProperties": false,
@@ -20220,10 +20522,49 @@
           "envelope_schema",
           "component_schemas",
           "intent_schemas_tolerant",
-          "minimal_intents"
+          "minimal_intents",
+          "limits"
         ],
         "title": "ReleaseDocumentResponse",
         "description": "`GET /api/presentation/release`'s body. It carries the pinned\ncatalogue release's own identity and the vocabulary a client needs\nto mount tools without a second, out-of-band fetch of the catalogue\nbundle."
+      },
+      "ReleaseLimits": {
+        "properties": {
+          "MAX_LINE_CHART_SERIES": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Line Chart Series",
+            "description": "series a line chart draws, the `maxItems` of the select array in the catalogue's `line_chart` intent schema, which a release must state to build; checked where a write creates a line chart or changes its select"
+          },
+          "MAX_SERIES_PER_COMPONENT": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Series Per Component",
+            "description": "series any component may resolve, the assembler's policy; a release builds only when its `line_chart` and `bar_chart` component schemas hold at least this many `series`. It counts the series a select resolves, one per distinct key among the frame rows its bindings match, checked once every binding resolves on every write and render but a line chart's write held to MAX_LINE_CHART_SERIES"
+          },
+          "MAX_TABLE_ROWS": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Table Rows",
+            "description": "rows a table lists, the `maxItems` of `rows` in the catalogue's `table` component schema, which a release must state to build: its series times the periods of its window, or, on a frame keeping a selection in each period, the points the selection keeps"
+          },
+          "MAX_POINTS_PER_SERIES": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Points Per Series",
+            "description": "periods a window spans at the frame's grain, for every component type, tables included: the `maxItems` of a series' `points` in the catalogue's `line_chart` and `bar_chart` component schemas, which a release must state alike to build"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "MAX_LINE_CHART_SERIES",
+          "MAX_SERIES_PER_COMPONENT",
+          "MAX_TABLE_ROWS",
+          "MAX_POINTS_PER_SERIES"
+        ],
+        "title": "ReleaseLimits",
+        "description": "The cap of each limit a chart's select and window can reach, keyed by limit name.\nThe catalogue's schemas own `MAX_LINE_CHART_SERIES`, `MAX_TABLE_ROWS` and\n`MAX_POINTS_PER_SERIES`; a release builds only when its `line_chart` intent schema caps\nits select array, its `table` component schema caps `rows`, and its `line_chart` and\n`bar_chart` component schemas cap a series' `points` and their `series` alike. The\nassembler's policy owns `MAX_SERIES_PER_COMPONENT`, no looser than the chart schemas'\n`series` cap (`CatalogueRelease.chart_max_series`)."
       },
       "ReleaseModel": {
         "properties": {
@@ -28162,6 +28503,15 @@
           "reason"
         ],
         "title": "UnavailableRootBody"
+      },
+      "UndirectedRule": {
+        "type": "string",
+        "enum": [
+          "complement",
+          "operation",
+          "declaration",
+          "coverage"
+        ]
       },
       "UnitAlternative": {
         "properties": {
