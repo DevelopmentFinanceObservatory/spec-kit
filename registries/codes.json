@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "entries": [
     {
       "code": "allowance_exhausted",
@@ -11,21 +11,36 @@
       "mappings": [
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 429
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 429
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}"
+          ],
           "channel": "problem_details",
           "http_status": 429
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 429
         },
@@ -46,6 +61,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -65,31 +83,55 @@
       "mappings": [
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 410
         }
@@ -106,11 +148,18 @@
       "mappings": [
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -127,6 +176,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -147,6 +199,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -166,6 +221,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -185,6 +243,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -204,6 +265,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -224,6 +288,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -244,26 +311,45 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         }
@@ -280,6 +366,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -300,6 +389,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -320,6 +412,10 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 429
         }
@@ -336,6 +432,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -354,6 +453,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -372,16 +474,25 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -392,26 +503,44 @@
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 501
         },
@@ -432,6 +561,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -452,6 +584,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -472,6 +607,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -491,6 +629,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -510,6 +651,9 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -526,6 +670,9 @@
       "mappings": [
         {
           "endpoint": "platform.codes",
+          "operations": [
+            "GET /codes/{code}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -542,31 +689,51 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -583,11 +750,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -604,16 +777,25 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -630,6 +812,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -650,6 +835,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -670,6 +858,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -690,6 +881,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -709,6 +903,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -728,6 +925,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -747,6 +947,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -766,6 +969,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -785,16 +991,28 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         }
@@ -811,18 +1029,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -838,6 +1070,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -858,6 +1093,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -878,6 +1116,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -898,6 +1139,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -918,22 +1162,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -949,6 +1210,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -964,31 +1228,51 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1009,6 +1293,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -1039,36 +1326,59 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1085,22 +1395,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -1116,22 +1443,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -1147,6 +1491,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1166,6 +1513,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1186,6 +1536,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1206,6 +1559,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1241,6 +1597,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1261,6 +1620,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1280,6 +1642,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -1299,6 +1664,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1320,26 +1688,47 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 409
         }
@@ -1356,6 +1745,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -1375,6 +1767,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1394,18 +1789,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -1421,14 +1830,24 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -1444,16 +1863,26 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1470,6 +1899,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1494,6 +1926,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1529,6 +1964,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1549,6 +1987,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1568,6 +2009,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1588,6 +2032,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1607,6 +2054,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -1615,6 +2065,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -1634,21 +2087,36 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1665,21 +2133,36 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1696,31 +2179,51 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1737,6 +2240,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -1745,6 +2251,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -1753,6 +2262,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1761,31 +2273,51 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1802,18 +2334,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -1829,6 +2375,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1849,6 +2398,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -1857,6 +2409,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -1865,6 +2420,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -1873,36 +2431,59 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1923,6 +2504,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -1939,6 +2523,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -1959,6 +2546,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -1979,6 +2569,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2003,6 +2596,10 @@
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 410
         }
@@ -2049,6 +2646,9 @@
       "mappings": [
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -2065,6 +2665,10 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -2096,6 +2700,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2116,26 +2723,49 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
@@ -2156,6 +2786,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2176,41 +2809,67 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 500
         }
@@ -2227,71 +2886,119 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/versions",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         }
@@ -2313,106 +3020,192 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/versions",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "GET /api/datasets/frames/{spec_id}/{content_version}/recipe",
+            "GET /api/datasets/recipes/replays/{replay_key}",
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "GET /api/presentation/share-sample",
+            "GET /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}/history",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
@@ -2422,6 +3215,35 @@
         },
         {
           "endpoint": "datasets.heads",
+          "operations": [
+            "GET /api/datasets/heads"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 500
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system"
+          ],
           "channel": "problem_details",
           "http_status": 500
         }
@@ -2438,6 +3260,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -2446,6 +3271,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -2454,16 +3282,26 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -2480,6 +3318,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2500,6 +3341,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2520,11 +3364,17 @@
       "mappings": [
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 403
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
           "channel": "problem_details",
           "http_status": 403
         },
@@ -2545,36 +3395,59 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2595,6 +3468,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -2613,10 +3489,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -2632,31 +3515,51 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 500
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 500
         }
@@ -2673,6 +3576,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2709,6 +3615,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -2728,6 +3637,10 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2748,6 +3661,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2768,6 +3684,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -2787,6 +3706,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -2806,6 +3728,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2826,6 +3751,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2846,6 +3774,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2866,6 +3797,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -2886,16 +3820,25 @@
       "mappings": [
         {
           "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
@@ -2916,6 +3859,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -2941,31 +3887,77 @@
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}/history",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
+          "channel": "problem_details",
+          "http_status": 404
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 404
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -2982,14 +3974,24 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -3005,6 +4007,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3025,6 +4030,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3040,6 +4048,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3049,10 +4060,16 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3068,6 +4085,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3088,6 +4108,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3097,6 +4120,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3117,6 +4143,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3132,6 +4161,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3147,6 +4179,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3167,18 +4202,30 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "done_event_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3194,10 +4241,16 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "done_event_warning"
         }
       ],
@@ -3213,6 +4266,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3233,6 +4289,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3253,10 +4312,16 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "done_event_warning"
         }
       ],
@@ -3272,6 +4337,9 @@
       "mappings": [
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -3288,6 +4356,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3297,10 +4368,16 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "observations_omission_reason"
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "observations_omission_reason"
         }
       ],
@@ -3316,6 +4393,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -3335,6 +4415,10 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -3355,6 +4439,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -3378,6 +4465,9 @@
       "mappings": [
         {
           "endpoint": "datasets.operations",
+          "operations": [
+            "GET /api/datasets/operations/{operation_id}"
+          ],
           "channel": "problem_details",
           "http_status": 500
         }
@@ -3394,6 +4484,9 @@
       "mappings": [
         {
           "endpoint": "datasets.operations",
+          "operations": [
+            "GET /api/datasets/operations/{operation_id}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -3425,6 +4518,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -3445,10 +4541,16 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "done_event_warning"
         }
       ],
@@ -3464,10 +4566,16 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "done_event_warning"
         }
       ],
@@ -3483,6 +4591,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -3502,6 +4613,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text"
           ],
@@ -3520,6 +4634,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text"
           ],
@@ -3538,22 +4655,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -3569,51 +4703,86 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -3634,26 +4803,44 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -3670,6 +4857,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -3688,6 +4878,9 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "POST /api/presentation/shares"
+          ],
           "channel": "problem_details",
           "http_status": 413
         }
@@ -3704,6 +4897,9 @@
       "mappings": [
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -3720,11 +4916,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -3741,11 +4943,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -3762,11 +4970,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -3783,11 +4997,17 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -3804,6 +5024,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -3823,6 +5046,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -3843,6 +5069,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -3863,6 +5092,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -3882,6 +5114,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -3901,18 +5136,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -3928,6 +5177,9 @@
       "mappings": [
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -3948,6 +5200,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -3967,11 +5222,17 @@
       "mappings": [
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 409
         }
@@ -4003,11 +5264,19 @@
       "mappings": [
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 403
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "GET /api/datasets/frames/{spec_id}/{content_version}/recipe",
+            "GET /api/datasets/recipes/replays/{replay_key}",
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -4024,6 +5293,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4043,6 +5315,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4062,6 +5337,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text"
           ],
@@ -4081,6 +5359,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4101,6 +5382,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4121,6 +5405,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4141,6 +5428,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -4149,6 +5439,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4157,31 +5450,51 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -4213,6 +5526,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4233,6 +5549,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -4241,6 +5560,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -4249,6 +5571,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4257,31 +5582,51 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -4298,11 +5643,18 @@
       "mappings": [
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "GET /api/datasets/frames/{spec_id}/{content_version}/recipe",
+            "GET /api/datasets/recipes/replays/{replay_key}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -4319,6 +5671,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
@@ -4339,6 +5694,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4358,11 +5716,18 @@
       "mappings": [
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 403
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -4379,21 +5744,36 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         }
@@ -4410,6 +5790,10 @@
       "mappings": [
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 409
         }
@@ -4426,11 +5810,17 @@
       "mappings": [
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4451,22 +5841,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -4482,22 +5889,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -4513,6 +5937,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -4523,6 +5950,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -4531,136 +5961,240 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "skills.resource",
+          "operations": [
+            "GET /api/skills/{skill_id}/resources/{path}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "GET /api/datasets/frames/{spec_id}/{content_version}/recipe",
+            "GET /api/datasets/recipes/replays/{replay_key}",
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/versions",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "GET /api/presentation/share-sample",
+            "GET /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}/history",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
@@ -4670,6 +6204,41 @@
         },
         {
           "endpoint": "datasets.heads",
+          "operations": [
+            "GET /api/datasets/heads"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "search.catalogue",
+          "operations": [
+            "GET /api/search/catalogue"
+          ],
+          "channel": "problem_details",
+          "http_status": 400
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema/search"
+          ],
           "channel": "problem_details",
           "http_status": 400
         }
@@ -4686,6 +6255,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -4705,6 +6277,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -4724,16 +6299,28 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         }
@@ -4750,6 +6337,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4769,18 +6359,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -4796,6 +6400,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -4816,6 +6423,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -4836,6 +6446,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -4844,6 +6457,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -4852,6 +6468,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4860,11 +6479,17 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -4881,6 +6506,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -4901,6 +6529,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -4921,6 +6552,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -4929,6 +6563,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -4937,6 +6574,9 @@
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -4945,36 +6585,59 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -4991,6 +6654,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "parsed"
           ],
@@ -5009,6 +6675,10 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5029,6 +6699,10 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5049,6 +6723,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -5080,26 +6757,42 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5120,16 +6813,28 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 400
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 400
         }
@@ -5146,6 +6851,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -5155,6 +6863,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -5174,66 +6885,111 @@
       "mappings": [
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/versions",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -5242,106 +6998,186 @@
         },
         {
           "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "skills.resource",
+          "operations": [
+            "GET /api/skills/{skill_id}/resources/{path}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "GET /api/datasets/frames/{spec_id}/{content_version}/recipe",
+            "GET /api/datasets/recipes/replays/{replay_key}",
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.operations",
+          "operations": [
+            "GET /api/datasets/operations/{operation_id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "graph.roots",
+          "operations": [
+            "GET /api/graph/roots"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "GET /api/presentation/share-sample",
+            "GET /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}/history",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
@@ -5351,6 +7187,47 @@
         },
         {
           "endpoint": "datasets.heads",
+          "operations": [
+            "GET /api/datasets/heads"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "search.catalogue",
+          "operations": [
+            "GET /api/search/catalogue"
+          ],
+          "channel": "problem_details",
+          "http_status": 503
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/search",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
           "channel": "problem_details",
           "http_status": 503
         }
@@ -5367,6 +7244,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -5383,6 +7263,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "dataset_resubmit"
           ],
@@ -5402,6 +7285,9 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 409
         }
@@ -5418,6 +7304,9 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -5434,6 +7323,9 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "PUT /api/presentation/shares/{share_id}"
+          ],
           "channel": "problem_details",
           "http_status": 409
         }
@@ -5450,6 +7342,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5470,6 +7365,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5490,6 +7388,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5510,6 +7411,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -5530,10 +7434,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5549,10 +7459,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5568,10 +7484,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5587,10 +7509,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5606,6 +7534,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5621,6 +7552,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5636,6 +7570,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5651,6 +7588,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5666,11 +7606,17 @@
       "mappings": [
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "skills.resource",
+          "operations": [
+            "GET /api/skills/{skill_id}/resources/{path}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
@@ -5691,10 +7637,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5710,10 +7662,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5729,10 +7687,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5748,6 +7712,9 @@
       "mappings": [
         {
           "endpoint": "skills.resource",
+          "operations": [
+            "GET /api/skills/{skill_id}/resources/{path}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
@@ -5768,10 +7735,16 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         },
         {
           "endpoint": "skills.fetch",
+          "operations": [
+            "GET /api/skills/{skill_id}"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5787,6 +7760,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5802,6 +7778,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -5817,6 +7796,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -5832,6 +7814,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -5847,6 +7832,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5862,6 +7850,9 @@
       "mappings": [
         {
           "endpoint": "skills.list",
+          "operations": [
+            "GET /api/skills"
+          ],
           "channel": "skills_warning"
         }
       ],
@@ -5877,6 +7868,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -5897,6 +7891,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -5917,46 +7914,80 @@
       "mappings": [
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.recipe",
+          "operations": [
+            "PUT /api/datasets/frames/{spec_id}/{content_version}/recipe"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -5973,66 +8004,113 @@
       "mappings": [
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.publish",
+          "operations": [
+            "POST /api/datasets/frames/publish"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}/file",
+            "GET /api/datasets/derived/{id}/{content_version}/files/{digest}",
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 410
         },
         {
           "endpoint": "datasets.export_link",
+          "operations": [
+            "GET /api/datasets/exports/{export_id}"
+          ],
           "channel": "problem_details",
           "http_status": 410
         }
@@ -6049,6 +8127,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6069,6 +8150,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6089,6 +8173,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6109,6 +8196,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6129,6 +8219,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6149,21 +8242,33 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -6180,36 +8285,59 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 409
         },
@@ -6230,61 +8358,102 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/{id}/renderings/{content_version}",
+            "GET /api/datasets/{id}/versions",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.observations",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/observations"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.files",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/file",
+            "GET /api/datasets/{id}/{content_version}/files/{digest}"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.description",
+          "operations": [
+            "GET /api/datasets/{id}/{content_version}/description",
+            "GET /api/datasets/{id}/{content_version}/description/values"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 404
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 404
         }
@@ -6301,6 +8470,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6321,6 +8493,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -6340,6 +8515,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -6360,18 +8538,32 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         }
       ],
@@ -6387,6 +8579,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -6407,6 +8602,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "parsed"
           ],
@@ -6425,6 +8623,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "parsed",
             "dataset_resubmit"
@@ -6444,6 +8645,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6469,16 +8673,26 @@
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -6487,61 +8701,179 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "GET /api/presentation/share-sample",
+            "GET /api/presentation/shares/{share_id}",
+            "GET /api/presentation/shares/{share_id}/history",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data",
+            "POST /api/presentation/shares",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}",
+            "PUT /api/presentation/shares/{share_id}/import"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "presentation.frames",
+          "operations": [
+            "GET /api/presentation/frames/{spec_id}",
+            "GET /api/presentation/frames/{spec_id}/{content_version}"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "presentation.component_read",
+          "operations": [
+            "GET /api/presentation/components/{component_id}"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "presentation.component_data",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/data"
+          ],
           "channel": "problem_details",
           "http_status": 504
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
+          "channel": "problem_details",
+          "http_status": 504
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage",
+            "GET /api/graph/schema/usage/base",
+            "GET /api/graph/schema/usage/un_system"
+          ],
           "channel": "problem_details",
           "http_status": 504
         }
@@ -6588,22 +8920,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -6619,6 +8968,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -6634,6 +8986,9 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
@@ -6654,6 +9009,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -6673,6 +9031,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -6692,6 +9053,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -6711,6 +9075,9 @@
       "mappings": [
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -6730,6 +9097,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6740,6 +9110,9 @@
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -6748,41 +9121,68 @@
         },
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.register",
+          "operations": [
+            "POST /api/datasets/register"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "datasets.pin",
+          "operations": [
+            "POST /api/datasets/{id}/{content_version}/pin"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "presentation.render",
+          "operations": [
+            "GET /api/presentation/components/{component_id}/revisions/{revision}/render/data",
+            "POST /api/presentation/components/{component_id}/revisions/{revision}/render"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/shares/{share_id}/slots/{slot}",
+            "GET /api/presentation/shares/{share_id}/slots/{slot}/data"
+          ],
           "channel": "problem_details",
           "http_status": 422
         },
         {
           "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
           "channel": "problem_details",
           "http_status": 422
         }
@@ -6799,31 +9199,50 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.members",
+          "operations": [
+            "POST /api/datasets/{id}/members"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "search.options",
+          "operations": [
+            "POST /api/search/options"
+          ],
           "doors": [
             "options"
           ],
@@ -6832,47 +9251,99 @@
         },
         {
           "endpoint": "graph.node",
+          "operations": [
+            "GET /api/graph/node/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "graph.resolve",
+          "operations": [
+            "POST /api/graph/resolve"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "graph.nodes",
+          "operations": [
+            "POST /api/graph/nodes"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "graph.documentation",
+          "operations": [
+            "GET /api/graph/documentation/{dcid}"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "graph.members",
+          "operations": [
+            "GET /api/graph/node/{dcid}/members"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 502
         },
         {
           "endpoint": "mcp.tools",
           "channel": "mcp_refusal"
+        },
+        {
+          "endpoint": "graph.schema_node",
+          "operations": [
+            "GET /api/graph/schema/node/{dcid}"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
+        },
+        {
+          "endpoint": "graph.schema_check",
+          "operations": [
+            "POST /api/graph/schema/check"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
+        },
+        {
+          "endpoint": "graph.schema",
+          "operations": [
+            "GET /api/graph/schema",
+            "GET /api/graph/schema/terms",
+            "GET /api/graph/schema/terms/un_system",
+            "GET /api/graph/schema/usage"
+          ],
+          "channel": "problem_details",
+          "http_status": 502
         }
       ],
       "lifecycle": "active"
@@ -6887,21 +9358,34 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6912,16 +9396,26 @@
         },
         {
           "endpoint": "datasets.refresh",
+          "operations": [
+            "POST /api/datasets/frames/refresh"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis",
+            "POST /api/datasets/analysis/anchor"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
         {
           "endpoint": "datasets.exports",
+          "operations": [
+            "POST /api/datasets/exports"
+          ],
           "channel": "problem_details",
           "http_status": 503
         },
@@ -6942,6 +9436,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -6962,6 +9459,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "parsed"
           ],
@@ -6980,6 +9480,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed"
@@ -6999,11 +9502,17 @@
       "mappings": [
         {
           "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
           "channel": "problem_details",
           "http_status": 403
         },
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "GET /api/presentation/share-sample"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -7020,6 +9529,9 @@
       "mappings": [
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "doors": [
             "raw_text",
             "parsed",
@@ -7040,22 +9552,39 @@
       "mappings": [
         {
           "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
           "channel": "manifest_warning"
         },
         {
           "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
           "channel": "diagnostics_warning"
         }
       ],
@@ -7071,6 +9600,10 @@
       "mappings": [
         {
           "endpoint": "presentation.write",
+          "operations": [
+            "PATCH /api/presentation/components/{component_id}",
+            "POST /api/presentation/components"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -7087,6 +9620,11 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }
@@ -7103,6 +9641,11 @@
       "mappings": [
         {
           "endpoint": "presentation.shares",
+          "operations": [
+            "DELETE /api/presentation/shares/{share_id}",
+            "POST /api/presentation/shares/{share_id}/snapshot",
+            "PUT /api/presentation/shares/{share_id}"
+          ],
           "channel": "problem_details",
           "http_status": 403
         }

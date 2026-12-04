@@ -49,8 +49,11 @@ FlowAxis = Literal["origin", "destination"]
 class CodeMapping:
     """One endpoint/door/channel combination a code is allowed to appear on.
 
-    `doors` is `None` when the mapping applies regardless of door (the
-    registry format's own convention for an omitted `doors` member).
+    `operations` names the HTTP operations of `endpoint` the code appears on,
+    each as its method and published path (`"GET /api/graph/node/{dcid}"`),
+    sorted. It is `None` only on `platform.any` and `mcp.tools`, which name
+    no route. `doors` is `None` when the mapping applies regardless of door
+    (the registry format's own convention for an omitted `doors` member).
     `http_status` is set only when `channel` is `"problem_details"`.
     """
 
@@ -58,6 +61,7 @@ class CodeMapping:
     channel: str
     doors: tuple[str, ...] | None = None
     http_status: int | None = None
+    operations: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,17 +77,30 @@ class CodeEntry:
     mappings: tuple[CodeMapping, ...]
     lifecycle: Lifecycle
 
-    def permits(self, *, endpoint: str, channel: str, door: str | None = None) -> bool:
+    def permits(
+        self,
+        *,
+        endpoint: str,
+        channel: str,
+        door: str | None = None,
+        operation: str | None = None,
+    ) -> bool:
         """Whether this code is registered to appear on `endpoint`/`channel`.
 
         `door`, when given, additionally requires the matching mapping to
         either declare no doors of its own (applies regardless of door) or
-        list `door` among the ones it declares.
+        list `door` among the ones it declares. `operation`, when given, a
+        method and published path such as `"DELETE /api/presentation/shares/
+        {share_id}"`, additionally requires the matching mapping to list it
+        among its `operations`. A mapping on `platform.any` or `mcp.tools`
+        lists no operations and never matches a given `operation`, so a caller
+        checking those endpoints omits it.
         """
         return any(
             mapping.endpoint == endpoint
             and mapping.channel == channel
             and (door is None or mapping.doors is None or door in mapping.doors)
+            and (operation is None or operation in (mapping.operations or ()))
             for mapping in self.mappings
         )
 
@@ -121,11 +138,13 @@ class CodeRegistry:
 
 def _mapping_from_json(raw: dict[str, Any]) -> CodeMapping:
     doors = raw.get("doors")
+    operations = raw.get("operations")
     return CodeMapping(
         endpoint=raw["endpoint"],
         channel=raw["channel"],
         doors=tuple(doors) if doors is not None else None,
         http_status=raw.get("http_status"),
+        operations=tuple(operations) if operations is not None else None,
     )
 
 
@@ -142,14 +161,30 @@ def _entry_from_json(raw: dict[str, Any]) -> CodeEntry:
     )
 
 
+_CODES_FORMAT_VERSION = 2
+
+
 def load_registry() -> CodeRegistry:
-    """Load and parse the packaged registry mirror (`registry/codes.json`)."""
+    """Load and parse the packaged registry mirror (`registry/codes.json`).
+
+    Raises:
+        ValueError: The file's `format_version` is not the one this loader
+            reads.
+    """
     raw_text = (
         resources.files("dfo_spec_kit.registry")
         .joinpath("codes.json")
         .read_text(encoding="utf-8")
     )
-    data = json.loads(raw_text)
+    return _registry_from_json(json.loads(raw_text))
+
+
+def _registry_from_json(data: dict[str, Any]) -> CodeRegistry:
+    if data["format_version"] != _CODES_FORMAT_VERSION:
+        raise ValueError(
+            f"codes.json has format_version {data['format_version']!r}; "
+            f"this loader reads {_CODES_FORMAT_VERSION}"
+        )
     entries = tuple(_entry_from_json(entry) for entry in data["entries"])
     return CodeRegistry(format_version=data["format_version"], entries=entries)
 
