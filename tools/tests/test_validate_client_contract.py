@@ -50,6 +50,8 @@ _UNKNOWN_VERSION = "scenarios/fetch-ref-unknown-version.json"
 _NEWER = "scenarios/fetch-ref-expired-newer-version.json"
 _NOT_REPRODUCIBLE = "scenarios/fetch-ref-expired-not-reproducible.json"
 _ECHOES = "scenarios/choose-candidate-echoes-assumptions.json"
+_OPTION_BESIDE = "scenarios/choose-option-beside-definite.json"
+_PICK = "scenarios/answer-candidates-choose-fetch.json"
 _REBOUND = "scenarios/fetch-spec-entity-rebound.json"
 _DROPPED = "scenarios/fetch-spec-entity-dropped.json"
 _GROUP_NARROWED = "scenarios/fetch-spec-group-narrowed.json"
@@ -2419,6 +2421,32 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
             ),
             "the exchanges do not fit the steps",
         ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0][
+                "asked"
+            ].update(window="latest"),
+            "step 1 changes untouched part(s) [0]",
+        ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0].update(
+                restatement={"variable_text": "GDP", "source_code": "NY.GDP.MKTP.CD"}
+            ),
+            "step 1 changes untouched part(s) [0]",
+        ),
+        (
+            _PICK,
+            _posted(0, lambda entry: entry.pop("asked", None)),
+            "the exchanges do not fit the steps",
+        ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][0]["response"]["json"].update(
+                status="definite"
+            ),
+            "the answer's status 'definite' is not 'mixed'",
+        ),
     ],
     ids=[
         "strict-pointer-unresolved",
@@ -2741,6 +2769,10 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "follow-source-retried-after-a-number-for-a-boolean",
         "follow-source-current-row-not-expected",
         "follow-source-row-without-request",
+        "choose-sibling-asked-changes",
+        "choose-sibling-series-code-changes",
+        "pick-posts-the-built-identity-beside-its-ready-entry",
+        "answer-status-not-its-parts",
     ],
 )
 def test_a_broken_contract_is_reported(
@@ -3220,6 +3252,100 @@ def test_a_part_not_chosen_posts_its_entry(part: Any, posted: Any) -> None:
 
 def _answer(*parts: dict[str, Any]) -> Any:
     return validator.answer_from_body({"kind": "resolution", "parts": list(parts)})
+
+
+_READY_ENTRY = {
+    "entry_kind": "identity",
+    "variable_text": "mortality",
+    "identity": _IDENTITY,
+    "assumptions": [],
+    "asked": {"measure": [], "window": "named"},
+}
+_PICKED = {"spec_id": "spec_a", "definition": {"identity": _IDENTITY}}
+_CANDIDATES = {
+    "status": "candidates",
+    "variable_text": "mortality",
+    "candidates": {"specs": [_PICKED]},
+    "reading_assumptions": {"spec_a": []},
+}
+
+
+@pytest.mark.parametrize(
+    ("part", "posted"),
+    [
+        ({**_CANDIDATES, "reading_entries": {"spec_a": _READY_ENTRY}}, _READY_ENTRY),
+        (
+            _CANDIDATES,
+            {
+                "entry_kind": "identity",
+                "identity": _IDENTITY,
+                "assumptions": [],
+                "variable_text": "mortality",
+            },
+        ),
+        (
+            {**_CANDIDATES, "reading_entries": {"spec_b": _READY_ENTRY}},
+            {
+                "entry_kind": "identity",
+                "identity": _IDENTITY,
+                "assumptions": [],
+                "variable_text": "mortality",
+            },
+        ),
+    ],
+    ids=["ready-entry-verbatim", "no-ready-entries-builds", "other-reading-builds"],
+)
+def test_a_pick_posts_its_ready_entry(part: Any, posted: Any) -> None:
+    """The picked candidate posts its part's `reading_entries` item under its
+    spec_id unchanged, `asked` included, and builds its identity entry when
+    the part serves none for it."""
+    choice = validator.Choice(0, candidate=_PICKED)
+    assert validator.resubmit_entry(copy.deepcopy(part), choice) == posted
+
+
+def _ambiguous(*labels: str, source_code: str | None = None) -> dict[str, Any]:
+    """A no_data part offering one place option per label."""
+    options = [
+        {"label": label, "mentions": ["Congo"], "entity_choice": 0, "data_query": {}}
+        for label in labels
+    ]
+    part: dict[str, Any] = {
+        "status": "no_data",
+        "no_data": {"reason": "entity_ambiguous", "options": options},
+    }
+    if source_code is not None:
+        part["restatement"] = {"variable_text": "GDP", "source_code": source_code}
+    return part
+
+
+@pytest.mark.parametrize(
+    ("sibling", "changed_parts"),
+    [
+        (_ambiguous("Congo [DRC]", "Congo [Republic]"), []),
+        (_ambiguous(), [1]),
+        (_ambiguous("Congo [DRC]"), [1]),
+        (_ambiguous("Congo [Republic]", "Congo [DRC]"), [1]),
+        (_ambiguous("Congo [DRC]", "Congo [Republic]", source_code="X.Y"), [1]),
+    ],
+    ids=[
+        "kept",
+        "options-lost",
+        "option-lost",
+        "options-reordered",
+        "series-code-gained",
+    ],
+)
+def test_a_choice_reports_a_sibling_that_lost_its_choices(
+    sibling: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A choice on part 0 leaves an ambiguous sibling changed when its option
+    keys or its series code differ; each option's data_query is no key."""
+    before = _answer(_offered("spec_s"), _ambiguous("Congo [DRC]", "Congo [Republic]"))
+    for option in sibling["no_data"]["options"]:
+        option["data_query"] = {"parts": []}
+    after = _answer(_read("definite", "spec_s"), sibling)
+    outcome = validator.chosen_outcome(before, after, 0, {})
+    assert outcome["answer"]["chosen"] == {"changed_parts": changed_parts}
 
 
 @pytest.mark.parametrize(

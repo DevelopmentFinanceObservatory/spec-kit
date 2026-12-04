@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "cc0f829dc70f413bac6594a3ce1a9b11"
+          "x-dfo-trace-id": "11d158c2ce7e4a2e83457a393ea1a64c"
         },
         "json": {
           "schema_version": 1,
@@ -45,22 +45,22 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
-            "trace_id": "cc0f829dc70f413bac6594a3ce1a9b11",
+            "engine_build": "ab93de5c5b0d81693fc66a67da7884add8ac3ca7",
+            "trace_id": "11d158c2ce7e4a2e83457a393ea1a64c",
             "warnings": [],
             "timing_ms": {
-              "total": 15,
+              "total": 2955,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
-                "exclusion_read": 0,
+                "extract": 1359,
+                "exclusion_read": 696,
                 "sources": 0,
                 "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 3754,
+              "output_tokens": 247,
               "cached_tokens": 0
             },
             "timed_out": false
@@ -71,10 +71,10 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 4,
+                "total": 9,
                 "by_step": {
-                  "recall": 4,
-                  "phase_resolve_places": 0,
+                  "recall": 8,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0
                 }
               },
@@ -129,7 +129,29 @@
                 "variable_text": "GDP",
                 "status": "no_data",
                 "reason": "entity_ambiguous",
-                "operations": []
+                "operations": [],
+                "restatement": {
+                  "variable_text": "GDP",
+                  "entities": [
+                    {
+                      "text": "Congo's",
+                      "name": "Congo"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                },
+                "form": {
+                  "variable_text": "GDP",
+                  "entities": [
+                    {
+                      "text": "Congo's",
+                      "name": "Congo"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                }
               },
               "status": "no_data",
               "no_data": {
@@ -213,10 +235,10 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 6,
+                "total": 9,
                 "by_step": {
-                  "recall": 6,
-                  "phase_resolve_places": 0,
+                  "recall": 8,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0
                 }
               },
@@ -283,7 +305,39 @@
                 "variable_text": "ODA disbursements",
                 "status": "no_data",
                 "reason": "entity_ambiguous",
-                "operations": []
+                "operations": [],
+                "restatement": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo's",
+                      "name": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                },
+                "form": {
+                  "variable_text": "ODA disbursements",
+                  "entities": [
+                    {
+                      "text": "Germany",
+                      "role_text": "from"
+                    },
+                    {
+                      "text": "Congo's",
+                      "name": "Congo",
+                      "role_text": "to"
+                    }
+                  ],
+                  "sources": [],
+                  "operations": []
+                }
               },
               "status": "no_data",
               "no_data": {
