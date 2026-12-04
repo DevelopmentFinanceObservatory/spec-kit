@@ -71,7 +71,7 @@
       ]
     },
     "change": {
-      "$comment": "Optional: a headline with no requested comparison period carries no change. When present, both fields are mandatory -- a change with no stated derivation or basis is exactly the ambiguity stat_change_basis_observed exists to prevent.",
+      "$comment": "Optional: a headline with no requested comparison period carries no change. When present, both fields are mandatory: a change with no stated derivation or basis is ambiguous. A change whose basis period is unobserved, or whose value is undefined, is left out, and the envelope carries a change_left_out warning or caveat.",
       "type": "object",
       "additionalProperties": false,
       "unevaluatedProperties": false,

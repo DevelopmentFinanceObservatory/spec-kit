@@ -6,21 +6,29 @@
 # ///
 """Validate registries/codes.json against schemas/registry/code-registry.schema.json.
 
-Run with: uv run tools/validate_registry.py
+Run with: uv run tools/validate_registry.py [--baseline <git ref>]
 
 Beyond schema conformance (which covers field shapes, the lower-snake-case
 code pattern, and the closed endpoint/door/channel vocabulary), this checks
-what a JSON Schema cannot express on its own: code uniqueness, sort order,
-classification/channel consistency, byte-identity between the canonical
-registry and its packaged mirror (`python/spec-kit/src/dfo_spec_kit/registry/
-codes.json`), and — once a release tag exists — immutability of every
-previously published entry, other than the narrow, named deletion exception
-in `DELETION_ALLOWED` and a published entry's `mappings`, which may grow (see
+what a JSON Schema cannot express on its own: one operation rule per schema
+endpoint, code uniqueness, sort order, classification/channel consistency,
+byte-identity between the canonical registry and its packaged mirror
+(`python/spec-kit/src/dfo_spec_kit/registry/codes.json`), the sort order of
+each mapping's `operations`, the operation corrections file
+(`registries/operation-corrections.json`), and immutability of every entry
+published at the baseline, other than the narrow, named deletion exception in
+`DELETION_ALLOWED` and a published entry's `mappings`, which may grow (see
 check_mapping_growth).
+
+The baseline is the git ref whose registry consumers pin: `--baseline <ref>`,
+or the most recent `v*` tag reachable from HEAD when the flag is absent. With
+neither, the run fails and asks for `--baseline`.
 """
 
 from __future__ import annotations
 
+import argparse
+import functools
 import json
 import subprocess
 import sys
@@ -35,6 +43,21 @@ REGISTRY_PATH = REPO_ROOT / "registries" / "codes.json"
 REGISTRY_RELATIVE_PATH = "registries/codes.json"
 MIRROR_PATH = REPO_ROOT / "python/spec-kit/src/dfo_spec_kit/registry/codes.json"
 MIRROR_RELATIVE_PATH = "python/spec-kit/src/dfo_spec_kit/registry/codes.json"
+CORRECTIONS_PATH = REPO_ROOT / "registries" / "operation-corrections.json"
+CORRECTIONS_RELATIVE_PATH = "registries/operation-corrections.json"
+CORRECTIONS_SCHEMA_PATH = (
+    REPO_ROOT / "schemas" / "registry" / "operation-corrections.schema.json"
+)
+
+# One published operation a reviewed correction releases from a code's
+# mapping: (code, endpoint, channel, operation).
+type Correction = tuple[str, str, str, str]
+# One way a code reaches a client through a route, wherever the registry
+# files that route: (code, channel, operation, http_status).
+type Served = tuple[str, str, str, int | None]
+# One clause's operation rule: the operations it allows (None when it forbids
+# `operations`) and whether it requires `operations`.
+type OperationRule = tuple[frozenset[str] | None, bool]
 
 REFUSAL_CHANNELS = {
     "problem_details",
@@ -122,7 +145,7 @@ def _mapping_key(mapping: dict[str, Any]) -> tuple[Any, Any]:
     An entry's `mappings` are one per `(endpoint, channel)` pair; a code that
     surfaces on the same endpoint/channel pair through several doors names
     every door in that one mapping's `doors` list rather than repeating the
-    pair. `check_immutability` matches mappings across tags by this same key,
+    pair. `check_immutability` matches mappings against the baseline by this same key,
     and relies on each side carrying no duplicate of it.
     """
     return (mapping.get("endpoint"), mapping.get("channel"))
@@ -161,6 +184,13 @@ def check_entries(entries: list[dict[str, Any]]) -> list[str]:
                     "names them in one mapping's doors list"
                 )
             seen_keys.add(key)
+
+            operations = mapping.get("operations")
+            if operations is not None and operations != sorted(operations):
+                problems.append(
+                    f"{code}: mapping onto {key[0]!r}/{key[1]!r} lists its operations "
+                    "out of order; sort them"
+                )
 
             channel = mapping.get("channel")
             if classification == "refusal" and channel not in REFUSAL_CHANNELS:
@@ -204,10 +234,10 @@ def check_mirror() -> list[str]:
 
 
 def latest_release_tag() -> str | None:
-    """Return the most recent tag reachable from HEAD, or None if there isn't one."""
+    """Return the most recent `v*` tag reachable from HEAD, or None if there isn't one."""
     try:
         result = subprocess.run(
-            ["git", "describe", "--tags", "--abbrev=0"],
+            ["git", "describe", "--tags", "--abbrev=0", "--match", "v*"],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
@@ -221,21 +251,47 @@ def latest_release_tag() -> str | None:
     return tag or None
 
 
-def registry_at_tag(tag: str) -> Any | None:
-    """Return the parsed registry as it existed at `tag`, or None if unreadable."""
+def resolve_baseline(requested: str | None) -> str:
+    """The git ref to compare against: `requested`, or the latest release tag.
+
+    Raises ValidationError when neither exists, since a compatibility check
+    with nothing to compare against would pass without checking anything.
+    """
+    if requested:
+        return requested
+    tag = latest_release_tag()
+    if tag is None:
+        raise ValidationError(
+            "no `v*` release tag is reachable from HEAD, so there is no default "
+            "baseline; pass --baseline <git ref> naming the published release "
+            "(for example `--baseline origin/main` after `git fetch origin`)"
+        )
+    return tag
+
+
+def registry_at_ref(ref: str) -> Any:
+    """Return the parsed registry as it existed at `ref`.
+
+    Raises ValidationError when git cannot read it or it is not JSON.
+    """
     result = subprocess.run(
-        ["git", "show", f"{tag}:{REGISTRY_RELATIVE_PATH}"],
+        ["git", "show", f"{ref}:{REGISTRY_RELATIVE_PATH}"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
     if result.returncode != 0:
-        return None
+        raise ValidationError(
+            f"could not read {REGISTRY_RELATIVE_PATH} at baseline {ref!r}: "
+            f"{result.stderr.strip()}"
+        )
     try:
         return json.loads(result.stdout)
-    except json.JSONDecodeError:
-        return None
+    except json.JSONDecodeError as exc:
+        raise ValidationError(
+            f"{REGISTRY_RELATIVE_PATH} at baseline {ref!r} is not valid JSON: {exc}"
+        ) from exc
 
 
 def _doors_set(mapping: dict[str, Any]) -> frozenset[str] | None:
@@ -307,8 +363,8 @@ def schema_legal_doors(schema: Any) -> frozenset[str]:
     loudly rather than silently trusting one site over the other.
 
     check_mapping_growth uses this set to tell a schema-retired door
-    (legitimately absent from a tagged mapping's carried-forward `doors`)
-    apart from a live client losing access to a door it could see before —
+    (legitimately absent from a published mapping's carried-forward `doors`)
+    apart from a live client losing access to a door it could see before;
     it releases every mapping that named only that door.
     """
     general, resolve_enum = _schema_door_enums(schema)
@@ -323,29 +379,238 @@ def schema_legal_doors(schema: Any) -> frozenset[str]:
     return general
 
 
+def _operation_rules_by_endpoint(schema: Any) -> dict[str, list[OperationRule]]:
+    """Every `$defs.mapping.allOf` clause that constrains `operations`, by endpoint.
+
+    A rule pairs the frozenset of operations a clause allows its endpoint, or
+    None for a clause that forbids `operations` (an endpoint that names no
+    route, such as platform.any), with whether the clause requires
+    `operations`. A clause conditioned on an `enum` of endpoints counts once
+    for each of them.
+    """
+    rules: dict[str, list[OperationRule]] = {}
+    for clause in schema["$defs"]["mapping"].get("allOf", []):
+        endpoint_test = clause.get("if", {}).get("properties", {}).get("endpoint", {})
+        endpoints = (
+            [endpoint_test["const"]]
+            if "const" in endpoint_test
+            else endpoint_test.get("enum", [])
+        )
+        then = clause.get("then", {})
+        required = "operations" in then.get("required", [])
+        if then.get("not", {}).get("required") == ["operations"]:
+            rule: OperationRule = (None, False)
+        elif required or "operations" in then.get("properties", {}):
+            items = then.get("properties", {}).get("operations", {}).get("items", {})
+            rule = (frozenset(items.get("enum", ())), required)
+        else:
+            continue
+        for endpoint in endpoints:
+            rules.setdefault(endpoint, []).append(rule)
+    return rules
+
+
+def check_operation_rules(schema: Any) -> list[str]:
+    """Every endpoint in the schema's vocabulary has exactly one operation rule.
+
+    An HTTP endpoint's rule requires `operations` and lists the operations it
+    allows; a routeless endpoint's rule forbids `operations`. An endpoint with
+    no rule would accept a mapping with `operations` omitted or naming any
+    route, so a new endpoint added to the enum alone fails here.
+    """
+    vocabulary = schema["$defs"]["mapping"]["properties"]["endpoint"]["enum"]
+    rules = _operation_rules_by_endpoint(schema)
+    problems: list[str] = []
+    for endpoint in vocabulary:
+        found = rules.get(endpoint, [])
+        if len(found) != 1:
+            problems.append(
+                f"schema: endpoint {endpoint!r} has {len(found)} operation rules in "
+                "$defs.mapping.allOf; it needs exactly one, requiring operations "
+                "drawn from its routes or forbidding them"
+            )
+        elif found[0][0] is not None and not found[0][0]:
+            problems.append(
+                f"schema: endpoint {endpoint!r}'s operation rule lists no operations"
+            )
+        elif found[0][0] is not None and not found[0][1]:
+            problems.append(
+                f"schema: endpoint {endpoint!r}'s operation rule lists operations "
+                'but lacks required: ["operations"], so a mapping may omit them'
+            )
+    problems.extend(
+        f"schema: operation rule for {endpoint!r}, which is not in the endpoint enum"
+        for endpoint in sorted(set(rules) - set(vocabulary))
+    )
+    return problems
+
+
+def schema_operation_rules(schema: Any) -> dict[str, frozenset[str] | None]:
+    """Each endpoint's legal operations, or None for an endpoint that names no route.
+
+    check_immutability uses this to tell a retired route (in no endpoint's
+    rule, so a published mapping may drop it) from a live one. Raises
+    ValidationError when check_operation_rules finds a gap, since a missing
+    rule would read as every route of that endpoint being retired.
+    """
+    problems = check_operation_rules(schema)
+    if problems:
+        raise ValidationError("; ".join(problems))
+    return {
+        endpoint: found[0][0]
+        for endpoint, found in _operation_rules_by_endpoint(schema).items()
+    }
+
+
+def load_corrections(
+    document: Any, schema: Any
+) -> tuple[frozenset[Correction], list[str]]:
+    """Parse the operation corrections file and check it.
+
+    Each correction names a published operation that a code's mapping on one
+    endpoint and channel listed in error, and the reason, so
+    check_mapping_growth lets that mapping drop it. The file is validated
+    against its schema and must be sorted by (code, endpoint, channel,
+    operation) with no repeats. Returns the corrections and the problems
+    found.
+    """
+    problems = [
+        problem.replace("schema:", f"{CORRECTIONS_RELATIVE_PATH}:", 1)
+        for problem in check_schema(document, schema)
+    ]
+    if problems:
+        return frozenset(), problems
+
+    keys: list[Correction] = [
+        (c["code"], c["endpoint"], c["channel"], c["operation"])
+        for c in document["corrections"]
+    ]
+    if keys != sorted(keys):
+        problems.append(
+            f"{CORRECTIONS_RELATIVE_PATH}: corrections are not sorted by code, "
+            "endpoint, channel and operation"
+        )
+    repeated = sorted({key for i, key in enumerate(keys) if key in keys[:i]})
+    problems.extend(
+        f"{CORRECTIONS_RELATIVE_PATH}: correction {key} repeated" for key in repeated
+    )
+    return frozenset(keys), problems
+
+
+def check_corrections_applied(
+    corrections: frozenset[Correction], entries: list[dict[str, Any]]
+) -> list[str]:
+    """A correction's operation is gone from the working mapping it corrects.
+
+    A correction that names an operation the code's mapping on that endpoint
+    and channel still lists contradicts the registry, so one of the two is
+    wrong.
+    """
+    listed: set[Correction] = {
+        (
+            entry.get("code", ""),
+            mapping.get("endpoint", ""),
+            mapping.get("channel", ""),
+            operation,
+        )
+        for entry in entries
+        for mapping in entry.get("mappings", [])
+        for operation in mapping.get("operations") or ()
+    }
+    return [
+        f"{CORRECTIONS_RELATIVE_PATH}: correction {key} names an operation that "
+        f"{key[0]}'s mapping on {key[1]!r}/{key[2]!r} still lists"
+        for key in sorted(corrections & listed)
+    ]
+
+
+def served_operations(entries: list[dict[str, Any]]) -> frozenset[Served]:
+    """Every (code, channel, operation, http_status) the registry lists, on any endpoint."""
+    return frozenset(
+        (
+            entry.get("code", ""),
+            mapping.get("channel", ""),
+            operation,
+            mapping.get("http_status"),
+        )
+        for entry in entries
+        for mapping in entry.get("mappings", [])
+        for operation in mapping.get("operations") or ()
+    )
+
+
+_OPERATION_RULE = (
+    "a published operation leaves a mapping only when no endpoint's operation "
+    "rule in schemas/registry/code-registry.schema.json lists its route, when "
+    "another mapping of the code serves the route on the same channel and "
+    f"http_status, or when {CORRECTIONS_RELATIVE_PATH} lists the correction"
+)
+
+
+def _operations_released(
+    operations: set[str],
+    *,
+    code: str,
+    endpoint: str,
+    channel: str,
+    status: int | None,
+    live_operations: frozenset[str],
+    served: frozenset[Served],
+    corrections: frozenset[Correction],
+) -> set[str]:
+    """The published `operations` a mapping on `endpoint` may drop.
+
+    An operation is released when it is retired (no endpoint's operation rule
+    in the working schema lists it), when it moved (the working registry
+    still serves `(code, channel, operation, status)` under some endpoint),
+    or when it is corrected (the corrections file names `(code, endpoint,
+    channel, operation)`).
+    """
+    return {
+        operation
+        for operation in operations
+        if operation not in live_operations
+        or (code, channel, operation, status) in served
+        or (code, endpoint, channel, operation) in corrections
+    }
+
+
 def check_mapping_growth(
     code: str,
     old_mappings: list[dict[str, Any]],
     new_mappings: list[dict[str, Any]],
+    *,
     classification: str | None,
-    tag: str,
+    baseline: str,
     legal_doors: frozenset[str],
+    baseline_format_version: int,
+    live_operations: frozenset[str],
+    served: frozenset[Served],
+    corrections: frozenset[Correction],
 ) -> list[str]:
-    """Check one entry's `mappings` growth against its tagged counterpart.
+    """Check one entry's `mappings` growth against its counterpart at the baseline.
 
     Mappings are matched by `(endpoint, channel)`. A matched pair keeps the
-    same `http_status` and its `doors` only ever grow. A key present only at
-    the tag is a removal. A key present only in the working copy is new
-    growth, permitted exactly when its channel is legal for `classification`
-    under the REFUSAL_CHANNELS/WARNING_CHANNELS coupling `check_entries`
-    already enforces on the full registry.
+    same `http_status`, and its `doors` and `operations` only ever grow. A
+    key present only at the baseline is a removal. A key present only in the
+    working copy is new growth, permitted exactly when its channel is legal
+    for `classification` under the REFUSAL_CHANNELS/WARNING_CHANNELS coupling
+    `check_entries` already enforces on the full registry.
 
-    `legal_doors` (see schema_legal_doors) is the schema's current door
-    vocabulary. A door the tagged mapping published that `legal_doors` no
-    longer recognises has been retired from the schema itself, and is
-    discounted from the tagged side of both the growth and mapping-removed
-    comparisons below — the working copy's own doors are never discounted,
-    since they were already validated against the current schema.
+    Two kinds of retirement release a published value, each a reviewed
+    schema change. A door the schema's door enum no longer lists (see
+    schema_legal_doors) is discounted from the baseline side. An operation
+    leaves a mapping only when it is retired from every endpoint's operation
+    rule (`live_operations`, from schema_operation_rules), when `served` (the
+    working registry's served_operations) still holds it for the code under
+    another endpoint with the same channel and http_status, or when the
+    corrections file names the code, endpoint, channel and operation; a
+    mapping whose published operations are all released this way may
+    disappear. A renamed endpoint or a route moved to another endpoint thus
+    keeps every published (code, channel, operation, status). Operations are not
+    compared when `baseline_format_version` is 1: that format bound a code
+    to every operation of its endpoint, and the first per-operation listing
+    narrows it once.
     """
     problems: list[str] = []
     old_by_key = {_mapping_key(m): m for m in old_mappings}
@@ -357,12 +622,27 @@ def check_mapping_growth(
         if classification == "warning"
         else set()
     )
+    compare_operations = baseline_format_version != 1
 
     for key, old_mapping in old_by_key.items():
         endpoint, channel = key
         new_mapping = new_by_key.get(key)
         old_doors = _doors_set(old_mapping)
         old_doors_live = None if old_doors is None else old_doors & legal_doors
+        old_operations: set[str] = set(old_mapping.get("operations") or ())
+        old_status = old_mapping.get("http_status")
+
+        released = functools.partial(
+            _operations_released,
+            code=code,
+            endpoint=endpoint,
+            channel=channel,
+            status=old_status,
+            live_operations=live_operations,
+            served=served,
+            corrections=corrections,
+        )
+
         if new_mapping is None:
             if old_doors is not None and not old_doors_live:
                 # Every door this mapping published has since been retired
@@ -370,13 +650,24 @@ def check_mapping_growth(
                 # removal is that retirement propagating through, not a
                 # live client losing a code it could see before.
                 continue
+            held = (
+                sorted(old_operations - released(old_operations))
+                if compare_operations
+                else []
+            )
+            if compare_operations and old_operations and not held:
+                continue
+            detail = (
+                f" with live, uncorrected operation(s) {held}; {_OPERATION_RULE}"
+                if held
+                else ""
+            )
             problems.append(
                 f"{code}: mapping onto {endpoint!r}/{channel!r} removed "
-                f"(present at tag {tag!r})"
+                f"(present at baseline {baseline!r}){detail}"
             )
             continue
 
-        old_status = old_mapping.get("http_status")
         new_status = new_mapping.get("http_status")
         if old_status != new_status:
             problems.append(
@@ -384,18 +675,31 @@ def check_mapping_growth(
                 f"changed from {old_status!r} to {new_status!r}"
             )
 
+        if compare_operations:
+            dropped: set[str] = old_operations - set(
+                new_mapping.get("operations") or ()
+            )
+            refused = sorted(dropped - released(dropped))
+            if refused:
+                problems.append(
+                    f"{code}: mapping onto {endpoint!r}/{channel!r} dropped "
+                    f"operation(s) {refused} present at baseline {baseline!r}; "
+                    f"{_OPERATION_RULE}"
+                )
+
         new_doors = _doors_set(new_mapping)
         if not _doors_grew_or_held(old_doors_live, new_doors):
             if old_doors_live is None:
                 problems.append(
                     f"{code}: mapping onto {endpoint!r}/{channel!r} doors "
-                    f"restricted to {sorted(new_doors)}; unrestricted at tag {tag!r}"
+                    f"restricted to {sorted(new_doors or ())}; unrestricted at "
+                    f"baseline {baseline!r}"
                 )
             else:
-                dropped = sorted(old_doors_live - (new_doors or frozenset()))
+                dropped_doors = sorted(old_doors_live - (new_doors or frozenset()))
                 problems.append(
                     f"{code}: mapping onto {endpoint!r}/{channel!r} dropped "
-                    f"door(s) {dropped} present at tag {tag!r}"
+                    f"door(s) {dropped_doors} present at baseline {baseline!r}"
                 )
 
     for key in new_by_key:
@@ -412,31 +716,29 @@ def check_mapping_growth(
 
 
 def check_immutability(
-    entries: list[dict[str, Any]], legal_doors: frozenset[str]
-) -> tuple[str | None, list[str]]:
-    """Compare the working registry against the latest release tag's published entries.
+    entries: list[dict[str, Any]],
+    old_registry: Any,
+    *,
+    baseline: str,
+    legal_doors: frozenset[str],
+    operation_rules: dict[str, frozenset[str] | None],
+    corrections: frozenset[Correction],
+) -> list[str]:
+    """Compare the working registry against the entries published at `baseline`.
 
-    Every published field is frozen once tagged, other than `lifecycle` and
-    `mappings`. `mappings` is allowed to grow; check_mapping_growth defines
-    what growth means and what still counts as a violation. `legal_doors`
-    (see schema_legal_doors) is threaded through to check_mapping_growth so a
-    schema-retired door doesn't read as a live client losing access.
-
-    Returns (notice, problems). notice is an informational message printed on
-    stdout (e.g. when there is no tag yet); it is never a failure. problems is
-    the list of immutability violations, each of which fails the run.
+    Every published field is frozen, other than `lifecycle` and `mappings`.
+    `mappings` is allowed to grow; check_mapping_growth defines what growth
+    means, which retirements, moves and corrections release a published
+    value, and what still counts as a violation. Returns the violations, each
+    of which fails the run.
     """
-    tag = latest_release_tag()
-    if tag is None:
-        return "no release tag yet; immutability check skipped", []
-
-    old_registry = registry_at_tag(tag)
-    if old_registry is None:
-        return (
-            f"could not read {REGISTRY_RELATIVE_PATH} at tag {tag!r}; immutability check skipped",
-            [],
-        )
-
+    live_operations = frozenset(
+        operation
+        for rule in operation_rules.values()
+        if rule is not None
+        for operation in rule
+    )
+    served = served_operations(entries)
     old_by_code = {e["code"]: e for e in old_registry.get("entries", []) if "code" in e}
     new_by_code = {e["code"]: e for e in entries if "code" in e}
 
@@ -446,7 +748,8 @@ def check_immutability(
         if new_entry is None:
             if code not in DELETION_ALLOWED:
                 problems.append(
-                    f"{code}: published entry was deleted (present at tag {tag!r})"
+                    f"{code}: published entry was deleted (present at baseline "
+                    f"{baseline!r})"
                 )
             continue
 
@@ -457,9 +760,14 @@ def check_immutability(
             k: v for k, v in new_entry.items() if k not in ("lifecycle", "mappings")
         }
         if old_rest != new_rest:
+            changed = sorted(
+                k
+                for k in old_rest.keys() | new_rest.keys()
+                if old_rest.get(k) != new_rest.get(k)
+            )
             problems.append(
-                f"{code}: a published field other than lifecycle or mappings "
-                f"changed since tag {tag!r}"
+                f"{code}: published field(s) {changed} other than lifecycle or "
+                f"mappings changed since baseline {baseline!r}"
             )
 
         problems.extend(
@@ -467,9 +775,13 @@ def check_immutability(
                 code,
                 old_entry.get("mappings", []),
                 new_entry.get("mappings", []),
-                new_entry.get("classification"),
-                tag,
-                legal_doors,
+                classification=new_entry.get("classification"),
+                baseline=baseline,
+                legal_doors=legal_doors,
+                baseline_format_version=old_registry.get("format_version", 1),
+                live_operations=live_operations,
+                served=served,
+                corrections=corrections,
             )
         )
 
@@ -480,50 +792,82 @@ def check_immutability(
                 f"{code}: lifecycle moved from retired to {new_lifecycle!r}; retired is terminal"
             )
 
-    return None, problems
+    return problems
 
 
-def main() -> int:
+def _fail(problems: list[str]) -> int:
+    for problem in problems:
+        print(f"FAIL: {problem}", file=sys.stderr)
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--baseline",
+        metavar="REF",
+        help=(
+            "git ref of the published registry to compare against; defaults "
+            "to the most recent v* tag reachable from HEAD"
+        ),
+    )
+    args = parser.parse_args(argv)
+
     try:
         schema = load_json(SCHEMA_PATH)
         registry = load_json(REGISTRY_PATH)
+        corrections_schema = load_json(CORRECTIONS_SCHEMA_PATH)
+        corrections_document = load_json(CORRECTIONS_PATH)
     except ValidationError as exc:
-        print(f"FAIL: {exc}", file=sys.stderr)
-        return 1
+        return _fail([str(exc)])
 
-    problems = check_schema(registry, schema)
+    problems = check_operation_rules(schema)
     if problems:
-        for problem in problems:
-            print(f"FAIL: {problem}", file=sys.stderr)
-        return 1
+        return _fail(problems)
 
-    problems = check_entries(registry.get("entries", []))
-    if problems:
-        for problem in problems:
-            print(f"FAIL: {problem}", file=sys.stderr)
-        return 1
+    entries = registry.get("entries", []) if isinstance(registry, dict) else []
+    for check in (
+        lambda: check_schema(registry, schema),
+        lambda: check_entries(entries),
+        check_mirror,
+    ):
+        problems = check()
+        if problems:
+            return _fail(problems)
 
-    problems = check_mirror()
+    corrections, problems = load_corrections(corrections_document, corrections_schema)
+    problems += check_corrections_applied(corrections, entries)
     if problems:
-        for problem in problems:
-            print(f"FAIL: {problem}", file=sys.stderr)
-        return 1
+        return _fail(problems)
 
     try:
         legal_doors = schema_legal_doors(schema)
+        operation_rules = schema_operation_rules(schema)
+        baseline = resolve_baseline(args.baseline)
+        old_registry = registry_at_ref(baseline)
     except ValidationError as exc:
-        print(f"FAIL: {exc}", file=sys.stderr)
-        return 1
+        return _fail([str(exc)])
 
-    notice, problems = check_immutability(registry.get("entries", []), legal_doors)
-    if notice:
-        print(f"NOTE: {notice}")
+    baseline_format_version = old_registry.get("format_version", 1)
+    if baseline_format_version == 1:
+        print(
+            f"NOTE: baseline {baseline!r} is at format version 1, which lists no "
+            "operations; the operation comparison is skipped"
+        )
+    problems = check_immutability(
+        entries,
+        old_registry,
+        baseline=baseline,
+        legal_doors=legal_doors,
+        operation_rules=operation_rules,
+        corrections=corrections,
+    )
     if problems:
-        for problem in problems:
-            print(f"FAIL: {problem}", file=sys.stderr)
-        return 1
+        return _fail(problems)
 
-    print(f"OK: {len(registry['entries'])} registry entries validated")
+    print(
+        f"OK: {len(entries)} registry entries validated against baseline {baseline!r}"
+    )
     return 0
 
 
