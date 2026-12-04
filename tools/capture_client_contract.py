@@ -47,7 +47,7 @@ minutes. `--scenarios-dir` writes outside the package, unvalidated.
 The run ends by validating the whole contract with
 `tools/validate_client_contract.py`, and fails when it reports a problem,
 when the binary bodies pass 5 MB, or when the records and bodies together pass
-`SCENARIOS_BUDGET`, 16 MB.
+`SCENARIOS_BUDGET`, 19 MB.
 
 The outcome rules, error classes, gap kinds and long-build pacing come
 from `tools/validate_client_contract.py`, so a record's `expect` is written
@@ -75,6 +75,7 @@ from pathlib import Path
 from typing import Any, Literal, Protocol
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
+from client_contract_jcs import jcs_text, same_request
 from validate_client_contract import (
     ANALYSIS_PATH,
     FILE_EXPIRED,
@@ -117,6 +118,7 @@ from validate_client_contract import (
     download_target,
     failed_operation,
     fetch_rendering,
+    followed_outcome,
     gap_kinds,
     header_warnings,
     heads_path,
@@ -131,12 +133,12 @@ from validate_client_contract import (
     pick_artifact,
     posted_scope,
     presented_columns,
-    read_heads,
     problem_body,
     read_from,
+    read_heads,
     refusal_error,
-    resumed_rendering,
     resubmitted_sentence,
+    resumed_rendering,
     retry_wait,
     scenarios_size,
     search_body,
@@ -146,6 +148,7 @@ from validate_client_contract import (
     sentence_entry,
     served_table,
     shared_cacheable,
+    source_request,
     stored_spec_ids,
     stored_version,
     stored_versions_outcome,
@@ -510,7 +513,7 @@ class Recorder:
         if json_body is not None:
             request["json"] = json_body
         if self.canned:
-            if self.canned[0]["request"] != request:
+            if not same_request(self.canned[0]["request"], request):
                 raise SystemExit(
                     f"{self.name}: {method} {url} is not the canned request "
                     f"{json.dumps(self.canned[0]['request'])[:300]}"
@@ -883,6 +886,26 @@ class Session:
             return self._answered(answers[0])
 
         self._step(step, run)
+        return answers[0] if answers else None
+
+    def follow_source(
+        self, answer: Answer, *, part: int, source: int | str
+    ) -> Answer | None:
+        """Clicks an offered source row: posts the row's request, as
+        `source_request` takes it from part `part` of `answer`, unchanged to
+        Search, and returns the answer Search gives, or None when the click
+        refused."""
+        answers: list[Answer] = []
+
+        def run() -> dict[str, Any]:
+            try:
+                posts = source_request(answer, part, source)
+            except ClientError as error:
+                raise read_from(error, answer.trace_id) from None
+            answers.append(self._resolve(posts))
+            return followed_outcome(answer, answers[0], part, self.gap_kinds)
+
+        self._step({"op": "follow_source", "part": part, "source": source}, run)
         return answers[0] if answers else None
 
     def fetch_answer(
@@ -1396,6 +1419,8 @@ CANDIDATES = "mortality in Kenya from 2013 to 2022"
 MIXED = "debt service of Kenya and the price of tea in Kenya"
 FOLDED = "ODA disbursements for health and for education from Germany to Kenya, and GDP of Kenya"
 PLACE = "ODA disbursements from Germany to Congo in 2018"
+SOURCES = "ODA to Kenya in 2022"
+SOURCES_TWO_PARTS = "gross ODA to Kenya from the CRS and net ODA to Ghana"
 TWO_PLACES = "Congo's GDP, and ODA disbursements from Germany to Congo"
 PLACE_TWICE = "aid from Congo to Congo"
 DECLINED = "should donors give more aid to Kenya?"
@@ -1904,6 +1929,52 @@ def _statuses(answer: Answer) -> list[str]:
     return [part.get("status") for part in answer.parts]
 
 
+def _offered(part: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """A part's offered rows other than its current one."""
+    return [
+        row
+        for row in part.get("sources", [])
+        if row["status"] == "offered" and not row["current"]
+    ]
+
+
+def _search_sources(s: Session, ctx: Context) -> None:
+    answer = s.search(SOURCES)
+    require(_statuses(answer) == ["definite"], "one definite part")
+    offered = _offered(answer.parts[0])
+    require(bool(offered), "the part offers at least one other source")
+    require(
+        all(row["request"]["kind"] == "dataset_resubmit" for row in offered),
+        "each offered row carries the request that settles on it",
+    )
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=0, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["definite"],
+        "the click answers the part definite",
+    )
+    require(
+        s.expect[-1]["answer"].get("followed")
+        == {"current_source": key, "changed_parts": []},
+        "the clicked row is the part's current source and no other part changed",
+    )
+    answer = s.search(SOURCES_TWO_PARTS)
+    require(_statuses(answer) == ["definite", "definite"], "two definite parts")
+    offered = _offered(answer.parts[0])
+    require(bool(offered), "part 0 offers at least one other source")
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=0, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["definite", "definite"],
+        "the click answers both parts definite",
+    )
+    require(
+        s.expect[-1]["answer"].get("followed")
+        == {"current_source": key, "changed_parts": []},
+        "the clicked row is part 0's current source and part 1 is untouched",
+    )
+
+
 def _search_warning_top5(s: Session, ctx: Context) -> None:
     answer = s.search(TOP5)
     require(_statuses(answer) == ["definite"], "one definite part")
@@ -1961,6 +2032,35 @@ def _choose_candidate_echoes_assumptions(s: Session, ctx: Context) -> None:
         require(
             chosen.parts[1].get("assumptions") == stated,
             "the rebuilt definite part states the echoed assumptions",
+        )
+
+
+def _choose_beside_followed_source(s: Session, ctx: Context) -> None:
+    answer = s.search(CANDIDATES_BESIDE_ASSUMED)
+    require(_statuses(answer) == ["candidates", "definite"], "candidates, definite")
+    offered = _offered(answer.parts[1])
+    require(bool(offered), "the definite part offers another source")
+    key = offered[0]["key"]
+    followed = s.follow_source(answer, part=1, source=key)
+    require(
+        followed is not None and _statuses(followed) == ["candidates", "definite"],
+        "the click leaves part 0's candidates and answers part 1 definite",
+    )
+    if followed is None:
+        return
+    entry = followed.parts[1].get("entry") or {}
+    require("origin" in entry, "the followed part's entry carries its origin")
+    chosen = s.choose(followed, 0, part=0)
+    require(
+        chosen is not None and _statuses(chosen) == ["definite", "definite"],
+        "the choice answers both parts definite",
+    )
+    if chosen is not None:
+        current = [row["key"] for row in chosen.parts[1]["sources"] if row["current"]]
+        require(current == [key], "part 1 stays on the source the click followed")
+        require(
+            chosen.parts[1].get("entry", {}).get("origin") == entry["origin"],
+            "part 1 keeps its origin",
         )
 
 
@@ -2296,6 +2396,17 @@ RECORDED = (
         _answer_kind(CATALOGUE, "catalogue"),
     ),
     Recorded(
+        "search-sources-offered",
+        "A question one source answers definite carries the part's sources: the answering "
+        "source's row and one offered row per other source declared equivalent, each offered other "
+        "row holding the dataset_resubmit request that settles on it. Following the first "
+        "offered other row posts its request unchanged, and Search answers the part definite "
+        "with that row marked current. In a two-part question, following part 0's first "
+        "offered other row marks it current and leaves part 1's status and spec_id as "
+        "they were.",
+        _search_sources,
+    ),
+    Recorded(
         "search-place-ambiguous",
         "A question naming a place that matches two countries answers with one no_data part "
         "whose entity_ambiguous reason makes a choice gap, with one option per country: each "
@@ -2330,9 +2441,8 @@ RECORDED = (
     Recorded(
         "choose-place-two-parts",
         'Choosing "Congo [DRC]" on part 1 of a two-part answer posts dataset_resubmit with one '
-        "entry per part in part order: the chosen option's data_query part as a parsed entry, "
-        "and part 0, still a refusal, as a parsed entry of its restatement. Part 1 answers "
-        "definite.",
+        "entry per part in part order: part 0, still a refusal, as its entry unchanged, and "
+        "the chosen option's data_query part as a parsed entry. Part 1 answers definite.",
         _choose_place(TWO_PLACES, 2, 1),
     ),
     Recorded(
@@ -2347,25 +2457,32 @@ RECORDED = (
         "choose-candidate-two-parts",
         "Choosing candidate 0 on the candidates part of a two-part answer posts dataset_resubmit "
         "with one entry per part in part order: the chosen candidate's identity, and the definite "
-        "part's identity with its entity_groups. Both parts answer definite, and the fetch stacks "
-        "two members with each member's parts as its part column value.",
+        "part's entry unchanged, which carries its entity_groups. Both parts answer definite, and "
+        "the fetch stacks two members with each member's parts as its part column value.",
         _choose_candidate_two_parts,
     ),
     Recorded(
         "resubmit-candidates-sibling",
-        "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1 as a "
-        "candidates entry: its candidate set in the server's order, each with its identity, and "
-        "its ordering and truncated echoed. Part 1 answers candidates again in the same order.",
+        "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1's "
+        "entry unchanged, a candidates entry of its candidate set in the server's order with its "
+        "ordering and truncated. Part 1 answers candidates again in the same order.",
         _resubmit_candidates_sibling,
     ),
     Recorded(
         "choose-option-beside-definite",
         "Choosing option 0 on part 1, a no_data part whose direction the question leaves "
         "open, beside a definite part whose places are a named group posts dataset_resubmit "
-        "with the definite part's identity, entity_groups and assumptions as an identity "
-        "entry, and the chosen option's data_query part as a parsed entry. Part 0 answers "
-        "definite again, and part 1 answers the ODA read in the chosen direction.",
+        "with the definite part's entry unchanged, which carries its identity, entity_groups "
+        "and assumptions, and the chosen option's data_query part as a parsed entry. Part 0 "
+        "answers definite again, and part 1 answers the ODA read in the chosen direction.",
         _choose_option_beside_definite,
+    ),
+    Recorded(
+        "choose-beside-followed-source",
+        "Choosing candidate 0 on part 0 after a click moved part 1 to another source posts "
+        "part 1's entry unchanged, which carries the origin the click gave it. Part 1 answers "
+        "definite on the followed source with the same origin, and part 0 answers definite.",
+        _choose_beside_followed_source,
     ),
     Recorded(
         "fetch-ref-newest-version",
@@ -2378,16 +2495,16 @@ RECORDED = (
     Recorded(
         "choose-candidate-echoes-assumptions",
         "Choosing candidate 0 on part 0 beside a definite part that states assumptions posts "
-        "each identity entry with its reading's assumptions echoed: the chosen candidate's "
-        "reading_assumptions entry, [] here, and the definite part's own assumptions. The "
-        "rebuilt definite part states the same assumptions; an entry with no assumptions "
-        "would be read as a fresh request.",
+        "each identity entry with its reading's assumptions: the chosen candidate's "
+        "reading_assumptions entry, [] here, and the definite part's entry unchanged, which "
+        "carries its own assumptions. The rebuilt definite part states the same assumptions; "
+        "an entry with no assumptions would be read as a fresh request.",
         _choose_candidate_echoes_assumptions,
     ),
     Recorded(
         "resubmit-placeholder-without-restatement",
-        "Choosing candidate 0 on part 0 posts part 1, a no_data part with no restatement, as a "
-        "placeholder entry with its variable_text, status and reason.",
+        "Choosing candidate 0 on part 0 posts part 1, a no_data part with no restatement, as its "
+        "entry unchanged, a placeholder entry with its variable_text, status and reason.",
         _resubmit_placeholder,
     ),
     Recorded(
@@ -3112,7 +3229,7 @@ def _poll_busy_unpaced(exchanges: list[dict[str, Any]], build: dict[str, Any]) -
     first = _poll_index(exchanges)
     poll = exchanges[first]["request"]
     exchanges.insert(first + 1, _refusal(poll, 503, _BUSY))
-    polls = sum(1 for e in exchanges if e["request"] == poll)
+    polls = sum(1 for e in exchanges if same_request(e["request"], poll))
     build["poll_waits"] = [
         min(POLL_BACKOFF_FIRST * 2**step, POLL_BACKOFF_CAP) for step in range(polls)
     ]
@@ -3574,7 +3691,10 @@ def _picked_reading_assumes(parent: dict[str, Any], ctx: Context) -> Derived:
     answer = answer_from_body(search["response"]["json"])
     kinds = gap_kinds(ctx.actions)
     posted = choice_input(answer, choice_for(answer, kinds, None, 0))
-    require(posted == resubmit["request"]["json"]["input"], "the pick echoes the list")
+    require(
+        jcs_text(posted) == jcs_text(resubmit["request"]["json"]["input"]),
+        "the pick echoes the list",
+    )
     return Derived(
         copy.deepcopy(parent["call"][:2]),
         exchanges,
@@ -3844,19 +3964,20 @@ GROWTH = {"verb": "growth", "phrase": "growth of GDP", "over": "year"}
 
 
 def _separate_with_operation(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, is asked beside the others and asks for
-    GROWTH."""
+    """Part 0, the definite one, has no entry, is asked beside the others and
+    asks for GROWTH."""
     body = copy.deepcopy(body)
+    body["parts"][0].pop("entry", None)
     body["parts"][0].update(separate=True, operations=[dict(GROWTH)])
     return body
 
 
 def _definite_unsupported(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, becomes an unsupported part with no
-    restatement."""
+    """Part 0, the definite one, becomes an unsupported part with no entry
+    and no restatement."""
     body = copy.deepcopy(body)
     part = body["parts"][0]
-    for member in ("spec", "restatement", "assumptions"):
+    for member in ("spec", "restatement", "assumptions", "entry"):
         part.pop(member, None)
     part["status"] = "unsupported"
     part["unsupported"] = {
@@ -3869,16 +3990,18 @@ def _definite_unsupported(body: Any, ctx: Context) -> Any:
 
 def _definite_deferred(body: Any, ctx: Context) -> Any:
     """Part 0 takes the status "deferred", which no client knows, and loses
-    its restatement."""
+    its entry and its restatement."""
     body = copy.deepcopy(body)
     body["parts"][0]["status"] = "deferred"
+    body["parts"][0].pop("entry", None)
     body["parts"][0].pop("restatement", None)
     return body
 
 
 def _definite_unnamed(body: Any, ctx: Context) -> Any:
-    """Part 0, the definite one, loses its variable_text."""
+    """Part 0, the definite one, loses its entry and its variable_text."""
     body = copy.deepcopy(body)
+    body["parts"][0].pop("entry", None)
     del body["parts"][0]["variable_text"]
     return body
 
@@ -3967,14 +4090,15 @@ _ASSUMPTION_REFS_READ = {
 
 
 def _malformed_echo_items(body: Any, ctx: Context) -> Any:
-    """The definite part's operations hold 42, an operation whose verb is a
-    number and one whose over and target_year are not read before GROWTH, its
-    assumptions end with a string, one whose text is null and one with a
-    number among its refs and an unknown member, and the chosen candidate's
-    reading_assumptions, empty in the parent, hold 7 and an assumption whose
-    text is null, so none of them reads."""
+    """The definite part has no entry, its operations hold 42, an operation
+    whose verb is a number and one whose over and target_year are not read
+    before GROWTH, its assumptions end with a string, one whose text is null
+    and one with a number among its refs and an unknown member, and the chosen
+    candidate's reading_assumptions, empty in the parent, hold 7 and an
+    assumption whose text is null, so none of them reads."""
     body = copy.deepcopy(body)
     candidates, definite = body["parts"]
+    definite.pop("entry", None)
     spec_id = candidates["candidates"]["specs"][0]["spec_id"]
     unread = [7, copy.deepcopy(_ASSUMPTION_BAD_TEXT)]
     candidates["reading_assumptions"][spec_id] += unread
@@ -4177,7 +4301,8 @@ def _derived_manifest(
     """The derived manifest of the frame `body` names, as
     `GET /datasets/derived/{spec_id}/{content_version}` answers it: held for
     _WORKING_RETENTION from the record's time, with the recipe the answer's
-    ref names over the tree `tree` holds, and no series left out."""
+    ref names over the tree `tree` holds in the canonical form (schema version 2), no
+    series left out, and no move facts, as a frame no analysis run computed states."""
     (member,) = body["ref"]["members"]
     stored = datetime.strptime(parent["origin"]["recorded_at"], "%Y-%m-%dT%H:%M:%SZ")
     held = (stored + _WORKING_RETENTION).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -4188,6 +4313,7 @@ def _derived_manifest(
         "retention": {"pinned": False, "held_until": held},
         "citation": {"text": "Computed by DFO.", "sources": []},
         "recipe": {
+            "schema_version": 2,
             "normal_form_hash": recipe["normal_form_hash"],
             "replay_key": recipe["replay_key"],
             "execution_identity": member["execution_identity"],
@@ -4203,6 +4329,7 @@ def _derived_manifest(
         "anchor": None,
         "left_out": [],
         "left_out_complete": True,
+        "move_facts": None,
     }
 
 
@@ -5031,15 +5158,17 @@ SYNTHETIC = (
     Synthetic(
         "choose-echoes-separate-and-operations",
         "choose-option-beside-definite",
-        f"Part 0, the definite part, carries separate true and the operation {GROWTH}.",
-        "A definite part's identity entry echoes the part's separate flag when it is true "
-        "and its operations when it has any.",
+        f"Part 0, the definite part, loses its entry and carries separate true and the "
+        f"operation {GROWTH}.",
+        "A definite part without an entry posts an identity entry that echoes the part's "
+        "separate flag when it is true and its operations when it has any.",
         _choice_posted(_separate_with_operation),
     ),
     Synthetic(
         "choose-echo-drops-malformed-items",
         "choose-candidate-echoes-assumptions",
-        "The definite part's operations hold 42, an operation whose verb is a number "
+        "The definite part loses its entry, its operations hold 42, an operation whose "
+        "verb is a number "
         "and one whose over and target_year are not read, its assumptions gain a "
         "string, an assumption whose text is null and one with a number among its refs "
         "and an unknown member, and the chosen candidate's reading_assumptions hold 7 "
@@ -5055,25 +5184,27 @@ SYNTHETIC = (
     Synthetic(
         "choose-posts-unsupported-placeholder",
         "choose-option-beside-definite",
-        "Part 0 becomes an unsupported part with code scope_too_broad and no restatement.",
-        "A part that is unsupported and has no restatement posts a placeholder entry with "
-        "its unsupported code and variable_text.",
+        "Part 0 becomes an unsupported part with code scope_too_broad, no entry and no "
+        "restatement.",
+        "A part that is unsupported and has no entry and no restatement posts a placeholder "
+        "entry with its unsupported code and variable_text.",
         _choice_posted(_definite_unsupported),
     ),
     Synthetic(
         "choose-refused-unknown-status",
         "choose-option-beside-definite",
-        'Part 0 takes the status "deferred" and loses its restatement.',
-        "A part of a status the client does not know, with no restatement, cannot be posted "
-        "back, so the choice raises InvalidRequestError with no request.",
+        'Part 0 takes the status "deferred" and loses its entry and its restatement.',
+        "A part of a status the client does not know, with no entry and no restatement, "
+        "cannot be posted back, so the choice raises InvalidRequestError with no request.",
         _choice_raises("choice_invalid", _definite_deferred),
     ),
     Synthetic(
         "choose-refused-part-without-variable-text",
         "choose-option-beside-definite",
-        "Part 0, the definite part, loses its variable_text.",
-        "An identity entry carries its part's variable_text, so a part without one cannot "
-        "be posted back and the choice raises InvalidRequestError with no request.",
+        "Part 0, the definite part, loses its entry and its variable_text.",
+        "An identity entry a client builds carries its part's variable_text, so a part with "
+        "no entry and no variable_text cannot be posted back and the choice raises "
+        "InvalidRequestError with no request.",
         _choice_raises("choice_invalid", _definite_unnamed),
     ),
     Synthetic(
@@ -5520,7 +5651,9 @@ class Served:
         else:
             target, sent = self.base_url + request["path"], url
         posted = json.loads(body) if body else None
-        if (method, sent, posted) != (request["method"], target, request.get("json")):
+        if (method, sent) != (request["method"], target) or jcs_text(
+            posted
+        ) != jcs_text(request.get("json")):
             raise ValueError(
                 f"{self.name}: {method} {sent} is not the next exchange, "
                 f"{request['method']} {target}"
@@ -5556,6 +5689,10 @@ def drive(session: Session, call: Sequence[dict[str, Any]]) -> None:
                 if answer is None:
                     raise ValueError("a choice follows no answer")
                 answer = session.choose(answer, option, part=step.get("part"))
+            case {"op": "follow_source", "part": part, "source": source}:
+                if answer is None:
+                    raise ValueError("a click on a source row follows no answer")
+                answer = session.follow_source(answer, part=part, source=source)
             case {"op": "fetch", "spec": spec}:
                 window = step.get("window")
                 session.fetch_spec(

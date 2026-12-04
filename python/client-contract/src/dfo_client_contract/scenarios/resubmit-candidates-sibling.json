@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "name": "resubmit-candidates-sibling",
-  "description": "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1 as a candidates entry: its candidate set in the server's order, each with its identity, and its ordering and truncated echoed. Part 1 answers candidates again in the same order.",
+  "description": "Choosing candidate 0 on part 0 of an answer with two candidates parts posts part 1's entry unchanged, a candidates entry of its candidate set in the server's order with its ordering and truncated. Part 1 answers candidates again in the same order.",
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:57:28Z"
+    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+    "recorded_at": "2026-12-03T22:01:49Z"
   },
   "call": [
     {
@@ -36,7 +36,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "7e71e97fcaa64d09ae584b703361ebf8"
+          "x-dfo-trace-id": "286769f3c57d4cb39b75bca4fdecde64"
         },
         "json": {
           "schema_version": 1,
@@ -47,8 +47,8 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "7e71e97fcaa64d09ae584b703361ebf8",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "286769f3c57d4cb39b75bca4fdecde64",
             "warnings": [],
             "timing_ms": {
               "total": 5,
@@ -70,32 +70,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 2739,
+                "total": 3501,
                 "by_step": {
-                  "recall": 3,
-                  "phase_resolve_places": 0,
+                  "recall": 16,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
                   "shape_arcs": 2,
-                  "shape_probe": 147,
+                  "shape_probe": 122,
                   "shape_groups": 7,
                   "shape_labels": 1,
                   "shape_admission": 4,
-                  "phase_derive_shapes": 1,
+                  "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 156,
-                  "shape_rank": 21,
-                  "shape": 353,
+                  "shape_quantity": 98,
+                  "shape_rank": 57,
+                  "shape": 303,
                   "phase_prune_and_rank": 0,
-                  "bind": 107,
-                  "phase_bind": 16,
+                  "jev_bind": 292,
+                  "bind": 12,
+                  "phase_bind": 19,
                   "phase_settle": 3,
-                  "phase_place_bindings": 66,
+                  "phase_place_bindings": 125,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 99,
-                  "phase_materialise": 28,
-                  "answer": 53,
-                  "phase_outcome": 2010
+                  "materialise": 279,
+                  "phase_materialise": 13,
+                  "answer": 45,
+                  "phase_outcome": 2393
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -298,6 +299,156 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "candidates",
+                "variable_text": "mortality",
+                "ordering": "intent_rank",
+                "truncated": false,
+                "candidates": [
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Count_Person"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  },
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue"
+                      },
+                      "slots": [
+                        {
+                          "property": "age",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ageGroupClassification",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ethnicity",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "gender",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "incidentType",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "race",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "residentStatus",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  }
+                ],
+                "operations": []
+              },
               "status": "candidates",
               "candidates": {
                 "ordering": "intent_rank",
@@ -803,7 +954,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_0ef7295c4567b9d3",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2357,7 +2508,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_0ef7295c4567b9d3",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2377,39 +2528,189 @@
               "reading_assumptions": {
                 "spec_10bf62f9687154286b463d206f03a086": [],
                 "spec_7923e67e0706d6d9738c78cb374ee8fb": []
+              },
+              "reading_entries": {
+                "spec_10bf62f9687154286b463d206f03a086": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Count_Person"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                },
+                "spec_7923e67e0706d6d9738c78cb374ee8fb": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue"
+                    },
+                    "slots": [
+                      {
+                        "property": "age",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ageGroupClassification",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ethnicity",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "gender",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "incidentType",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "race",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "residentStatus",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                }
               }
             },
             {
               "variable_text": "government education spending",
               "warnings": [],
               "timing_ms": {
-                "total": 4304,
+                "total": 4860,
                 "by_step": {
-                  "recall": 448,
+                  "recall": 344,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 259,
-                  "shape_probe_coverage": 1,
-                  "shape_probe": 221,
-                  "shape_groups": 204,
+                  "shape_arcs": 3,
+                  "shape_probe_coverage": 4,
+                  "shape_probe": 86,
+                  "shape_groups": 509,
                   "shape_labels": 13,
-                  "shape_admission": 2,
+                  "shape_admission": 254,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 90,
-                  "shape_rank": 130,
-                  "shape": 1225,
+                  "shape_denominators": 10,
+                  "shape_quantity": 167,
+                  "shape_rank": 329,
+                  "shape": 2454,
                   "phase_prune_and_rank": 0,
-                  "bind": 608,
-                  "phase_bind": 560,
+                  "jev_bind": 243,
+                  "bind": 51,
+                  "phase_bind": 487,
                   "phase_settle": 3,
-                  "phase_place_bindings": 1138,
+                  "phase_place_bindings": 786,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 97,
-                  "phase_materialise": 19,
-                  "answer": 9,
-                  "phase_outcome": 197
+                  "materialise": 108,
+                  "phase_materialise": 20,
+                  "answer": 109,
+                  "phase_outcome": 255
                 }
               },
               "rendered_sentence": "2 readings. Kenya's percent of nominal GDP spent on education. World Development Indicators · 2013 to 2022. Kenya's percent of total government expenditure on education. World Development Indicators · 2013 to 2022.",
@@ -2598,6 +2899,147 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "candidates",
+                "variable_text": "government education spending",
+                "ordering": "intent_rank",
+                "truncated": false,
+                "candidates": [
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "EconomicActivity",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Amount_EconomicActivity_GrossDomesticProduction_Nominal"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "activitySource",
+                          "binding": {
+                            "state": "value",
+                            "ref": "ExpenditureActivity"
+                          }
+                        },
+                        {
+                          "property": "expenditureType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "EducationExpenditure"
+                          }
+                        },
+                        {
+                          "property": "expensor",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Government"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  },
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "EconomicActivity",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Amount_EconomicActivity_ExpenditureActivity_Government"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "activitySource",
+                          "binding": {
+                            "state": "value",
+                            "ref": "ExpenditureActivity"
+                          }
+                        },
+                        {
+                          "property": "expenditureType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "EducationExpenditure"
+                          }
+                        },
+                        {
+                          "property": "expensor",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Government"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  }
+                ],
+                "operations": []
+              },
               "status": "candidates",
               "candidates": {
                 "ordering": "intent_rank",
@@ -3270,7 +3712,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_0ef7295c4567b9d3",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -3942,7 +4384,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_0ef7295c4567b9d3",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -3963,6 +4405,146 @@
               "reading_assumptions": {
                 "spec_77192dd5aa43e6183c1ab3254b1285e5": [],
                 "spec_5e17c427205bd26c7096e7f1706206fd": []
+              },
+              "reading_entries": {
+                "spec_77192dd5aa43e6183c1ab3254b1285e5": {
+                  "entry_kind": "identity",
+                  "variable_text": "government education spending",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "EconomicActivity",
+                      "measured_property": "amount",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Amount_EconomicActivity_GrossDomesticProduction_Nominal"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "activitySource",
+                        "binding": {
+                          "state": "value",
+                          "ref": "ExpenditureActivity"
+                        }
+                      },
+                      {
+                        "property": "expenditureType",
+                        "binding": {
+                          "state": "value",
+                          "ref": "EducationExpenditure"
+                        }
+                      },
+                      {
+                        "property": "expensor",
+                        "binding": {
+                          "state": "value",
+                          "ref": "Government"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "EconomicActivity",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "amount",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                },
+                "spec_5e17c427205bd26c7096e7f1706206fd": {
+                  "entry_kind": "identity",
+                  "variable_text": "government education spending",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "EconomicActivity",
+                      "measured_property": "amount",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Amount_EconomicActivity_ExpenditureActivity_Government"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "activitySource",
+                        "binding": {
+                          "state": "value",
+                          "ref": "ExpenditureActivity"
+                        }
+                      },
+                      {
+                        "property": "expenditureType",
+                        "binding": {
+                          "state": "value",
+                          "ref": "EducationExpenditure"
+                        }
+                      },
+                      {
+                        "property": "expensor",
+                        "binding": {
+                          "state": "value",
+                          "ref": "Government"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "EconomicActivity",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "amount",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                }
               }
             }
           ],
@@ -4428,6 +5010,7 @@
               },
               {
                 "entry_kind": "candidates",
+                "variable_text": "government education spending",
                 "ordering": "intent_rank",
                 "truncated": false,
                 "candidates": [
@@ -4477,7 +5060,25 @@
                         "end_year": 2022
                       }
                     },
-                    "assumptions": []
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
                   },
                   {
                     "identity": {
@@ -4525,10 +5126,28 @@
                         "end_year": 2022
                       }
                     },
-                    "assumptions": []
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
                   }
                 ],
-                "variable_text": "government education spending"
+                "operations": []
               }
             ]
           }
@@ -4538,7 +5157,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "f50836b1ff8a4fbf8e05e548b22b005c"
+          "x-dfo-trace-id": "425eeb846c4e4923895dbd2c13702233"
         },
         "json": {
           "schema_version": 1,
@@ -4547,13 +5166,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "f50836b1ff8a4fbf8e05e548b22b005c",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "425eeb846c4e4923895dbd2c13702233",
             "warnings": [],
             "timing_ms": {
-              "total": 400,
+              "total": 230,
               "by_step": {
-                "coverage": 0
+                "coverage": 0,
+                "sources": 0
               }
             },
             "timed_out": false
@@ -4564,27 +5184,27 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 323,
+                "total": 32,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
                   "walk": 0,
-                  "reread_arcs": 0,
+                  "reread_arcs": 1,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 309,
+                  "shape": 10,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 6,
+                  "materialise": 13,
                   "phase_materialise": 0,
-                  "ground_related": 1,
-                  "ground_units": 0,
+                  "ground_related": 0,
+                  "ground_units": 1,
                   "ground_facets": 0,
                   "ground_convert": 0,
                   "answer": 2,
@@ -4594,9 +5214,9 @@
                   "options": 0,
                   "finalize_related": 1,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 1,
+                  "finalize_relaunch": 0,
                   "phase_finalize": 1,
-                  "served_entry": 0
+                  "served_entry": 1
                 }
               },
               "entity_refs": [],
@@ -4609,6 +5229,60 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "mortality",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "MortalityEvent",
+                    "measured_property": "count",
+                    "stat_type": "measuredValue",
+                    "measurement_denominator": {
+                      "ref": "Count_Person"
+                    }
+                  },
+                  "slots": [
+                    {
+                      "property": "causeOfDeath",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/KEN"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2013,
+                    "end_year": 2022
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "MortalityEvent",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "count",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_10bf62f9687154286b463d206f03a086",
@@ -5107,7 +5781,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_0ef7295c4567b9d3"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -5152,15 +5826,43 @@
                   ],
                   "price_bases": []
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "MortalityEvent",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "count",
+                    "kind": "named"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ]
             },
             {
               "variable_text": "government education spending",
               "warnings": [],
               "timing_ms": {
-                "total": 613,
+                "total": 401,
                 "by_step": {
-                  "validate": 1,
+                  "validate": 0,
                   "phase_validate": 0,
                   "walk": 0,
                   "reread_arcs": 0,
@@ -5169,26 +5871,26 @@
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 1,
+                  "shape": 2,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 206,
-                  "phase_materialise": 1,
-                  "ground_related": 1,
+                  "materialise": 195,
+                  "phase_materialise": 0,
+                  "ground_related": 5,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 2,
+                  "answer": 7,
                   "ground_gates": 0,
                   "phase_ground_build": 4,
                   "finalize_preview": 0,
-                  "options": 2,
-                  "finalize_related": 395,
+                  "options": 1,
+                  "finalize_related": 186,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 0,
+                  "finalize_relaunch": 1,
                   "phase_finalize": 0
                 }
               },
@@ -5360,6 +6062,147 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "candidates",
+                "variable_text": "government education spending",
+                "ordering": "intent_rank",
+                "truncated": false,
+                "candidates": [
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "EconomicActivity",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Amount_EconomicActivity_GrossDomesticProduction_Nominal"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "activitySource",
+                          "binding": {
+                            "state": "value",
+                            "ref": "ExpenditureActivity"
+                          }
+                        },
+                        {
+                          "property": "expenditureType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "EducationExpenditure"
+                          }
+                        },
+                        {
+                          "property": "expensor",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Government"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  },
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "EconomicActivity",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Amount_EconomicActivity_ExpenditureActivity_Government"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "activitySource",
+                          "binding": {
+                            "state": "value",
+                            "ref": "ExpenditureActivity"
+                          }
+                        },
+                        {
+                          "property": "expenditureType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "EducationExpenditure"
+                          }
+                        },
+                        {
+                          "property": "expensor",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Government"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "EconomicActivity",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "amount",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": []
+                    }
+                  }
+                ],
+                "operations": []
+              },
               "status": "candidates",
               "candidates": {
                 "ordering": "intent_rank",
@@ -6023,7 +6866,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01"
+                        "capability_version": "cap_0ef7295c4567b9d3"
                       },
                       "confidence": "high",
                       "available_at_place": true,
@@ -6752,7 +7595,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01"
+                        "capability_version": "cap_0ef7295c4567b9d3"
                       },
                       "confidence": "high",
                       "available_at_place": true,
@@ -6829,6 +7672,146 @@
               "reading_assumptions": {
                 "spec_77192dd5aa43e6183c1ab3254b1285e5": [],
                 "spec_5e17c427205bd26c7096e7f1706206fd": []
+              },
+              "reading_entries": {
+                "spec_77192dd5aa43e6183c1ab3254b1285e5": {
+                  "entry_kind": "identity",
+                  "variable_text": "government education spending",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "EconomicActivity",
+                      "measured_property": "amount",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Amount_EconomicActivity_GrossDomesticProduction_Nominal"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "activitySource",
+                        "binding": {
+                          "state": "value",
+                          "ref": "ExpenditureActivity"
+                        }
+                      },
+                      {
+                        "property": "expenditureType",
+                        "binding": {
+                          "state": "value",
+                          "ref": "EducationExpenditure"
+                        }
+                      },
+                      {
+                        "property": "expensor",
+                        "binding": {
+                          "state": "value",
+                          "ref": "Government"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "EconomicActivity",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "amount",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                },
+                "spec_5e17c427205bd26c7096e7f1706206fd": {
+                  "entry_kind": "identity",
+                  "variable_text": "government education spending",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "EconomicActivity",
+                      "measured_property": "amount",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Amount_EconomicActivity_ExpenditureActivity_Government"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "activitySource",
+                        "binding": {
+                          "state": "value",
+                          "ref": "ExpenditureActivity"
+                        }
+                      },
+                      {
+                        "property": "expenditureType",
+                        "binding": {
+                          "state": "value",
+                          "ref": "EducationExpenditure"
+                        }
+                      },
+                      {
+                        "property": "expensor",
+                        "binding": {
+                          "state": "value",
+                          "ref": "Government"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "EconomicActivity",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "amount",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": []
+                  }
+                }
               }
             }
           ],

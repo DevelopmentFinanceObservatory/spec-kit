@@ -241,6 +241,9 @@
             "$ref": "#/$defs/choose_step"
           },
           {
+            "$ref": "#/$defs/follow_source_step"
+          },
+          {
             "$ref": "#/$defs/fetch_answer_step"
           },
           {
@@ -309,6 +312,37 @@
           ]
         },
         "option": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "follow_source_step": {
+      "description": "A click on an offered source row of the answer the previous step produced: part names the part by index, and source names the row in that part's sources by index or key. The step posts the row's request unchanged as the Search input.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "part",
+        "source"
+      ],
+      "properties": {
+        "op": {
+          "const": "follow_source"
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
           "oneOf": [
             {
               "type": "integer",
@@ -861,6 +895,30 @@
                 "$ref": "#/$defs/gap_kind"
               },
               "options": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "followed": {
+          "description": "Given by a follow_source step alone: the key of the row the answered part's sources mark current, or null when none is, and the indexes of the other parts whose status, spec_id, asked, origin, candidate set (the candidates' spec_ids in order, ordering and truncated) or source rows (each without its request) differ from the earlier answer's part at that index, or that only one of the two answers holds.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "current_source",
+            "changed_parts"
+          ],
+          "properties": {
+            "current_source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "changed_parts": {
+              "type": "array",
+              "items": {
                 "type": "integer",
                 "minimum": 0
               }

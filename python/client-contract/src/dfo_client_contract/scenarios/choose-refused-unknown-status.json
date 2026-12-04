@@ -1,11 +1,11 @@
 {
   "format_version": 1,
   "name": "choose-refused-unknown-status",
-  "description": "A part of a status the client does not know, with no restatement, cannot be posted back, so the choice raises InvalidRequestError with no request.",
+  "description": "A part of a status the client does not know, with no entry and no restatement, cannot be posted back, so the choice raises InvalidRequestError with no request.",
   "origin": {
     "kind": "synthetic",
     "derived_from": "choose-option-beside-definite",
-    "edit": "Part 0 takes the status \"deferred\" and loses its restatement."
+    "edit": "Part 0 takes the status \"deferred\" and loses its entry and its restatement."
   },
   "call": [
     {
@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "9ea891c7e4bd4aeb8a8b9cb2e50cbc66"
+          "x-dfo-trace-id": "f0716a24ba0a4ca3b53a7a3987beb5a8"
         },
         "json": {
           "schema_version": 1,
@@ -43,27 +43,23 @@
             "entry_path": "raw_text",
             "raw_query": "GDP of the G20 in 2015, and Germany India ODA",
             "normalized_query": "GDP of the G20 in 2015, and Germany India ODA",
-            "extract_skipped": false
+            "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "9ea891c7e4bd4aeb8a8b9cb2e50cbc66",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "f0716a24ba0a4ca3b53a7a3987beb5a8",
             "warnings": [],
             "timing_ms": {
-              "total": 1894,
+              "total": 6,
               "by_step": {
-                "coverage": 0,
-                "extract": 1,
-                "exclusion_read": 0,
-                "cache_lookup": 0
+                "coverage": 1,
+                "response_cache_layer1": 1
               }
             },
             "llm_usage": {
               "input_tokens": 0,
               "output_tokens": 0,
-              "cached_tokens": 0,
-              "jev_input_tokens": 25794,
-              "jev_output_tokens": 5180
+              "cached_tokens": 0
             },
             "timed_out": false
           },
@@ -73,34 +69,35 @@
               "variable_text": "GDP",
               "warnings": [],
               "timing_ms": {
-                "total": 1884,
+                "total": 2259,
                 "by_step": {
-                  "recall": 3,
+                  "recall": 8,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
                   "shape_probe": 0,
-                  "shape_groups": 149,
-                  "shape_labels": 20,
-                  "shape_admission": 5,
+                  "shape_groups": 100,
+                  "shape_labels": 14,
+                  "shape_admission": 27,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 1,
-                  "shape_quantity": 78,
+                  "shape_denominators": 0,
+                  "shape_quantity": 97,
                   "shape_rank": 7,
-                  "shape_availability": 301,
-                  "shape": 1034,
+                  "shape_availability": 136,
+                  "shape": 1220,
                   "phase_prune_and_rank": 0,
-                  "bind": 134,
-                  "phase_bind": 19,
-                  "phase_settle": 13,
-                  "phase_place_bindings": 33,
+                  "jev_bind": 131,
+                  "bind": 4,
+                  "phase_bind": 11,
+                  "phase_settle": 9,
+                  "phase_place_bindings": 25,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 132,
-                  "phase_materialise": 26,
-                  "answer": 114,
-                  "options": 235,
-                  "phase_outcome": 141
+                  "materialise": 179,
+                  "phase_materialise": 15,
+                  "answer": 306,
+                  "options": 193,
+                  "phase_outcome": 158
                 }
               },
               "entity_refs": [
@@ -1941,7 +1938,7 @@
                       "start_year": 2015,
                       "end_year": 2015
                     },
-                    "capability_version": "cap_b1cb62bab89aac01",
+                    "capability_version": "cap_0ef7295c4567b9d3",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -2869,7 +2866,7 @@
                             "start_year": 2015,
                             "end_year": 2015
                           },
-                          "capability_version": "cap_b1cb62bab89aac01",
+                          "capability_version": "cap_0ef7295c4567b9d3",
                           "default_reading": {
                             "applied": true,
                             "removed_stat_vars": []
@@ -4926,7 +4923,40 @@
                     }
                   ]
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "EconomicActivity",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ]
             },
             {
               "variable_text": "official development assistance",
@@ -4938,26 +4968,27 @@
                 }
               ],
               "timing_ms": {
-                "total": 1085,
+                "total": 1548,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 234,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 1,
-                  "shape_probe_coverage": 181,
-                  "shape_probe": 356,
-                  "shape_groups": 225,
+                  "shape_arcs": 2,
+                  "shape_probe_coverage": 10,
+                  "shape_probe": 138,
+                  "shape_groups": 206,
                   "shape_labels": 0,
-                  "shape_admission": 4,
-                  "phase_derive_shapes": 1,
-                  "shape_denominators": 1,
-                  "shape_quantity": 71,
-                  "shape_rank": 2,
-                  "shape": 866,
+                  "shape_admission": 1,
+                  "phase_derive_shapes": 0,
+                  "shape_denominators": 0,
+                  "shape_quantity": 89,
+                  "shape_rank": 3,
+                  "shape": 1093,
                   "phase_prune_and_rank": 0,
-                  "bind": 201,
-                  "phase_bind": 5,
-                  "phase_settle": 4,
+                  "jev_bind": 112,
+                  "bind": 85,
+                  "phase_bind": 6,
+                  "phase_settle": 12,
                   "phase_place_bindings": 6
                 }
               },
@@ -4975,6 +5006,20 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "official development assistance",
+                "status": "no_data",
+                "reason": "role_not_resolved",
+                "operations": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match."
+                  }
+                ]
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "role_not_resolved",

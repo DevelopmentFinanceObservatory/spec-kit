@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:57:14Z"
+    "dfo_commit": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+    "recorded_at": "2026-12-03T22:01:26Z"
   },
   "call": [
     {
@@ -31,7 +31,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "598e7b3575c1491c9afdf2896c4217b3"
+          "x-dfo-trace-id": "e561a3ac5bc34837a4e945a7ae977fe5"
         },
         "json": {
           "schema_version": 1,
@@ -42,22 +42,23 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "598e7b3575c1491c9afdf2896c4217b3",
+            "engine_build": "0b7678a17b7ba6d0263e2f92acdc2ad15643c06f",
+            "trace_id": "e561a3ac5bc34837a4e945a7ae977fe5",
             "warnings": [],
             "timing_ms": {
-              "total": 9,
+              "total": 863,
               "by_step": {
                 "coverage": 0,
-                "extract": 1,
-                "exclusion_read": 0,
-                "cache_lookup": 0
+                "extract": 854,
+                "exclusion_read": 638,
+                "sources": 0,
+                "cache_lookup": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cached_tokens": 0
+              "input_tokens": 2953,
+              "output_tokens": 210,
+              "cached_tokens": 977
             },
             "timed_out": false
           },
@@ -67,9 +68,9 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 2,
+                "total": 4,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 4,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -132,6 +133,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
