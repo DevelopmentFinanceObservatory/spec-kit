@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-    "recorded_at": "2026-12-01T19:57:14Z"
+    "dfo_commit": "70c2157aabae56e56077d79891315a0b531c9652",
+    "recorded_at": "2026-12-04T07:51:45Z"
   },
   "call": [
     {
@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "fd9a847501f74e5ca05650a5cfc85d0f"
+          "x-dfo-trace-id": "5700d46787a244d68179314d0cc3fef1"
         },
         "json": {
           "schema_version": 1,
@@ -42,22 +42,26 @@
             "entry_path": "raw_text",
             "raw_query": "should donors give more aid to Kenya?",
             "normalized_query": "should donors give more aid to Kenya?",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "fd9a847501f74e5ca05650a5cfc85d0f",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "5700d46787a244d68179314d0cc3fef1",
             "warnings": [],
             "timing_ms": {
-              "total": 1,
+              "total": 754,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 1
+                "extract": 750,
+                "exclusion_read": 595,
+                "source_scan": 0,
+                "entity_check": 0,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
+              "input_tokens": 2945,
+              "output_tokens": 73,
               "cached_tokens": 0
             },
             "timed_out": false
@@ -88,7 +92,7 @@
       "error": {
         "class": "DeclinedError",
         "code": "answer_declined",
-        "trace_id": "fd9a847501f74e5ca05650a5cfc85d0f"
+        "trace_id": "5700d46787a244d68179314d0cc3fef1"
       }
     }
   ]

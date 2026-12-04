@@ -62,6 +62,7 @@ _HEADS_MIXED = "scenarios/stored-versions-mixed.json"
 _HEADS_REFUSED = "scenarios/stored-versions-refused-before-request.json"
 _STORED = "scenarios/analysis-stored-roots.json"
 _STORED_MANIFEST = "scenarios/analysis-stored-manifest.json"
+_SOURCES = "scenarios/search-sources-offered.json"
 _PENDING_TRACE_ID = "6" * 32
 
 
@@ -70,6 +71,49 @@ def _posted(index: int, change: Callable[[Any], None]) -> Callable[[Any], None]:
     return lambda doc: change(
         doc["exchanges"][1]["request"]["json"]["input"]["entries"][index]
     )
+
+
+def _followed(
+    change: Callable[[Any], None] = lambda doc: None,
+) -> Callable[[Any], None]:
+    """Applies `change` to the sources record, whose step 1 follows the first
+    offered other row of the one-part question's answer."""
+    return change
+
+
+def _followed_input(change: Callable[[Any], None]) -> Callable[[Any], None]:
+    """A click whose Search request posts the row's request changed."""
+    return _followed(
+        lambda doc: change(doc["exchanges"][1]["request"]["json"]["input"])
+    )
+
+
+def _click_retried_after_a_number(doc: Any) -> None:
+    """The click first posts `1` for the row's `true`, is refused 503
+    retryable, and posts the row's request again: a different body, so no
+    retry of the first."""
+    first = copy.deepcopy(doc["exchanges"][1])
+    groups = first["request"]["json"]["input"]["entries"][0]["origin"]
+    groups["entity_groups"]["origin"].update(holds_multilaterals=1)
+    first["response"] = {
+        "status": 503,
+        "headers": {
+            "content-type": "application/problem+json",
+            "retry-after": "1",
+            "x-dfo-trace-id": "0" * 32,
+        },
+        "json": {
+            "type": "/codes/service_unavailable",
+            "title": "Service Unavailable",
+            "status": 503,
+            "detail": "The service is busy.",
+            "code": "service_unavailable",
+            "trace_id": "0" * 32,
+            "capability_version": "synthetic",
+            "retryable": True,
+        },
+    }
+    doc["exchanges"].insert(1, first)
 
 
 def _link_or_copy(source: str, target: str) -> None:
@@ -939,7 +983,12 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         ),
         (
             "scenarios/choose-place-two-parts.json",
-            _posted(0, lambda entry: entry.update(entry_kind="placeholder")),
+            _posted(0, lambda entry: entry.update(entry_kind="parsed")),
+            "where the rules post",
+        ),
+        (
+            "scenarios/choose-option-beside-definite.json",
+            _posted(0, lambda entry: entry.pop("asked")),
             "where the rules post",
         ),
         (
@@ -976,7 +1025,7 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         (
             _FETCH,
             lambda doc: doc["call"].append({"op": "fetch"}),
-            "does not follow a step in ['choose', 'fetch_answer', 'search']",
+            "does not follow a step in ['choose', 'fetch_answer', 'follow_source', 'search']",
         ),
         (
             _SEARCH,
@@ -2318,6 +2367,58 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
             lambda doc: doc["call"][1].update(targets=doc["call"][1]["targets"][:64]),
             "the steps make a GET /datasets/heads?",
         ),
+        (
+            _SOURCES,
+            _followed_input(
+                lambda posts: posts["entries"][0].update(variable_text="aid")
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
+            _followed_input(
+                lambda posts: posts["entries"][0]["origin"]["entity_groups"][
+                    "origin"
+                ].update(holds_multilaterals=1)
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
+            lambda doc: doc["exchanges"][0]["request"]["json"].update(
+                schema_version=True
+            ),
+            "where the rules post",
+        ),
+        (
+            _SOURCES,
+            _followed(_click_retried_after_a_number),
+            "is a retryable refusal with retries left",
+        ),
+        (
+            _SOURCES,
+            _followed(
+                lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0][
+                    "sources"
+                ][2].update(current=True)
+            ),
+            "step 1 expects",
+        ),
+        (
+            _SOURCES,
+            _followed(
+                lambda doc: doc["call"][1].update(
+                    source=next(
+                        row["key"]
+                        for row in doc["exchanges"][0]["response"]["json"]["parts"][0][
+                            "sources"
+                        ]
+                        if row["current"]
+                    )
+                )
+            ),
+            "the exchanges do not fit the steps",
+        ),
     ],
     ids=[
         "strict-pointer-unresolved",
@@ -2370,7 +2471,8 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "candidates-entry-ordering-recomputed",
         "placeholder-entry-wrong-reason",
         "definite-part-posted-parsed",
-        "restated-part-posted-placeholder",
+        "refused-part-entry-posted-parsed",
+        "definite-entry-without-asked",
         "identity-resubmit-wrong-variable-text",
         "kept-group-dropped",
         "rebound-role-group-kept",
@@ -2633,6 +2735,12 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "stored-versions-built-not-sorted",
         "stored-versions-head-listed-twice",
         "stored-versions-64-specs-refused",
+        "follow-source-posts-another-request",
+        "follow-source-posts-a-number-for-a-boolean",
+        "search-posts-a-boolean-for-a-number",
+        "follow-source-retried-after-a-number-for-a-boolean",
+        "follow-source-current-row-not-expected",
+        "follow-source-row-without-request",
     ],
 )
 def test_a_broken_contract_is_reported(
@@ -3072,6 +3180,44 @@ def test_an_assumptions_list_with_no_item_read_echoes_empty() -> None:
     assert validator.reading_echo({"status": "definite"}, spec) is None
 
 
+_IDENTITY = {"identity_version": "spec1", "shape": {"kind": "statvar_schema"}}
+_SERVED_ENTRY = {
+    "entry_kind": "identity",
+    "variable_text": "aid flows",
+    "identity": _IDENTITY,
+    "asked": {"excluded_datasets": ["dataset/OECDDAC1"]},
+}
+_DEFINITE = {
+    "status": "definite",
+    "variable_text": "aid flows",
+    "spec": {"spec_id": "spec_a", "definition": {"identity": _IDENTITY}},
+}
+_BUILT = {"entry_kind": "identity", "identity": _IDENTITY, "variable_text": "aid flows"}
+
+
+@pytest.mark.parametrize(
+    ("part", "posted"),
+    [
+        ({**_DEFINITE, "entry": _SERVED_ENTRY}, _SERVED_ENTRY),
+        (
+            {
+                **_DEFINITE,
+                "entry": {**_SERVED_ENTRY, "origin": {"identity": _IDENTITY}},
+            },
+            {**_SERVED_ENTRY, "origin": {"identity": _IDENTITY}},
+        ),
+        (_DEFINITE, _BUILT),
+        ({**_DEFINITE, "entry": None}, _BUILT),
+    ],
+    ids=["entry-verbatim", "entry-with-origin", "no-entry-builds", "null-entry-builds"],
+)
+def test_a_part_not_chosen_posts_its_entry(part: Any, posted: Any) -> None:
+    """A part the choice leaves alone posts the entry the server built for
+    it, origin and asked included, and a part without one posts the entry a
+    client builds."""
+    assert validator.resubmit_entry(copy.deepcopy(part), None) == posted
+
+
 def _answer(*parts: dict[str, Any]) -> Any:
     return validator.answer_from_body({"kind": "resolution", "parts": list(parts)})
 
@@ -3096,6 +3242,257 @@ def test_an_operation_not_done_is_one_hint(
     spec = {"spec_id": "spec_a", "definition": {"spec_id": "spec_a"}}
     answer = _answer({"status": "definite", "spec": spec, "operations": operations})
     assert validator.reading_hints(answer) == hints
+
+
+def test_a_click_on_an_offered_source_row_validates(package_dir: Path) -> None:
+    _edit(package_dir / _SOURCES, _followed())
+    assert validator.validate() == []
+
+
+_ROW_REQUEST = {"kind": "dataset_resubmit", "entries": []}
+_SOURCE_ROWS = [
+    {"key": "provenance/A", "current": True},
+    {"key": "provenance/B", "request": _ROW_REQUEST},
+    {"key": "provenance/C", "request": "greyed"},
+    {"key": "provenance/D", "request": _ROW_REQUEST},
+    {"key": "provenance/D", "request": _ROW_REQUEST},
+    {"key": "provenance/F", "current": True, "request": _ROW_REQUEST},
+    {"key": "provenance/G", "status": "greyed", "request": _ROW_REQUEST},
+]
+
+
+@pytest.mark.parametrize(
+    ("part", "source"),
+    [
+        (True, 1),
+        (0, True),
+        (1, 1),
+        (0, 9),
+        (0, "provenance/E"),
+        (0, "provenance/D"),
+        (0, "provenance/A"),
+        (0, 2),
+        (0, "provenance/F"),
+        (0, 6),
+    ],
+    ids=[
+        "part-boolean",
+        "source-boolean",
+        "part-without-sources",
+        "index-out-of-range",
+        "unknown-key",
+        "key-on-two-rows",
+        "current-row",
+        "request-not-an-object",
+        "current-row-with-a-request",
+        "greyed-row-with-a-request",
+    ],
+)
+def test_a_click_on_a_row_without_one_request_is_refused(
+    part: int, source: int | str
+) -> None:
+    spec = {"spec_id": "spec_a", "definition": {"spec_id": "spec_a"}}
+    answer = _answer(
+        {"status": "definite", "spec": spec, "sources": _SOURCE_ROWS},
+        {"status": "definite", "spec": spec},
+    )
+    with pytest.raises(validator.ClientError) as raised:
+        validator.source_request(answer, part, source)
+    assert raised.value.code == "choice_invalid"
+
+
+@pytest.mark.parametrize("source", [1, "provenance/B"], ids=["index", "key"])
+def test_a_click_posts_the_rows_request_unchanged(source: int | str) -> None:
+    answer = _answer({"status": "no_data", "sources": _SOURCE_ROWS})
+    assert validator.source_request(answer, 0, source) == _ROW_REQUEST
+
+
+def _read(
+    status: str,
+    spec_id: str | None = None,
+    current: str | None = None,
+    **members: Any,
+) -> Any:
+    part: dict[str, Any] = {"status": status, **members}
+    if status == "no_data":
+        part["no_data"] = {"reason": "no_observations"}
+    if spec_id is not None:
+        part["spec"] = {"spec_id": spec_id, "definition": {"spec_id": spec_id}}
+    if current is not None:
+        part["sources"] = [{"key": current, "current": True}, {"key": "other"}]
+    return part
+
+
+@pytest.mark.parametrize(
+    ("after", "followed"),
+    [
+        (
+            [_read("definite", "spec_b", "provenance/B"), _read("definite", "spec_s")],
+            {"current_source": "provenance/B", "changed_parts": []},
+        ),
+        (
+            [_read("definite", "spec_b"), _read("definite", "spec_t")],
+            {"current_source": None, "changed_parts": [1]},
+        ),
+        (
+            [_read("definite", "spec_b", "provenance/B"), _read("no_data")],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [_read("definite", "spec_b", "provenance/B")],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s"),
+                _read("no_data"),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [2]},
+        ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s", asked={"measure": "net"}),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+        (
+            [
+                _read("definite", "spec_b", "provenance/B"),
+                _read("definite", "spec_s", origin={"kind": "other"}),
+            ],
+            {"current_source": "provenance/B", "changed_parts": [1]},
+        ),
+    ],
+    ids=[
+        "kept",
+        "sibling-other-spec",
+        "sibling-other-status",
+        "sibling-lost",
+        "added",
+        "sibling-other-asked",
+        "sibling-other-origin",
+    ],
+)
+def test_a_click_reports_the_current_row_and_the_parts_it_changed(
+    after: list[dict[str, Any]], followed: dict[str, Any]
+) -> None:
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"), _read("definite", "spec_s")
+    )
+    outcome = validator.followed_outcome(before, _answer(*after), 0, {})
+    assert outcome["answer"]["followed"] == followed
+
+
+def _row(**members: Any) -> dict[str, Any]:
+    return {"key": "provenance/A", "label": "A", "request": {"n": 1}, **members}
+
+
+@pytest.mark.parametrize(
+    ("sibling_row", "changed_parts"),
+    [
+        (_row(request={"n": 2, "entries": [{"origin": None}]}), []),
+        (_row(label="B"), [1]),
+        (_row(status="greyed"), [1]),
+        (_row(label=float("nan")), [1]),
+    ],
+    ids=[
+        "only-request-changes",
+        "label-changes",
+        "status-changes",
+        "non-finite-member",
+    ],
+)
+def test_a_click_reads_a_siblings_source_rows_without_their_request(
+    sibling_row: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A row's `request` embeds the whole resubmitted answer, so it changes on
+    every part after a click; any other member of the row is a change."""
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"),
+        _read("definite", "spec_s", sources=[_row()]),
+    )
+    after = _answer(
+        _read("definite", "spec_b", "provenance/B"),
+        _read("definite", "spec_s", sources=[sibling_row]),
+    )
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == changed_parts
+
+
+def _offered(
+    *spec_ids: str, ordering: str = "intent_rank", truncated: bool | int = False
+) -> Any:
+    specs = [{"spec_id": i, "definition": {"spec_id": i}} for i in spec_ids]
+    candidates = {"specs": specs, "ordering": ordering, "truncated": truncated}
+    return {"status": "candidates", "candidates": candidates}
+
+
+def _malformed_item() -> Any:
+    """The offered set with a candidate item that is no object between its two
+    candidates, which reading the objects alone would leave out."""
+    part = _offered("spec_s", "spec_t")
+    part["candidates"]["specs"].insert(1, "spec_x")
+    return part
+
+
+@pytest.mark.parametrize(
+    ("sibling", "changed_parts"),
+    [
+        (_offered("spec_s", "spec_t"), []),
+        (_offered("spec_t", "spec_s"), [1]),
+        (_offered("spec_s", "spec_u"), [1]),
+        (_offered("spec_s", "spec_t", ordering="broadest_first"), [1]),
+        (_offered("spec_s", "spec_t", truncated=True), [1]),
+        (_offered("spec_s", "spec_t", truncated=0), [1]),
+        (_malformed_item(), [1]),
+    ],
+    ids=[
+        "kept",
+        "reordered",
+        "replaced",
+        "other-ordering",
+        "truncated",
+        "truncated-number",
+        "item-no-object",
+    ],
+)
+def test_a_click_reports_a_candidates_sibling_whose_set_changed(
+    sibling: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A mixed answer: the candidates sibling counts as changed when its
+    candidates, their order, `ordering` or `truncated` differ, even with the
+    same number of candidates."""
+    before = _answer(
+        _read("definite", "spec_a", "provenance/A"), _offered("spec_s", "spec_t")
+    )
+    after = _answer(_read("definite", "spec_b", "provenance/B"), sibling)
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == changed_parts
+
+
+@pytest.mark.parametrize(
+    "candidates",
+    [
+        {"specs": "spec_s", "ordering": "intent_rank", "truncated": False},
+        {"specs": [{"spec_id": 1}], "ordering": "intent_rank", "truncated": False},
+    ],
+    ids=["specs-no-list", "spec-id-no-string"],
+)
+def test_a_click_reports_a_sibling_whose_candidates_are_malformed(
+    candidates: dict[str, Any],
+) -> None:
+    """A sibling that reads the same malformed way before and after has no
+    reading, so it counts as changed instead of equal."""
+
+    def malformed() -> Any:
+        return {"status": "candidates", "candidates": dict(candidates)}
+
+    before = _answer(_read("definite", "spec_a", "provenance/A"), malformed())
+    after = _answer(_read("definite", "spec_b", "provenance/B"), malformed())
+    outcome = validator.followed_outcome(before, after, 0, {})
+    assert outcome["answer"]["followed"]["changed_parts"] == [1]
 
 
 def _candidate(**resolved: Any) -> dict[str, Any]:
@@ -3811,7 +4208,15 @@ def test_saved_party_totals_of_a_derived_member_name_its_roots(
 def test_kept_in_objects_order_by_their_jcs_text(value: Any, text: str) -> None:
     """RFC 8785 orders names by UTF-16 code units, so U+1F600 precedes U+FB01,
     and writes numbers as ECMAScript does."""
-    assert validator._jcs_text(value) == text
+    assert validator.jcs_text(value) == text
+
+
+@pytest.mark.parametrize(
+    "value", [(1, 2), {"a": {1}}, [object()]], ids=["tuple", "set", "object"]
+)
+def test_a_value_that_is_no_json_value_has_no_jcs_text(value: Any) -> None:
+    with pytest.raises(ValueError, match="not a JSON value"):
+        validator.jcs_text(value)
 
 
 def test_saved_party_totals_follow_member_order() -> None:

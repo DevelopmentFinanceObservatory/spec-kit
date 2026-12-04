@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "8a237bb6f35849f78ff4f729c11dedb3"
+          "x-dfo-trace-id": "33db1b6cc8634ed3bb01ed88e0855259"
         },
         "json": {
           "schema_version": 1,
@@ -42,23 +42,28 @@
             "entry_path": "raw_text",
             "raw_query": "mortality in Kenya from 2013 to 2022",
             "normalized_query": "mortality in Kenya from 2013 to 2022",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "8a237bb6f35849f78ff4f729c11dedb3",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "33db1b6cc8634ed3bb01ed88e0855259",
             "warnings": [],
             "timing_ms": {
-              "total": 3,
+              "total": 4985,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 1
+                "extract": 1341,
+                "exclusion_read": 561,
+                "sources": 0,
+                "cache_lookup": 1
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cached_tokens": 0
+              "input_tokens": 2961,
+              "output_tokens": 152,
+              "cached_tokens": 0,
+              "jev_input_tokens": 14038,
+              "jev_output_tokens": 2946
             },
             "timed_out": false
           },
@@ -68,32 +73,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 6731,
+                "total": 3629,
                 "by_step": {
-                  "recall": 222,
-                  "phase_resolve_places": 0,
+                  "recall": 223,
+                  "phase_resolve_places": 1,
                   "phase_check_entities": 0,
-                  "shape_arcs": 6,
-                  "shape_probe": 114,
-                  "shape_groups": 8,
-                  "shape_labels": 1,
-                  "shape_admission": 4,
-                  "phase_derive_shapes": 1,
+                  "shape_arcs": 18,
+                  "shape_probe": 146,
+                  "shape_groups": 9,
+                  "shape_labels": 2,
+                  "shape_admission": 5,
+                  "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 96,
-                  "shape_rank": 20,
-                  "shape": 265,
+                  "shape_quantity": 74,
+                  "shape_rank": 29,
+                  "shape": 304,
                   "phase_prune_and_rank": 0,
-                  "bind": 151,
-                  "phase_bind": 28,
-                  "phase_settle": 3,
-                  "phase_place_bindings": 1058,
+                  "jev_bind": 138,
+                  "bind": 3,
+                  "phase_bind": 32,
+                  "phase_settle": 4,
+                  "phase_place_bindings": 145,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 470,
-                  "phase_materialise": 32,
-                  "answer": 84,
-                  "phase_outcome": 4417
+                  "materialise": 375,
+                  "phase_materialise": 45,
+                  "answer": 97,
+                  "phase_outcome": 2262
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -296,6 +302,172 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "candidates",
+                "variable_text": "mortality",
+                "ordering": "intent_rank",
+                "truncated": false,
+                "candidates": [
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Count_Person"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": [],
+                      "question": {
+                        "members_in_words": true,
+                        "entity_words": {},
+                        "named_sides": [],
+                        "whole_sides": [],
+                        "named_sets": [],
+                        "whole_named": []
+                      }
+                    }
+                  },
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue"
+                      },
+                      "slots": [
+                        {
+                          "property": "age",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ageGroupClassification",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ethnicity",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "gender",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "incidentType",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "race",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "residentStatus",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": [],
+                      "question": {
+                        "members_in_words": true,
+                        "entity_words": {},
+                        "named_sides": [],
+                        "whole_sides": [],
+                        "named_sets": [],
+                        "whole_named": []
+                      }
+                    }
+                  }
+                ],
+                "operations": []
+              },
               "status": "candidates",
               "candidates": {
                 "ordering": "intent_rank",
@@ -801,7 +973,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_1331d31bedfeae92",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2355,7 +2527,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_1331d31bedfeae92",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2384,6 +2556,171 @@
                   }
                 ],
                 "spec_7923e67e0706d6d9738c78cb374ee8fb": []
+              },
+              "reading_entries": {
+                "spec_10bf62f9687154286b463d206f03a086": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Count_Person"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": [],
+                    "question": {
+                      "members_in_words": true,
+                      "entity_words": {},
+                      "named_sides": [],
+                      "whole_sides": [],
+                      "named_sets": [],
+                      "whole_named": []
+                    }
+                  }
+                },
+                "spec_7923e67e0706d6d9738c78cb374ee8fb": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue"
+                    },
+                    "slots": [
+                      {
+                        "property": "age",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ageGroupClassification",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ethnicity",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "gender",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "incidentType",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "race",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "residentStatus",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": [],
+                    "question": {
+                      "members_in_words": true,
+                      "entity_words": {},
+                      "named_sides": [],
+                      "whole_sides": [],
+                      "named_sets": [],
+                      "whole_named": []
+                    }
+                  }
+                }
               }
             }
           ],
@@ -2655,7 +2992,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "53d0ff12500c4cbeae7e3880bbaaa2ff"
+          "x-dfo-trace-id": "aad5f3ad9e2f4f90b0f39c536d8a8387"
         },
         "json": {
           "schema_version": 1,
@@ -2664,13 +3001,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "53d0ff12500c4cbeae7e3880bbaaa2ff",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "aad5f3ad9e2f4f90b0f39c536d8a8387",
             "warnings": [],
             "timing_ms": {
-              "total": 484,
+              "total": 261,
               "by_step": {
-                "coverage": 0
+                "coverage": 0,
+                "sources": 1
               }
             },
             "timed_out": false
@@ -2681,39 +3019,39 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 417,
+                "total": 185,
                 "by_step": {
                   "validate": 1,
                   "phase_validate": 0,
-                  "walk": 0,
-                  "reread_arcs": 0,
+                  "walk": 4,
+                  "reread_arcs": 1,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 230,
-                  "phase_build_shape": 1,
+                  "shape": 9,
+                  "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
-                  "where_places": 0,
+                  "where_places": 1,
                   "phase_where_places": 0,
-                  "materialise": 107,
+                  "materialise": 159,
                   "phase_materialise": 0,
                   "ground_related": 1,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 1,
-                  "ground_gates": 0,
-                  "phase_ground_build": 4,
+                  "answer": 3,
+                  "ground_gates": 1,
+                  "phase_ground_build": 2,
                   "finalize_preview": 0,
                   "options": 1,
-                  "finalize_related": 70,
-                  "finalize_wholes": 0,
-                  "finalize_relaunch": 1,
+                  "finalize_related": 0,
+                  "finalize_wholes": 1,
+                  "finalize_relaunch": 0,
                   "phase_finalize": 0,
-                  "served_entry": 0
+                  "served_entry": 1
                 }
               },
               "entity_refs": [],
@@ -2735,6 +3073,60 @@
                   ]
                 }
               ],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "mortality",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "MortalityEvent",
+                    "measured_property": "count",
+                    "stat_type": "measuredValue",
+                    "measurement_denominator": {
+                      "ref": "Count_Person"
+                    }
+                  },
+                  "slots": [
+                    {
+                      "property": "causeOfDeath",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/KEN"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2013,
+                    "end_year": 2022
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "MortalityEvent",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "count",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_10bf62f9687154286b463d206f03a086",
@@ -3233,7 +3625,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_1331d31bedfeae92"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -3278,7 +3670,35 @@
                   ],
                   "price_bases": []
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "MortalityEvent",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "count",
+                    "kind": "named"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ]
             }
           ],
           "rendered_sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Assumed: official development assistance.",

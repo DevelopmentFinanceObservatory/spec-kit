@@ -5,7 +5,7 @@
   "origin": {
     "kind": "synthetic",
     "derived_from": "choose-candidate-echoes-assumptions",
-    "edit": "The definite part's operations hold 42, an operation whose verb is a number and one whose over and target_year are not read, its assumptions gain a string, an assumption whose text is null and one with a number among its refs and an unknown member, and the chosen candidate's reading_assumptions hold 7 and an assumption whose text is null."
+    "edit": "The definite part loses its entry, its operations hold 42, an operation whose verb is a number and one whose over and target_year are not read, its assumptions gain a string, an assumption whose text is null and one with a number among its refs and an unknown member, and the chosen candidate's reading_assumptions hold 7 and an assumption whose text is null."
   },
   "call": [
     {
@@ -35,7 +35,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "6359de7720404eeb9ea4b1f0b2417dca"
+          "x-dfo-trace-id": "ba0fa3a3273f464fa3715391caa5f891"
         },
         "json": {
           "schema_version": 1,
@@ -46,15 +46,16 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "6359de7720404eeb9ea4b1f0b2417dca",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "ba0fa3a3273f464fa3715391caa5f891",
             "warnings": [],
             "timing_ms": {
-              "total": 4276,
+              "total": 3491,
               "by_step": {
                 "coverage": 0,
                 "extract": 1,
                 "exclusion_read": 0,
+                "sources": 48,
                 "cache_lookup": 0
               }
             },
@@ -62,8 +63,8 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cached_tokens": 0,
-              "jev_input_tokens": 21374,
-              "jev_output_tokens": 4612
+              "jev_input_tokens": 22960,
+              "jev_output_tokens": 4854
             },
             "timed_out": false
           },
@@ -73,32 +74,33 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 4261,
+                "total": 3469,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 5,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0,
-                  "shape_arcs": 2,
-                  "shape_probe": 608,
-                  "shape_groups": 7,
-                  "shape_labels": 1,
-                  "shape_admission": 4,
+                  "shape_arcs": 5,
+                  "shape_probe": 165,
+                  "shape_groups": 14,
+                  "shape_labels": 2,
+                  "shape_admission": 24,
                   "phase_derive_shapes": 0,
-                  "shape_denominators": 4,
-                  "shape_quantity": 134,
-                  "shape_rank": 41,
-                  "shape": 813,
+                  "shape_denominators": 1,
+                  "shape_quantity": 700,
+                  "shape_rank": 29,
+                  "shape": 970,
                   "phase_prune_and_rank": 0,
-                  "bind": 311,
-                  "phase_bind": 38,
+                  "jev_bind": 142,
+                  "bind": 5,
+                  "phase_bind": 6,
                   "phase_settle": 3,
-                  "phase_place_bindings": 59,
+                  "phase_place_bindings": 170,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 361,
-                  "phase_materialise": 29,
-                  "answer": 62,
-                  "phase_outcome": 2583
+                  "materialise": 48,
+                  "phase_materialise": 33,
+                  "answer": 49,
+                  "phase_outcome": 2038
                 }
               },
               "rendered_sentence": "2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022.",
@@ -301,6 +303,172 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "candidates",
+                "variable_text": "mortality",
+                "ordering": "intent_rank",
+                "truncated": false,
+                "candidates": [
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue",
+                        "measurement_denominator": {
+                          "ref": "Count_Person"
+                        }
+                      },
+                      "slots": [
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": [],
+                      "question": {
+                        "members_in_words": true,
+                        "entity_words": {},
+                        "named_sides": [],
+                        "whole_sides": [],
+                        "named_sets": [],
+                        "whole_named": []
+                      }
+                    }
+                  },
+                  {
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "MortalityEvent",
+                        "measured_property": "count",
+                        "stat_type": "measuredValue"
+                      },
+                      "slots": [
+                        {
+                          "property": "age",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ageGroupClassification",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "causeOfDeath",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "ethnicity",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "gender",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "incidentType",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "race",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "residentStatus",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "observationAbout": [
+                          "country/KEN"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "range",
+                        "start_year": 2013,
+                        "end_year": 2022
+                      }
+                    },
+                    "assumptions": [],
+                    "asked": {
+                      "measure": [
+                        {
+                          "axis": "populationType",
+                          "value": "MortalityEvent",
+                          "kind": "elected"
+                        },
+                        {
+                          "axis": "measuredProperty",
+                          "value": "count",
+                          "kind": "elected"
+                        }
+                      ],
+                      "window": "named",
+                      "excluded_datasets": [],
+                      "exclusions": [],
+                      "warnings": [],
+                      "question": {
+                        "members_in_words": true,
+                        "entity_words": {},
+                        "named_sides": [],
+                        "whole_sides": [],
+                        "named_sets": [],
+                        "whole_named": []
+                      }
+                    }
+                  }
+                ],
+                "operations": []
+              },
               "status": "candidates",
               "candidates": {
                 "ordering": "intent_rank",
@@ -806,7 +974,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_1331d31bedfeae92",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2360,7 +2528,7 @@
                           "start_year": 2013,
                           "end_year": 2022
                         },
-                        "capability_version": "cap_b1cb62bab89aac01",
+                        "capability_version": "cap_1331d31bedfeae92",
                         "default_reading": {
                           "applied": true,
                           "removed_stat_vars": []
@@ -2387,6 +2555,171 @@
                   }
                 ],
                 "spec_7923e67e0706d6d9738c78cb374ee8fb": []
+              },
+              "reading_entries": {
+                "spec_10bf62f9687154286b463d206f03a086": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue",
+                      "measurement_denominator": {
+                        "ref": "Count_Person"
+                      }
+                    },
+                    "slots": [
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": [],
+                    "question": {
+                      "members_in_words": true,
+                      "entity_words": {},
+                      "named_sides": [],
+                      "whole_sides": [],
+                      "named_sets": [],
+                      "whole_named": []
+                    }
+                  }
+                },
+                "spec_7923e67e0706d6d9738c78cb374ee8fb": {
+                  "entry_kind": "identity",
+                  "variable_text": "mortality",
+                  "identity": {
+                    "identity_version": "spec1",
+                    "shape": {
+                      "kind": "statvar_schema",
+                      "population_type": "MortalityEvent",
+                      "measured_property": "count",
+                      "stat_type": "measuredValue"
+                    },
+                    "slots": [
+                      {
+                        "property": "age",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ageGroupClassification",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "causeOfDeath",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "ethnicity",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "gender",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "incidentType",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "race",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      },
+                      {
+                        "property": "residentStatus",
+                        "binding": {
+                          "state": "unbound"
+                        }
+                      }
+                    ],
+                    "entities": {
+                      "observationAbout": [
+                        "country/KEN"
+                      ]
+                    },
+                    "requested_window": {
+                      "kind": "range",
+                      "start_year": 2013,
+                      "end_year": 2022
+                    }
+                  },
+                  "operations": [],
+                  "assumptions": [],
+                  "asked": {
+                    "measure": [
+                      {
+                        "axis": "populationType",
+                        "value": "MortalityEvent",
+                        "kind": "elected"
+                      },
+                      {
+                        "axis": "measuredProperty",
+                        "value": "count",
+                        "kind": "elected"
+                      }
+                    ],
+                    "window": "named",
+                    "excluded_datasets": [],
+                    "exclusions": [],
+                    "warnings": [],
+                    "question": {
+                      "members_in_words": true,
+                      "entity_words": {},
+                      "named_sides": [],
+                      "whole_sides": [],
+                      "named_sets": [],
+                      "whole_named": []
+                    }
+                  }
+                }
               }
             },
             {
@@ -2404,34 +2737,35 @@
                 }
               ],
               "timing_ms": {
-                "total": 2116,
+                "total": 3446,
                 "by_step": {
-                  "recall": 1,
-                  "phase_resolve_places": 1,
+                  "recall": 11,
+                  "phase_resolve_places": 0,
                   "phase_check_entities": 0,
                   "shape_arcs": 1,
-                  "shape_probe_coverage": 9,
-                  "shape_probe": 662,
-                  "shape_groups": 152,
+                  "shape_probe_coverage": 2,
+                  "shape_probe": 98,
+                  "shape_groups": 106,
                   "shape_labels": 0,
-                  "shape_admission": 38,
+                  "shape_admission": 2,
                   "phase_derive_shapes": 0,
                   "shape_denominators": 1,
-                  "shape_quantity": 83,
-                  "shape_rank": 84,
-                  "shape": 1027,
+                  "shape_quantity": 77,
+                  "shape_rank": 507,
+                  "shape": 799,
                   "phase_prune_and_rank": 0,
-                  "bind": 167,
-                  "phase_bind": 100,
-                  "phase_settle": 8,
-                  "phase_place_bindings": 282,
+                  "jev_bind": 140,
+                  "bind": 16,
+                  "phase_bind": 113,
+                  "phase_settle": 11,
+                  "phase_place_bindings": 1096,
                   "phase_facet_requests": 0,
                   "phase_unit_hold_shape": 0,
-                  "materialise": 115,
-                  "phase_materialise": 5,
-                  "answer": 143,
-                  "options": 52,
-                  "phase_outcome": 214,
+                  "materialise": 299,
+                  "phase_materialise": 6,
+                  "answer": 146,
+                  "options": 59,
+                  "phase_outcome": 749,
                   "composite_plans": 1
                 }
               },
@@ -2885,7 +3219,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+                  "coverage_stamp": "f11c1f2dee6ecfc2b065184da77b9afd858c338afc975b60aa45e64cccef65ae",
                   "facets": {
                     "provenance": {
                       "basis": "bound",
@@ -3338,7 +3672,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1cb62bab89aac01",
+                    "capability_version": "cap_1331d31bedfeae92",
                     "default_reading": {
                       "applied": true,
                       "removed_stat_vars": []
@@ -5635,7 +5969,1797 @@
                     "ledger": []
                   }
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "FinancialFlow",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "financialFlowType",
+                    "value": "Disbursement",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "nettingBasis",
+                    "value": "Net",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "on": "part",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  },
+                  {
+                    "code": "slot_defaulted",
+                    "on": "part",
+                    "severity": "warn",
+                    "message": "The answer covers official development assistance of every aid type.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  }
+                ],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {},
+                  "named_sides": [
+                    "destination"
+                  ],
+                  "whole_sides": [
+                    {
+                      "axis": "origin",
+                      "entities": [
+                        "DACOfficialDonors"
+                      ]
+                    }
+                  ],
+                  "dataset": "provenance/OECDDAC2A",
+                  "named_sets": [],
+                  "whole_named": [],
+                  "noted_words": [
+                    "aid"
+                  ]
+                }
+              },
+              "sources": [
+                {
+                  "key": "provenance/OECDCreditorReportingSystem",
+                  "label": "OECD Creditor Reporting System (CRS)",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "offered",
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2013,
+                    "last": 2022
+                  },
+                  "series": 1747,
+                  "request": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "candidates",
+                        "variable_text": "mortality",
+                        "ordering": "intent_rank",
+                        "truncated": false,
+                        "candidates": [
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue",
+                                "measurement_denominator": {
+                                  "ref": "Count_Person"
+                                }
+                              },
+                              "slots": [
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          },
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue"
+                              },
+                              "slots": [
+                                {
+                                  "property": "age",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ageGroupClassification",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ethnicity",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "gender",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "incidentType",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "race",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "residentStatus",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          }
+                        ],
+                        "operations": []
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ],
+                    "raw_query": "mortality in Kenya and aid flows to Kenya from 2013 to 2022"
+                  }
+                },
+                {
+                  "key": "provenance/OECDDAC1",
+                  "label": "OECD DAC1",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "role_not_published",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2A",
+                  "label": "OECD DAC2a",
+                  "kind": "equivalent",
+                  "current": true,
+                  "status": "offered",
+                  "measure_label": "net disbursements (bilateral flows)",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2013,
+                    "last": 2022
+                  },
+                  "series": 1
+                },
+                {
+                  "key": "provenance/OECDDAC2B",
+                  "label": "OECD DAC2b",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_counterpart",
+                  "measure_differs": false
+                },
+                {
+                  "key": "dataset/InternationalAidTransparencyInitiative",
+                  "label": "IATI",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "offered",
+                  "measure_label": "disbursements",
+                  "measure_differs": true,
+                  "years": {
+                    "first": 2021,
+                    "last": 2022
+                  },
+                  "series": 240,
+                  "caveats": [
+                    "overlapping_reporters"
+                  ],
+                  "request": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "candidates",
+                        "variable_text": "mortality",
+                        "ordering": "intent_rank",
+                        "truncated": false,
+                        "candidates": [
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue",
+                                "measurement_denominator": {
+                                  "ref": "Count_Person"
+                                }
+                              },
+                              "slots": [
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          },
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue"
+                              },
+                              "slots": [
+                                {
+                                  "property": "age",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ageGroupClassification",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ethnicity",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "gender",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "incidentType",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "race",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "residentStatus",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          }
+                        ],
+                        "operations": []
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "iatiTransactionType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "IATITransactionTypeDisbursements"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Gross"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ],
+                    "raw_query": "mortality in Kenya and aid flows to Kenya from 2013 to 2022"
+                  }
+                }
+              ],
+              "dataset_options": [
+                {
+                  "dataset": {
+                    "ref": "provenance/OECDCreditorReportingSystem",
+                    "label": "OECD Creditor Reporting System (CRS)"
+                  },
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": [
+                    2013,
+                    2014,
+                    2015,
+                    2016,
+                    2017,
+                    2018,
+                    2019,
+                    2020,
+                    2021,
+                    2022
+                  ],
+                  "input": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "candidates",
+                        "variable_text": "mortality",
+                        "ordering": "intent_rank",
+                        "truncated": false,
+                        "candidates": [
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue",
+                                "measurement_denominator": {
+                                  "ref": "Count_Person"
+                                }
+                              },
+                              "slots": [
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          },
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue"
+                              },
+                              "slots": [
+                                {
+                                  "property": "age",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ageGroupClassification",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ethnicity",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "gender",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "incidentType",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "race",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "residentStatus",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          }
+                        ],
+                        "operations": []
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ],
+                    "raw_query": "mortality in Kenya and aid flows to Kenya from 2013 to 2022"
+                  }
+                },
+                {
+                  "dataset": {
+                    "ref": "dataset/InternationalAidTransparencyInitiative",
+                    "label": "IATI"
+                  },
+                  "measure_label": "disbursements",
+                  "measure_differs": true,
+                  "years": [
+                    2021,
+                    2022
+                  ],
+                  "input": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "candidates",
+                        "variable_text": "mortality",
+                        "ordering": "intent_rank",
+                        "truncated": false,
+                        "candidates": [
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue",
+                                "measurement_denominator": {
+                                  "ref": "Count_Person"
+                                }
+                              },
+                              "slots": [
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          },
+                          {
+                            "identity": {
+                              "identity_version": "spec1",
+                              "shape": {
+                                "kind": "statvar_schema",
+                                "population_type": "MortalityEvent",
+                                "measured_property": "count",
+                                "stat_type": "measuredValue"
+                              },
+                              "slots": [
+                                {
+                                  "property": "age",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ageGroupClassification",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "causeOfDeath",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "ethnicity",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "gender",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "incidentType",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "race",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                },
+                                {
+                                  "property": "residentStatus",
+                                  "binding": {
+                                    "state": "unbound"
+                                  }
+                                }
+                              ],
+                              "entities": {
+                                "observationAbout": [
+                                  "country/KEN"
+                                ]
+                              },
+                              "requested_window": {
+                                "kind": "range",
+                                "start_year": 2013,
+                                "end_year": 2022
+                              }
+                            },
+                            "assumptions": [],
+                            "asked": {
+                              "measure": [
+                                {
+                                  "axis": "populationType",
+                                  "value": "MortalityEvent",
+                                  "kind": "elected"
+                                },
+                                {
+                                  "axis": "measuredProperty",
+                                  "value": "count",
+                                  "kind": "elected"
+                                }
+                              ],
+                              "window": "named",
+                              "excluded_datasets": [],
+                              "exclusions": [],
+                              "warnings": [],
+                              "question": {
+                                "members_in_words": true,
+                                "entity_words": {},
+                                "named_sides": [],
+                                "whole_sides": [],
+                                "named_sets": [],
+                                "whole_named": []
+                              }
+                            }
+                          }
+                        ],
+                        "operations": []
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "iatiTransactionType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "IATITransactionTypeDisbursements"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Gross"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ],
+                    "raw_query": "mortality in Kenya and aid flows to Kenya from 2013 to 2022"
+                  }
+                }
+              ]
             }
           ],
           "rendered_sentence": "Answered 1 of 2 parts. Mortality has 2 readings. Kenya's deaths rate per 1,000 people. World Development Indicators · 2013 to 2022. Kenya's number of deaths. Kenya Census · 2018 to 2022. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
@@ -6270,7 +8394,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "8be7c7d228344e619953ef66b011cb08"
+          "x-dfo-trace-id": "4cd0756aad604686b0c4cf366a4124f4"
         },
         "json": {
           "schema_version": 1,
@@ -6279,13 +8403,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "8be7c7d228344e619953ef66b011cb08",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "4cd0756aad604686b0c4cf366a4124f4",
             "warnings": [],
             "timing_ms": {
-              "total": 461,
+              "total": 497,
               "by_step": {
-                "coverage": 0
+                "coverage": 0,
+                "sources": 82
               }
             },
             "timed_out": false
@@ -6296,9 +8421,9 @@
               "variable_text": "mortality",
               "warnings": [],
               "timing_ms": {
-                "total": 385,
+                "total": 245,
                 "by_step": {
-                  "validate": 1,
+                  "validate": 0,
                   "phase_validate": 0,
                   "walk": 0,
                   "reread_arcs": 0,
@@ -6307,26 +8432,26 @@
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 232,
+                  "shape": 13,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
                   "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 145,
+                  "materialise": 147,
                   "phase_materialise": 0,
-                  "ground_related": 0,
+                  "ground_related": 2,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 1,
-                  "ground_gates": 0,
-                  "phase_ground_build": 4,
+                  "answer": 3,
+                  "ground_gates": 1,
+                  "phase_ground_build": 3,
                   "finalize_preview": 0,
-                  "options": 1,
-                  "finalize_related": 1,
+                  "options": 0,
+                  "finalize_related": 75,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 0,
+                  "finalize_relaunch": 1,
                   "phase_finalize": 0,
                   "served_entry": 0
                 }
@@ -6341,6 +8466,60 @@
                 }
               ],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "mortality",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "MortalityEvent",
+                    "measured_property": "count",
+                    "stat_type": "measuredValue",
+                    "measurement_denominator": {
+                      "ref": "Count_Person"
+                    }
+                  },
+                  "slots": [
+                    {
+                      "property": "causeOfDeath",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "observationAbout": [
+                      "country/KEN"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2013,
+                    "end_year": 2022
+                  }
+                },
+                "operations": [],
+                "assumptions": [],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "MortalityEvent",
+                      "kind": "named"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "count",
+                      "kind": "named"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": []
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_10bf62f9687154286b463d206f03a086",
@@ -6839,7 +9018,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_1331d31bedfeae92"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -6884,47 +9063,86 @@
                   ],
                   "price_bases": []
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "MortalityEvent",
+                    "kind": "named"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "count",
+                    "kind": "named"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": []
+              },
+              "sources": [
+                {
+                  "key": "dc/base/WorldDevelopmentIndicators",
+                  "label": "World Development Indicators",
+                  "kind": "same_series",
+                  "current": true,
+                  "status": "offered",
+                  "measure_differs": false
+                }
+              ]
             },
             {
               "variable_text": "aid flows",
-              "warnings": [],
+              "warnings": [
+                {
+                  "code": "retrieval_score_weak",
+                  "severity": "info",
+                  "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match."
+                },
+                {
+                  "code": "slot_defaulted",
+                  "severity": "warn",
+                  "message": "The answer covers official development assistance of every aid type."
+                }
+              ],
               "timing_ms": {
-                "total": 120,
+                "total": 439,
                 "by_step": {
                   "validate": 0,
                   "phase_validate": 0,
-                  "walk": 1,
+                  "walk": 28,
                   "reread_arcs": 0,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 0,
+                  "shape": 1,
                   "phase_build_shape": 0,
                   "bind": 0,
                   "phase_build_bindings": 0,
-                  "where_places": 0,
+                  "where_places": 101,
                   "phase_where_places": 0,
-                  "materialise": 19,
+                  "materialise": 23,
                   "phase_materialise": 0,
-                  "ground_related": 0,
+                  "ground_related": 12,
                   "ground_units": 0,
                   "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 12,
-                  "ground_gates": 7,
-                  "phase_ground_build": 71,
+                  "answer": 185,
+                  "ground_gates": 3,
+                  "phase_ground_build": 76,
                   "finalize_preview": 0,
                   "options": 3,
                   "finalize_related": 0,
                   "finalize_wholes": 0,
-                  "finalize_relaunch": 1,
+                  "finalize_relaunch": 0,
                   "phase_finalize": 0,
                   "served_entry": 0,
                   "as_composite": 0,
-                  "composite_plans": 6
+                  "composite_plans": 7
                 }
               },
               "entity_refs": [],
@@ -6933,7 +9151,7 @@
                 {
                   "code": "whole_total_read",
                   "binding_ref": "origin:",
-                  "text": "This shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, search again with open_roles ['donor']."
+                  "text": "No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question."
                 }
               ],
               "assumptions": [
@@ -6946,6 +9164,163 @@
                   ]
                 }
               ],
+              "entry": {
+                "entry_kind": "identity",
+                "variable_text": "aid flows",
+                "identity": {
+                  "identity_version": "spec1",
+                  "shape": {
+                    "kind": "statvar_schema",
+                    "population_type": "FinancialFlow",
+                    "measured_property": "amount",
+                    "stat_type": "measuredValue",
+                    "measurement_qualifier": "Nominal"
+                  },
+                  "slots": [
+                    {
+                      "property": "dac2aAidType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "DAC2aAidType206"
+                      }
+                    },
+                    {
+                      "property": "dacTypeOfFinance",
+                      "binding": {
+                        "state": "unbound"
+                      }
+                    },
+                    {
+                      "property": "financialFlowType",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Disbursement"
+                      }
+                    },
+                    {
+                      "property": "nettingBasis",
+                      "binding": {
+                        "state": "value",
+                        "ref": "Net"
+                      }
+                    }
+                  ],
+                  "entities": {
+                    "destination": [
+                      "country/KEN"
+                    ],
+                    "origin": [
+                      "DACOfficialDonors"
+                    ]
+                  },
+                  "requested_window": {
+                    "kind": "range",
+                    "start_year": 2013,
+                    "end_year": 2022
+                  },
+                  "facets": {
+                    "provenance": {
+                      "state": "value",
+                      "ref": "provenance/ONEDAC2aBilateral"
+                    }
+                  }
+                },
+                "entity_groups": {
+                  "origin": {
+                    "label": "official donors (DAC)",
+                    "total": "DACOfficialDonors",
+                    "whole_of": [
+                      "official"
+                    ],
+                    "holds_multilaterals": true,
+                    "side_classes": [
+                      "official",
+                      "private",
+                      "residual"
+                    ]
+                  }
+                },
+                "operations": [],
+                "assumptions": [
+                  {
+                    "kind": "declared_default",
+                    "binding_ref": "how:dac2aAidType",
+                    "text": "official development assistance",
+                    "refs": [
+                      "DAC2aAidType206"
+                    ]
+                  }
+                ],
+                "asked": {
+                  "measure": [
+                    {
+                      "axis": "populationType",
+                      "value": "FinancialFlow",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measuredProperty",
+                      "value": "amount",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "measurementQualifier",
+                      "value": "Nominal",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "financialFlowType",
+                      "value": "Disbursement",
+                      "kind": "elected"
+                    },
+                    {
+                      "axis": "nettingBasis",
+                      "value": "Net",
+                      "kind": "elected"
+                    }
+                  ],
+                  "window": "named",
+                  "excluded_datasets": [],
+                  "exclusions": [],
+                  "warnings": [
+                    {
+                      "code": "retrieval_score_weak",
+                      "on": "part",
+                      "severity": "info",
+                      "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                      "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                    },
+                    {
+                      "code": "slot_defaulted",
+                      "on": "part",
+                      "severity": "warn",
+                      "message": "The answer covers official development assistance of every aid type.",
+                      "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                    }
+                  ],
+                  "question": {
+                    "members_in_words": true,
+                    "entity_words": {},
+                    "named_sides": [
+                      "destination"
+                    ],
+                    "whole_sides": [
+                      {
+                        "axis": "origin",
+                        "entities": [
+                          "DACOfficialDonors"
+                        ]
+                      }
+                    ],
+                    "dataset": "provenance/OECDDAC2A",
+                    "named_sets": [],
+                    "whole_named": [],
+                    "noted_words": [
+                      "aid"
+                    ]
+                  }
+                }
+              },
               "status": "definite",
               "spec": {
                 "spec_id": "spec_d128bf4fdab3a45191ee3727f431cdda",
@@ -7324,7 +9699,7 @@
                       "label": "OECD Terms and Conditions"
                     }
                   },
-                  "coverage_stamp": "d4dae9a80ebe56fdcc43f5e329de9c384d39abf4d6d9120c775f881cb1a7dd92",
+                  "coverage_stamp": "f11c1f2dee6ecfc2b065184da77b9afd858c338afc975b60aa45e64cccef65ae",
                   "facets": {
                     "provenance": {
                       "basis": "bound",
@@ -7777,7 +10152,7 @@
                       "start_year": 2013,
                       "end_year": 2022
                     },
-                    "capability_version": "cap_b1cb62bab89aac01"
+                    "capability_version": "cap_1331d31bedfeae92"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -9906,10 +12281,1348 @@
                     }
                   ]
                 }
-              }
+              },
+              "asked": {
+                "measure": [
+                  {
+                    "axis": "populationType",
+                    "value": "FinancialFlow",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measuredProperty",
+                    "value": "amount",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "measurementQualifier",
+                    "value": "Nominal",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "financialFlowType",
+                    "value": "Disbursement",
+                    "kind": "elected"
+                  },
+                  {
+                    "axis": "nettingBasis",
+                    "value": "Net",
+                    "kind": "elected"
+                  }
+                ],
+                "window": "named",
+                "excluded_datasets": [],
+                "exclusions": [],
+                "warnings": [
+                  {
+                    "code": "retrieval_score_weak",
+                    "on": "part",
+                    "severity": "info",
+                    "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  },
+                  {
+                    "code": "slot_defaulted",
+                    "on": "part",
+                    "severity": "warn",
+                    "message": "The answer covers official development assistance of every aid type.",
+                    "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                  }
+                ],
+                "question": {
+                  "members_in_words": true,
+                  "entity_words": {},
+                  "named_sides": [
+                    "destination"
+                  ],
+                  "whole_sides": [
+                    {
+                      "axis": "origin",
+                      "entities": [
+                        "DACOfficialDonors"
+                      ]
+                    }
+                  ],
+                  "dataset": "provenance/OECDDAC2A",
+                  "named_sets": [],
+                  "whole_named": [],
+                  "noted_words": [
+                    "aid"
+                  ]
+                }
+              },
+              "sources": [
+                {
+                  "key": "provenance/OECDCreditorReportingSystem",
+                  "label": "OECD Creditor Reporting System (CRS)",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "offered",
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2013,
+                    "last": 2022
+                  },
+                  "series": 1747,
+                  "request": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "mortality",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "MortalityEvent",
+                            "measured_property": "count",
+                            "stat_type": "measuredValue",
+                            "measurement_denominator": {
+                              "ref": "Count_Person"
+                            }
+                          },
+                          "slots": [
+                            {
+                              "property": "causeOfDeath",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "MortalityEvent",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "count",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "key": "provenance/OECDDAC1",
+                  "label": "OECD DAC1",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "role_not_published",
+                  "measure_differs": false
+                },
+                {
+                  "key": "provenance/OECDDAC2A",
+                  "label": "OECD DAC2a",
+                  "kind": "equivalent",
+                  "current": true,
+                  "status": "offered",
+                  "measure_label": "net disbursements (bilateral flows)",
+                  "measure_differs": false,
+                  "years": {
+                    "first": 2013,
+                    "last": 2022
+                  },
+                  "series": 1
+                },
+                {
+                  "key": "provenance/OECDDAC2B",
+                  "label": "OECD DAC2b",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "greyed",
+                  "reason": "no_counterpart",
+                  "measure_differs": false
+                },
+                {
+                  "key": "dataset/InternationalAidTransparencyInitiative",
+                  "label": "IATI",
+                  "kind": "equivalent",
+                  "current": false,
+                  "status": "offered",
+                  "measure_label": "disbursements",
+                  "measure_differs": true,
+                  "years": {
+                    "first": 2021,
+                    "last": 2022
+                  },
+                  "series": 240,
+                  "caveats": [
+                    "overlapping_reporters"
+                  ],
+                  "request": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "mortality",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "MortalityEvent",
+                            "measured_property": "count",
+                            "stat_type": "measuredValue",
+                            "measurement_denominator": {
+                              "ref": "Count_Person"
+                            }
+                          },
+                          "slots": [
+                            {
+                              "property": "causeOfDeath",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "MortalityEvent",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "count",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "iatiTransactionType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "IATITransactionTypeDisbursements"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Gross"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "dataset_options": [
+                {
+                  "dataset": {
+                    "ref": "provenance/OECDCreditorReportingSystem",
+                    "label": "OECD Creditor Reporting System (CRS)"
+                  },
+                  "measure_label": "net disbursements",
+                  "measure_differs": false,
+                  "years": [
+                    2013,
+                    2014,
+                    2015,
+                    2016,
+                    2017,
+                    2018,
+                    2019,
+                    2020,
+                    2021,
+                    2022
+                  ],
+                  "input": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "mortality",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "MortalityEvent",
+                            "measured_property": "count",
+                            "stat_type": "measuredValue",
+                            "measurement_denominator": {
+                              "ref": "Count_Person"
+                            }
+                          },
+                          "slots": [
+                            {
+                              "property": "causeOfDeath",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "MortalityEvent",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "count",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "dataset": {
+                    "ref": "dataset/InternationalAidTransparencyInitiative",
+                    "label": "IATI"
+                  },
+                  "measure_label": "disbursements",
+                  "measure_differs": true,
+                  "years": [
+                    2021,
+                    2022
+                  ],
+                  "input": {
+                    "kind": "dataset_resubmit",
+                    "entries": [
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "mortality",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "MortalityEvent",
+                            "measured_property": "count",
+                            "stat_type": "measuredValue",
+                            "measurement_denominator": {
+                              "ref": "Count_Person"
+                            }
+                          },
+                          "slots": [
+                            {
+                              "property": "causeOfDeath",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "observationAbout": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "assumptions": [],
+                        "asked": {
+                          "measure": [
+                            {
+                              "axis": "populationType",
+                              "value": "MortalityEvent",
+                              "kind": "named"
+                            },
+                            {
+                              "axis": "measuredProperty",
+                              "value": "count",
+                              "kind": "named"
+                            }
+                          ],
+                          "window": "named",
+                          "excluded_datasets": [],
+                          "exclusions": [],
+                          "warnings": []
+                        }
+                      },
+                      {
+                        "entry_kind": "identity",
+                        "variable_text": "aid flows",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "crsCooperationModality",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsPurpose",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "crsTypeOfFlow",
+                              "binding": {
+                                "state": "value",
+                                "ref": "CRSTypeOfFlow10"
+                              }
+                            },
+                            {
+                              "property": "iatiTransactionType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "IATITransactionTypeDisbursements"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Gross"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "range",
+                            "start_year": 2013,
+                            "end_year": 2022
+                          }
+                        },
+                        "operations": [],
+                        "origin": {
+                          "identity": {
+                            "identity_version": "spec1",
+                            "shape": {
+                              "kind": "statvar_schema",
+                              "population_type": "FinancialFlow",
+                              "measured_property": "amount",
+                              "stat_type": "measuredValue",
+                              "measurement_qualifier": "Nominal"
+                            },
+                            "slots": [
+                              {
+                                "property": "dac2aAidType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "DAC2aAidType206"
+                                }
+                              },
+                              {
+                                "property": "dacTypeOfFinance",
+                                "binding": {
+                                  "state": "unbound"
+                                }
+                              },
+                              {
+                                "property": "financialFlowType",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Disbursement"
+                                }
+                              },
+                              {
+                                "property": "nettingBasis",
+                                "binding": {
+                                  "state": "value",
+                                  "ref": "Net"
+                                }
+                              }
+                            ],
+                            "entities": {
+                              "destination": [
+                                "country/KEN"
+                              ],
+                              "origin": [
+                                "DACOfficialDonors"
+                              ]
+                            },
+                            "requested_window": {
+                              "kind": "range",
+                              "start_year": 2013,
+                              "end_year": 2022
+                            },
+                            "facets": {
+                              "provenance": {
+                                "state": "value",
+                                "ref": "provenance/ONEDAC2aBilateral"
+                              }
+                            }
+                          },
+                          "entity_groups": {
+                            "origin": {
+                              "label": "official donors (DAC)",
+                              "total": "DACOfficialDonors",
+                              "whole_of": [
+                                "official"
+                              ],
+                              "holds_multilaterals": true,
+                              "side_classes": [
+                                "official",
+                                "private",
+                                "residual"
+                              ]
+                            }
+                          },
+                          "assumptions": [
+                            {
+                              "kind": "declared_default",
+                              "binding_ref": "how:dac2aAidType",
+                              "text": "official development assistance",
+                              "refs": [
+                                "DAC2aAidType206"
+                              ]
+                            }
+                          ],
+                          "asked": {
+                            "measure": [
+                              {
+                                "axis": "populationType",
+                                "value": "FinancialFlow",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measuredProperty",
+                                "value": "amount",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "measurementQualifier",
+                                "value": "Nominal",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "financialFlowType",
+                                "value": "Disbursement",
+                                "kind": "elected"
+                              },
+                              {
+                                "axis": "nettingBasis",
+                                "value": "Net",
+                                "kind": "elected"
+                              }
+                            ],
+                            "window": "named",
+                            "excluded_datasets": [],
+                            "exclusions": [],
+                            "warnings": [
+                              {
+                                "code": "retrieval_score_weak",
+                                "on": "part",
+                                "severity": "info",
+                                "message": "the chosen reading's match to the query is weak; treat it with less confidence than a strong match.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              },
+                              {
+                                "code": "slot_defaulted",
+                                "on": "part",
+                                "severity": "warn",
+                                "message": "The answer covers official development assistance of every aid type.",
+                                "measure": "measure_846999976ffa2a0a3299b323514f5152"
+                              }
+                            ],
+                            "question": {
+                              "members_in_words": true,
+                              "entity_words": {},
+                              "named_sides": [
+                                "destination"
+                              ],
+                              "whole_sides": [
+                                {
+                                  "axis": "origin",
+                                  "entities": [
+                                    "DACOfficialDonors"
+                                  ]
+                                }
+                              ],
+                              "dataset": "provenance/OECDDAC2A",
+                              "named_sets": [],
+                              "whole_named": [],
+                              "noted_words": [
+                                "aid"
+                              ]
+                            }
+                          },
+                          "publishers": [
+                            {
+                              "ref": "provenance/OECDDAC2A",
+                              "label": "OECD DAC2A"
+                            }
+                          ],
+                          "offers": [
+                            "spec_41a82bca2afbc343a6142aa66a4016e3",
+                            "spec_9ab63765f62c17c426ffba527f944df7"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           ],
-          "rendered_sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. This shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, search again with open_roles ['donor']. Assumed: official development assistance.",
+          "rendered_sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
           "sentence_plan": [
             {
               "kind": "slot",
@@ -10256,7 +13969,7 @@
             },
             {
               "kind": "text",
-              "text": "This shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, search again with open_roles ['donor'].",
+              "text": "No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question.",
               "segment": "departure",
               "entity_refs": [],
               "states": [],
@@ -10323,7 +14036,7 @@
       "answer": {
         "kind": "resolution",
         "status": "definite",
-        "sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. This shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, search again with open_roles ['donor']. Assumed: official development assistance.",
+        "sentence": "Kenya's deaths rate per 1,000 people, 2013 to 2022. World Development Indicators. This shows deaths rate, the closest measure the data holds. Net disbursements (bilateral flows) to Kenya from official donors (DAC) for official development assistance, 2013 to 2022. Current US dollars · OECD DAC2a. No donor was named, so this shows official donors (DAC), the source's total for every official donor. Private donors are outside it. To list each donor, add \"for each donor\" to the question. Assumed: official development assistance.",
         "complete": true,
         "specs": [
           "spec_10bf62f9687154286b463d206f03a086",

@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "1828163709954ddd96de4c578cf166fa"
+          "x-dfo-trace-id": "5d439083a233461585402e01dafb5d30"
         },
         "json": {
           "schema_version": 1,
@@ -45,15 +45,16 @@
             "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "1828163709954ddd96de4c578cf166fa",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "5d439083a233461585402e01dafb5d30",
             "warnings": [],
             "timing_ms": {
-              "total": 8,
+              "total": 14,
               "by_step": {
                 "coverage": 0,
                 "extract": 1,
                 "exclusion_read": 0,
+                "sources": 0,
                 "cache_lookup": 0
               }
             },
@@ -70,11 +71,11 @@
               "variable_text": "ODA disbursements",
               "warnings": [],
               "timing_ms": {
-                "total": 2,
+                "total": 5,
                 "by_step": {
-                  "recall": 2,
+                  "recall": 4,
                   "phase_resolve_places": 0,
-                  "phase_check_entities": 0
+                  "phase_check_entities": 1
                 }
               },
               "rendered_sentence": "\"Congo\" matches more than one entity: \"Congo [DRC]\" and \"Congo [Republic]\". Be more specific.",
@@ -135,6 +136,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "ODA disbursements",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
@@ -261,7 +269,7 @@
       "error": {
         "class": "ContractError",
         "code": "contract_violation",
-        "trace_id": "1828163709954ddd96de4c578cf166fa"
+        "trace_id": "5d439083a233461585402e01dafb5d30"
       }
     }
   ]

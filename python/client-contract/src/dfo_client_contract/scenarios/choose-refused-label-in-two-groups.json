@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "cf7490b82bf3465093874ef5b3ba1bb7"
+          "x-dfo-trace-id": "3dc5004ac0734645a4a7c83a800287b2"
         },
         "json": {
           "schema_version": 1,
@@ -42,23 +42,28 @@
             "entry_path": "raw_text",
             "raw_query": "aid from Congo to Congo",
             "normalized_query": "aid from Congo to Congo",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "7ea5d686b3f0bb7c19e1e32edb53d3c1c948689b",
-            "trace_id": "cf7490b82bf3465093874ef5b3ba1bb7",
+            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
+            "trace_id": "3dc5004ac0734645a4a7c83a800287b2",
             "warnings": [],
             "timing_ms": {
-              "total": 1,
+              "total": 1145,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 0
+                "extract": 958,
+                "exclusion_read": 599,
+                "sources": 0,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cached_tokens": 0
+              "input_tokens": 2939,
+              "output_tokens": 180,
+              "cached_tokens": 976,
+              "jev_input_tokens": 769,
+              "jev_output_tokens": 113
             },
             "timed_out": false
           },
@@ -68,9 +73,9 @@
               "variable_text": "aid",
               "warnings": [],
               "timing_ms": {
-                "total": 1,
+                "total": 178,
                 "by_step": {
-                  "recall": 1,
+                  "recall": 178,
                   "phase_resolve_places": 0,
                   "phase_check_entities": 0
                 }
@@ -146,6 +151,13 @@
               "operations": [],
               "departures": [],
               "assumptions": [],
+              "entry": {
+                "entry_kind": "placeholder",
+                "variable_text": "aid",
+                "status": "no_data",
+                "reason": "entity_ambiguous",
+                "operations": []
+              },
               "status": "no_data",
               "no_data": {
                 "reason": "entity_ambiguous",
