@@ -143,7 +143,6 @@ from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
-from decimal import Decimal
 from functools import lru_cache, partial
 from itertools import pairwise
 from pathlib import Path
@@ -153,6 +152,7 @@ from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 import jsonschema
 import pyarrow as pa
 import pyarrow.parquet as pq
+from client_contract_jcs import jcs_text, same_request
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
@@ -1516,9 +1516,9 @@ def source_request(answer: Answer, part: int, source: int | str) -> dict[str, An
     `source` names the row in that part's `sources` list by index or by
     `key`. A boolean part or source, a part out of range or without a
     `sources` list, a source out of range or whose key names no row or
-    several, and a row with no `request` object, as the current row and a
-    greyed row have, raise InvalidRequestError `choice_invalid` before any
-    request."""
+    several, a row marked `current` or with status `greyed`, whatever it
+    carries, and a row with no `request` object raise InvalidRequestError
+    `choice_invalid` before any request."""
     if isinstance(part, bool) or isinstance(source, bool):
         raise _refuse()
     if not 0 <= part < len(answer.parts):
@@ -1528,15 +1528,69 @@ def source_request(answer: Answer, part: int, source: int | str) -> dict[str, An
         picked = [rows[source]] if 0 <= source < len(rows) else []
     else:
         picked = [row for row in rows if read_string(row, "key") == source]
-    if len(picked) != 1 or (request := read_object(picked[0], "request")) is None:
+    if len(picked) != 1:
+        raise _refuse()
+    row = picked[0]
+    refused = isinstance(row, dict) and (
+        row.get("current") is True or row.get("status") == "greyed"
+    )
+    if refused or (request := read_object(row, "request")) is None:
         raise _refuse()
     return request
 
 
-def _part_reading(part: Any) -> tuple[str | None, str | None]:
-    """A part's status and its spec's spec_id, each None when absent."""
+def _rows_without_request(rows: Any) -> Any:
+    """A part's `sources`, each row object without its `request`."""
+    if not isinstance(rows, list):
+        return rows
+    return [
+        {k: v for k, v in row.items() if k != "request"}
+        if isinstance(row, dict)
+        else row
+        for row in rows
+    ]
+
+
+def _part_reading(part: Any) -> tuple[Any, ...] | None:
+    """What a click on another part's source row leaves a part holding: its
+    `status`, `spec_id`, `asked`, `origin`, `sources` and candidate set (the
+    candidates' spec_ids in order, `ordering` and `truncated`). `asked`,
+    `origin`, `sources` and `truncated` are read as JCS text, each source row
+    without its `request`, which embeds the whole resubmitted answer.
+
+    A part that is no object, a `specs` that is no list, a candidate item that
+    is no object or has no string `spec_id`, and a compared member that is no
+    finite JSON value have no reading (None), so the part differs from every
+    other reading, itself included."""
+    candidates = read_object(part, "candidates")
+    specs = (candidates or {}).get("specs", [])
+    if not isinstance(part, dict) or not isinstance(specs, list):
+        return None
+    if not all(
+        isinstance(item, dict) and isinstance(item.get("spec_id"), str)
+        for item in specs
+    ):
+        return None
     spec = read_object(part, "spec")
-    return read_string(part, "status"), read_string(spec, "spec_id")
+    try:
+        return (
+            read_string(part, "status"),
+            read_string(spec, "spec_id"),
+            jcs_text(part.get("asked")),
+            jcs_text(part.get("origin")),
+            jcs_text(_rows_without_request(part.get("sources"))),
+            [item["spec_id"] for item in specs],
+            read_string(candidates, "ordering"),
+            jcs_text((candidates or {}).get("truncated")),
+        )
+    except ValueError:
+        return None
+
+
+def _differs(before: Any, after: Any) -> bool:
+    """Whether two parts read differently; a part with no reading differs."""
+    reading = _part_reading(before)
+    return reading is None or reading != _part_reading(after)
 
 
 def followed_outcome(
@@ -1547,8 +1601,11 @@ def followed_outcome(
     `current_source`, the key of the one row the followed part's `sources`
     mark `current`, or null when the answer lacks the part or no row or
     several are marked, and `changed_parts`, the index of each other part
-    whose status or spec_id differs from the earlier answer's part at that
-    index, or that only one of the two answers holds."""
+    whose status, spec_id, asked, origin, source rows (each without its
+    `request`) or candidate set (its candidates' spec_ids in order,
+    `ordering` and `truncated`) differs from the earlier answer's part at
+    that index, that only one of the two answers holds, or that has no
+    reading (see `_part_reading`)."""
     current = None
     if part < len(after.parts):
         rows = read_objects(after.parts[part], "sources")
@@ -1562,7 +1619,7 @@ def followed_outcome(
         and (
             index >= len(before.parts)
             or index >= len(after.parts)
-            or _part_reading(before.parts[index]) != _part_reading(after.parts[index])
+            or _differs(before.parts[index], after.parts[index])
         )
     ]
     outcome = answer_outcome(after, kinds)
@@ -1775,57 +1832,6 @@ def part_label(member: Mapping[str, Any]) -> str:
     return "; ".join(member["parts"]) or member["sentence"]
 
 
-def _jcs_text(value: Any) -> str:
-    """The RFC 8785 (JCS) text of a JSON value: object members sorted by the
-    UTF-16 code units of their names, no whitespace, and each number as
-    ECMAScript writes it."""
-    match value:
-        case None:
-            return "null"
-        case bool():
-            return "true" if value else "false"
-        case int():
-            return str(value)
-        case float():
-            return _jcs_number(value)
-        case str():
-            return json.dumps(value, ensure_ascii=False)
-        case list():
-            return "[" + ",".join(map(_jcs_text, value)) + "]"
-        case dict():
-            names = sorted(value, key=lambda name: name.encode("utf-16-be"))
-            return (
-                "{"
-                + ",".join(
-                    f"{_jcs_text(name)}:{_jcs_text(value[name])}" for name in names
-                )
-                + "}"
-            )
-    raise TypeError(f"not a JSON value: {value!r}")
-
-
-def _jcs_number(number: float) -> str:
-    """A finite float as ECMAScript's Number::toString writes it, from the
-    shortest digits that round-trip, which Python's repr also gives."""
-    if not math.isfinite(number):
-        raise ValueError(f"JCS has no form for {number!r}")
-    if number == 0:
-        return "0"
-    sign = "-" if number < 0 else ""
-    _, digit_tuple, exponent = Decimal(repr(abs(number))).normalize().as_tuple()
-    digits = "".join(map(str, digit_tuple))
-    point = len(digits) + int(exponent)
-    if len(digits) <= point <= 21:
-        return sign + digits + "0" * (point - len(digits))
-    if 0 < point <= 21:
-        return sign + digits[:point] + "." + digits[point:]
-    if -6 < point <= 0:
-        return sign + "0." + "0" * -point + digits
-    mantissa = digits[0] + ("." + digits[1:] if len(digits) > 1 else "")
-    shown = point - 1
-    return f"{sign}{mantissa}e{'+' if shown > 0 else '-'}{abs(shown)}"
-
-
 def _kept_series_order(item: Any) -> tuple[tuple[str, int, str], ...] | None:
     """The order of a `kept_in` item, or None when the item is malformed: an
     object of exactly a `series` object whose values are each a string, null
@@ -1852,7 +1858,7 @@ def _kept_series_order(item: Any) -> tuple[tuple[str, int, str], ...] | None:
             case str() as text:
                 order.append((name, 1, text))
             case dict() as unit:
-                order.append((name, 2, _jcs_text(unit)))
+                order.append((name, 2, jcs_text(unit)))
             case _:
                 return None
     return tuple(order)
@@ -2942,9 +2948,10 @@ class _Replay:
     ) -> dict[str, Any]:
         """The exchange a client acts on for its next request, whose `kind`,
         `path`, `origin_path` or `url`, is exactly `target`. With `retries`,
-        a refusal followed by the same request is retried as `may_retry`
-        allows, each retry after the wait `retry_wait` gives, and the last
-        exchange of the run is the one acted on. A run that ends while
+        a refusal followed by the same request, the same JSON text under
+        RFC 8785 (JCS) so a boolean and a number differ, is retried as
+        `may_retry` allows, each retry after the wait `retry_wait` gives,
+        and the last exchange of the run is the one acted on. A run that ends while
         `may_retry` holds lacks a retry the client makes. Each API
         response issues the warnings its headers carry."""
         if self.cursor >= len(self.exchanges):
@@ -2963,7 +2970,7 @@ class _Replay:
         while (
             retries
             and self.cursor < len(self.exchanges)
-            and self.exchanges[self.cursor]["request"] == request
+            and same_request(self.exchanges[self.cursor]["request"], request)
             and may_retry(request, answers, self.actions)
         ):
             headers = exchange["response"].get("headers", {})
@@ -3088,15 +3095,13 @@ class _Replay:
         answer = answer_from_body(self.acted_on(exchange))
         return replace(answer, trace_id=self.read_trace)
 
-    def posted(
-        self, route: tuple[str, str], posts: dict[str, Any], *, exact: bool = False
-    ) -> dict[str, Any]:
-        """A request to `route` whose recorded body is `posts`, whole, and
-        with `exact` the same JSON text under RFC 8785 (JCS), so a boolean
-        and a number differ."""
+    def posted(self, route: tuple[str, str], posts: dict[str, Any]) -> dict[str, Any]:
+        """A request to `route` whose recorded body is `posts`, whole: the
+        same JSON text under RFC 8785 (JCS), so a boolean and a number
+        differ."""
         exchange = self.call(*route)
         sent = exchange["request"].get("json")
-        if sent != posts or (exact and _jcs_text(sent) != _jcs_text(posts)):
+        if jcs_text(sent) != jcs_text(posts):
             raise _UnfitError(
                 f"exchange {self.cursor - 1} posts {json.dumps(sent)[:300]}, "
                 f"where the rules post {json.dumps(posts)[:300]}"
@@ -3159,7 +3164,7 @@ class _Replay:
             if not build.polled(response["status"], response.get("headers", {}), body):
                 continue
             again = self.call(*_BUILD)
-            if again["request"] != request:
+            if request is None or not same_request(again["request"], request):
                 raise _UnfitError("the build posted again posts another request")
             reply = again["response"]
             schema = _OPERATION if reply["status"] == 202 else _MANIFEST
@@ -3379,7 +3384,7 @@ class _Replay:
             posts = source_request(answer, step["part"], step["source"])
         except ClientError as error:
             raise read_from(error, answer.trace_id) from None
-        exchange = self.posted(_SEARCH, search_body(posts), exact=True)
+        exchange = self.posted(_SEARCH, search_body(posts))
         followed = answer_from_body(self.acted_on(exchange))
         self.answer = replace(followed, trace_id=self.read_trace)
         return followed_outcome(answer, self.answer, step["part"], self.kinds)
