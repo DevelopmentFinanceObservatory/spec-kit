@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Each package under python/ is its own uv project with its own uv.lock.
+  - package-ecosystem: uv
+    directories:
+      - /python/spec-kit
+      - /python/frame-grammar
+      - /python/dfo-spec-kit-components
+      - /python/provenance-docs
+      - /python/descriptions
+      - /python/client-contract
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    groups:
+      uv:
+        patterns: ["*"]
