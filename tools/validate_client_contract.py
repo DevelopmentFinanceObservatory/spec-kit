@@ -203,35 +203,101 @@ def _where(error: jsonschema.ValidationError) -> str:
     return "/".join(str(part) for part in error.absolute_path) or "<root>"
 
 
-def _schema_problems(
-    label: str, validator: jsonschema.Draft202012Validator, document: Any
-) -> list[str]:
-    return [
-        f"{label}: schema: {_where(error)}: {error.message}"
+# --- remembered schema findings ----------------------------------------------
+#
+# What a schema finds in a document depends only on the schema, the schemas
+# its `$ref`s reach, and the document. This module keeps each list of
+# findings under a digest of those inputs for the life of the process, so a
+# second `validate()` checks again only the documents and schemas that
+# changed. The tests run `validate()` hundreds of times over a contract with
+# one file edited, and each run would otherwise spend about 3 s in
+# jsonschema. A run from the command line validates once and pays about
+# 0.1 s for the digests. The maps grow with every distinct input a process
+# meets, which for the tests is one entry per edited file.
+
+
+def _digest(value: Any) -> str:
+    """A digest of `value`'s `repr`. For values read from JSON, `repr` keeps
+    key order and tells `1`, `1.0`, `True` and `"1"` apart, so two values
+    with one digest have the same structure, types and order, and a schema
+    reports the same errors on both, in the same order."""
+    return hashlib.sha256(repr(value).encode()).hexdigest()
+
+
+# The validators built for each set of contract schemas, by the digest of the
+# set. Each one stays referenced from this map, so no other object can take
+# its `id()`, and `_VALIDATOR_KEYS` maps that `id()` to its set and name.
+_CONTRACT_VALIDATORS: dict[str, dict[str, jsonschema.Draft202012Validator]] = {}
+_VALIDATOR_KEYS: dict[int, str] = {}
+# `_schema_problems` findings by validator key and document digest.
+_SCHEMA_FINDINGS: dict[tuple[str, str], tuple[str, ...]] = {}
+# `_Routes.validate` findings by served-document digest, pointer and body
+# digest.
+_ROUTE_FINDINGS: dict[tuple[str, str, str], tuple[str, ...]] = {}
+
+_CONTRACT_SCHEMAS = (
+    "strict-fields.schema.json",
+    "actions.schema.json",
+    "client-codes.schema.json",
+    "proxy-codes.schema.json",
+    "warning-codes.schema.json",
+    "scenario.schema.json",
+    "dataset-ref.schema.json",
+    "stored-versions.schema.json",
+    "saved-file.schema.json",
+    "provenance.schema.json",
+    "rules/rules.schema.json",
+)
+
+
+def _schema_findings(
+    validator: jsonschema.Draft202012Validator, document: Any
+) -> tuple[str, ...]:
+    return tuple(
+        f"{_where(error)}: {error.message}"
         for error in sorted(
             validator.iter_errors(document), key=lambda e: list(e.absolute_path)
         )
-    ]
+    )
+
+
+def _schema_problems(
+    label: str, validator: jsonschema.Draft202012Validator, document: Any
+) -> list[str]:
+    """`validator`'s errors in `document`, sorted by where they occur. The
+    findings of a validator `_contract_validators` remembers are kept; any
+    other validator runs every time."""
+    validator_key = _VALIDATOR_KEYS.get(id(validator))
+    if validator_key is None:
+        findings = _schema_findings(validator, document)
+    else:
+        key = (validator_key, _digest(document))
+        findings = _SCHEMA_FINDINGS.get(key)
+        if findings is None:
+            findings = _SCHEMA_FINDINGS[key] = _schema_findings(validator, document)
+    return [f"{label}: schema: {finding}" for finding in findings]
 
 
 def _contract_validators() -> dict[str, jsonschema.Draft202012Validator]:
     """One validator per packaged schema, sharing a registry so the scenario
     schema's `$ref`s to `dataset-ref.schema.json` and
-    `stored-versions.schema.json` resolve by `$id`."""
-    names = (
-        "strict-fields.schema.json",
-        "actions.schema.json",
-        "client-codes.schema.json",
-        "proxy-codes.schema.json",
-        "warning-codes.schema.json",
-        "scenario.schema.json",
-        "dataset-ref.schema.json",
-        "stored-versions.schema.json",
-        "saved-file.schema.json",
-        "provenance.schema.json",
-        "rules/rules.schema.json",
-    )
-    schemas = {name: _load(PACKAGE_DIR / name) for name in names}
+    `stored-versions.schema.json` resolve by `$id`. A set of schemas met
+    before gets the validators built for it then. A validator's schema is
+    never changed once it is built, as jsonschema's registry already
+    requires."""
+    schemas = {name: _load(PACKAGE_DIR / name) for name in _CONTRACT_SCHEMAS}
+    key = _digest(schemas)
+    built = _CONTRACT_VALIDATORS.get(key)
+    if built is None:
+        built = _CONTRACT_VALIDATORS[key] = _build_validators(schemas)
+        for name, validator in built.items():
+            _VALIDATOR_KEYS[id(validator)] = f"{key}/{name}"
+    return dict(built)
+
+
+def _build_validators(
+    schemas: dict[str, Any],
+) -> dict[str, jsonschema.Draft202012Validator]:
     for schema in schemas.values():
         jsonschema.Draft202012Validator.check_schema(schema)
     registry = Registry().with_resources(
@@ -607,7 +673,12 @@ class _Routes:
     def __init__(self, openapi: dict[str, Any]) -> None:
         self.openapi = openapi
         self._templates = [(t, t.split("/")) for t in openapi["paths"]]
-        self._registry = _openapi_registry(openapi)
+        # Body checks read a private copy of the document, so a later change
+        # to `openapi` cannot make the checked schemas differ from the digest
+        # their findings are remembered under.
+        served = deepcopy(openapi)
+        self._registry = _openapi_registry(served)
+        self._digest = _digest(served)
 
     def template(self, path: str) -> str | None:
         """The route template matching `path`, preferring a literal segment
@@ -653,13 +724,24 @@ class _Routes:
         return None if media is None else content[media].get("schema")
 
     def validate(self, pointer: str, body: Any) -> list[str]:
-        validator = jsonschema.Draft202012Validator(
-            {"$ref": f"{_OPENAPI_URI}#{pointer}"}, registry=self._registry
-        )
-        return [
-            f"{_where(error)}: {error.message[:300]}"
-            for error in validator.iter_errors(body)
-        ]
+        """The errors in `body` against the schema at `pointer` in the
+        served document, remembered by the digests of both."""
+        key = (self._digest, pointer, _digest(body))
+        findings = _ROUTE_FINDINGS.get(key)
+        if findings is None:
+            findings = _route_findings(self._registry, pointer, body)
+            _ROUTE_FINDINGS[key] = findings
+        return list(findings)
+
+
+def _route_findings(registry: Registry, pointer: str, body: Any) -> tuple[str, ...]:
+    validator = jsonschema.Draft202012Validator(
+        {"$ref": f"{_OPENAPI_URI}#{pointer}"}, registry=registry
+    )
+    return tuple(
+        f"{_where(error)}: {error.message[:300]}"
+        for error in validator.iter_errors(body)
+    )
 
 
 def _api_path(base_path: str, request: dict[str, Any]) -> str:
