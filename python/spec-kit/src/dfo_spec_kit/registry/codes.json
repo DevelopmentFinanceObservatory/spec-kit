@@ -8586,6 +8586,28 @@
       "lifecycle": "active"
     },
     {
+      "code": "stated_choice_not_applied",
+      "classification": "warning",
+      "definition": "A fresh answer leaves out a scope choice the request's words state: the option is partial or unavailable on the part, on the provider axis the part's data offers no such provider scope (provider_not_offered), including an aid part with no provider choice, or the option is available on an axis the part has a choice on and the answer holds another (not_served). The code matches the part's resolved.scope_choices.dropped_entries row for the entry, and only a part that states scope_choices carries it. A merge leftover inside the option served, an axis another entry settles, an option the answer already holds and an axis the part does not count raise no warning. The warning carries the spec_id of the answer it concerns, and params name the axis, the stated option id (stated), the option the axis holds (served, absent where the part has no choice on the axis), the cause, and where the stated option carries one, why, one of the reasons spec-kit's warning-reason registry lists for this code. Only a fresh search raises it, since a dataset_resubmit posts no dropped stated entry.",
+      "owning_contract": "search",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "search.resolve",
+          "operations": [
+            "POST /api/search/resolve"
+          ],
+          "doors": [
+            "raw_text",
+            "parsed"
+          ],
+          "channel": "diagnostics_warning"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "sum_of_no_key_matched",
       "classification": "refusal",
       "definition": "No member of a sum_of step's data side pairs with a member of its other side through the step's on mapping, so there is nothing to add.",
