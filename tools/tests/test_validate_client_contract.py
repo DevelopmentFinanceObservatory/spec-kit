@@ -178,6 +178,31 @@ def test_the_real_contract_is_valid(package_dir: Path) -> None:
     assert validator.main() == 0
 
 
+def test_a_second_validation_checks_only_what_changed(
+    package_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A document and schema checked once are not checked again, and a
+    changed record is: the cases of `test_a_broken_contract_is_reported`
+    each validate the whole contract with one file edited."""
+    assert validator.validate() == []
+    checked: list[str] = []
+    for name in ("_schema_findings", "_route_findings"):
+        real = getattr(validator, name)
+
+        def counted(*args: Any, real: Callable[..., Any] = real, name: str = name):
+            checked.append(name)
+            return real(*args)
+
+        monkeypatch.setattr(validator, name, counted)
+
+    assert validator.validate() == []
+    assert checked == []
+
+    _edit(package_dir / _SEARCH, lambda doc: doc.update(description="Edited."))
+    validator.validate()
+    assert checked == ["_schema_findings"]
+
+
 def _strict(pointer: str) -> Callable[[Any], None]:
     return lambda doc: doc["required"].append({"pointer": pointer})
 
