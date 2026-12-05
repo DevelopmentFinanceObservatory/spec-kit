@@ -31,6 +31,9 @@ arrow = []
 requires = ["uv_build>=0.11.29,<0.12"]
 build-backend = "uv_build"
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.uv.build-backend]
 # The distribution name (dfo-spec-kit-frame-grammar) does not match the
 # import name (dfo_frame_grammar) uv_build would otherwise infer it from --

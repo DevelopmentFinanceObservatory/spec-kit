@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate registries/flow-role-axes.json against
 schemas/registry/flow-role-axis-registry.schema.json.
