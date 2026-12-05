@@ -17,6 +17,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/search__models__request__ResolveRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Resolve a question about ODA to Kenya",
+                  "value": {
+                    "schema_version": 1,
+                    "input": {
+                      "kind": "raw_text",
+                      "query": "ODA to Kenya"
+                    }
+                  }
+                }
               }
             }
           },
@@ -95,6 +107,73 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OptionsRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "List the recipients the ODA to Kenya spec could name instead",
+                  "value": {
+                    "schema_version": 1,
+                    "identity": {
+                      "identity_version": "spec1",
+                      "shape": {
+                        "kind": "statvar_schema",
+                        "population_type": "FinancialFlow",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_qualifier": "Nominal"
+                      },
+                      "slots": [
+                        {
+                          "property": "dac2aAidType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "DAC2aAidType206"
+                          }
+                        },
+                        {
+                          "property": "dacTypeOfFinance",
+                          "binding": {
+                            "state": "unbound"
+                          }
+                        },
+                        {
+                          "property": "financialFlowType",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Disbursement"
+                          }
+                        },
+                        {
+                          "property": "nettingBasis",
+                          "binding": {
+                            "state": "value",
+                            "ref": "Net"
+                          }
+                        }
+                      ],
+                      "entities": {
+                        "destination": [
+                          "country/KEN"
+                        ],
+                        "origin": [
+                          "DACOfficialDonors"
+                        ]
+                      },
+                      "requested_window": {
+                        "kind": "all"
+                      },
+                      "facets": {
+                        "provenance": {
+                          "state": "value",
+                          "ref": "provenance/ONEDAC2aBilateral"
+                        }
+                      }
+                    },
+                    "for": {
+                      "role": "destination"
+                    }
+                  }
+                }
               }
             }
           },
@@ -147,6 +226,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StatedScopeRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Read the scope a question states",
+                  "value": {
+                    "texts": [
+                      "Net ODA disbursements to Kenya"
+                    ]
+                  }
+                }
               }
             }
           },
@@ -328,7 +417,13 @@
               "description": "a country dcid; scopes the counts and examples to that country",
               "title": "Place"
             },
-            "description": "a country dcid; scopes the counts and examples to that country"
+            "description": "a country dcid; scopes the counts and examples to that country",
+            "examples": {
+              "example": {
+                "summary": "Kenya",
+                "value": "country/KEN"
+              }
+            }
           }
         ],
         "responses": {
@@ -556,6 +651,12 @@
             "schema": {
               "type": "string",
               "title": "Operation Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A background operation's id, which a background POST /api/datasets returns",
+                "value": "op_0000000000000000000000000000000000000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -625,6 +726,74 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Register net ODA to Kenya",
+                  "value": {
+                    "schema_version": 1,
+                    "definition": {
+                      "schema_version": 1,
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                      "identity": {
+                        "identity_version": "spec1",
+                        "shape": {
+                          "kind": "statvar_schema",
+                          "population_type": "FinancialFlow",
+                          "measured_property": "amount",
+                          "stat_type": "measuredValue",
+                          "measurement_qualifier": "Nominal"
+                        },
+                        "slots": [
+                          {
+                            "property": "dac2aAidType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "DAC2aAidType206"
+                            }
+                          },
+                          {
+                            "property": "dacTypeOfFinance",
+                            "binding": {
+                              "state": "unbound"
+                            }
+                          },
+                          {
+                            "property": "financialFlowType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Disbursement"
+                            }
+                          },
+                          {
+                            "property": "nettingBasis",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Net"
+                            }
+                          }
+                        ],
+                        "entities": {
+                          "destination": [
+                            "country/KEN"
+                          ],
+                          "origin": [
+                            "DACOfficialDonors"
+                          ]
+                        },
+                        "requested_window": {
+                          "kind": "all"
+                        },
+                        "facets": {
+                          "provenance": {
+                            "state": "value",
+                            "ref": "provenance/ONEDAC2aBilateral"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           },
@@ -676,6 +845,81 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MintRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Mint net ODA to Kenya as Parquet",
+                  "value": {
+                    "schema_version": 1,
+                    "input": {
+                      "kind": "spec_id",
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                      "definition": {
+                        "schema_version": 1,
+                        "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                        "identity": {
+                          "identity_version": "spec1",
+                          "shape": {
+                            "kind": "statvar_schema",
+                            "population_type": "FinancialFlow",
+                            "measured_property": "amount",
+                            "stat_type": "measuredValue",
+                            "measurement_qualifier": "Nominal"
+                          },
+                          "slots": [
+                            {
+                              "property": "dac2aAidType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "DAC2aAidType206"
+                              }
+                            },
+                            {
+                              "property": "dacTypeOfFinance",
+                              "binding": {
+                                "state": "unbound"
+                              }
+                            },
+                            {
+                              "property": "financialFlowType",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Disbursement"
+                              }
+                            },
+                            {
+                              "property": "nettingBasis",
+                              "binding": {
+                                "state": "value",
+                                "ref": "Net"
+                              }
+                            }
+                          ],
+                          "entities": {
+                            "destination": [
+                              "country/KEN"
+                            ],
+                            "origin": [
+                              "DACOfficialDonors"
+                            ]
+                          },
+                          "requested_window": {
+                            "kind": "all"
+                          },
+                          "facets": {
+                            "provenance": {
+                              "state": "value",
+                              "ref": "provenance/ONEDAC2aBilateral"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "options": {
+                      "format": "parquet"
+                    }
+                  }
+                }
               }
             }
           },
@@ -772,6 +1016,14 @@
                 "pattern": "^spec_[0-9a-f]{32}$"
               },
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": [
+                  "spec_e3f476869a3320fc0d376c259f6fe230"
+                ]
+              }
             }
           }
         ],
@@ -824,6 +1076,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           }
         ],
@@ -967,6 +1225,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           }
         ],
@@ -1018,6 +1282,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           }
         ],
@@ -1027,6 +1297,74 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DefinitionOptionsRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "The options of net ODA to Kenya",
+                  "value": {
+                    "schema_version": 1,
+                    "definition": {
+                      "schema_version": 1,
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                      "identity": {
+                        "identity_version": "spec1",
+                        "shape": {
+                          "kind": "statvar_schema",
+                          "population_type": "FinancialFlow",
+                          "measured_property": "amount",
+                          "stat_type": "measuredValue",
+                          "measurement_qualifier": "Nominal"
+                        },
+                        "slots": [
+                          {
+                            "property": "dac2aAidType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "DAC2aAidType206"
+                            }
+                          },
+                          {
+                            "property": "dacTypeOfFinance",
+                            "binding": {
+                              "state": "unbound"
+                            }
+                          },
+                          {
+                            "property": "financialFlowType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Disbursement"
+                            }
+                          },
+                          {
+                            "property": "nettingBasis",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Net"
+                            }
+                          }
+                        ],
+                        "entities": {
+                          "destination": [
+                            "country/KEN"
+                          ],
+                          "origin": [
+                            "DACOfficialDonors"
+                          ]
+                        },
+                        "requested_window": {
+                          "kind": "all"
+                        },
+                        "facets": {
+                          "provenance": {
+                            "state": "value",
+                            "ref": "provenance/ONEDAC2aBilateral"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -1081,6 +1419,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           }
         ],
@@ -1097,6 +1441,74 @@
                   }
                 ],
                 "title": "Body"
+              },
+              "examples": {
+                "example": {
+                  "summary": "The StatVars net ODA to Kenya reads",
+                  "value": {
+                    "schema_version": 1,
+                    "definition": {
+                      "schema_version": 1,
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                      "identity": {
+                        "identity_version": "spec1",
+                        "shape": {
+                          "kind": "statvar_schema",
+                          "population_type": "FinancialFlow",
+                          "measured_property": "amount",
+                          "stat_type": "measuredValue",
+                          "measurement_qualifier": "Nominal"
+                        },
+                        "slots": [
+                          {
+                            "property": "dac2aAidType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "DAC2aAidType206"
+                            }
+                          },
+                          {
+                            "property": "dacTypeOfFinance",
+                            "binding": {
+                              "state": "unbound"
+                            }
+                          },
+                          {
+                            "property": "financialFlowType",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Disbursement"
+                            }
+                          },
+                          {
+                            "property": "nettingBasis",
+                            "binding": {
+                              "state": "value",
+                              "ref": "Net"
+                            }
+                          }
+                        ],
+                        "entities": {
+                          "destination": [
+                            "country/KEN"
+                          ],
+                          "origin": [
+                            "DACOfficialDonors"
+                          ]
+                        },
+                        "requested_window": {
+                          "kind": "all"
+                        },
+                        "facets": {
+                          "provenance": {
+                            "state": "value",
+                            "ref": "provenance/ONEDAC2aBilateral"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -1148,6 +1560,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefreshFrameRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Refresh the stored version of net ODA to Kenya",
+                  "value": {
+                    "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                    "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                  }
+                }
               }
             }
           },
@@ -1219,6 +1640,25 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AnalysisRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Sum net ODA to Kenya over its series",
+                  "value": {
+                    "tree": {
+                      "verb": "aggregate",
+                      "arguments": {
+                        "aggregation": "sum"
+                      },
+                      "inputs": {
+                        "data": {
+                          "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                          "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           },
@@ -1289,6 +1729,25 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AnchorRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "The latest period net ODA to Kenya holds",
+                  "value": {
+                    "roots": [
+                      {
+                        "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                        "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                      }
+                    ],
+                    "populations": [
+                      {
+                        "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                        "bindings": {}
+                      }
+                    ]
+                  }
+                }
               }
             }
           },
@@ -1344,6 +1803,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's id, which POST /api/datasets/analysis returns",
+                "value": "ops_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1353,6 +1818,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's content version",
+                "value": "ocv_00000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -1406,6 +1877,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's id, which POST /api/datasets/analysis returns",
+                "value": "ops_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1415,6 +1892,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's content version",
+                "value": "ocv_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1424,6 +1907,12 @@
             "schema": {
               "type": "string",
               "title": "Digest"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame file's digest",
+                "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -1478,6 +1967,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's id, which POST /api/datasets/analysis returns",
+                "value": "ops_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1487,6 +1982,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's content version",
+                "value": "ocv_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1502,6 +2003,12 @@
                 "parquet"
               ],
               "default": "csv"
+            },
+            "examples": {
+              "example": {
+                "summary": "Parquet",
+                "value": "parquet"
+              }
             }
           },
           {
@@ -1512,6 +2019,12 @@
             "schema": {
               "type": "boolean",
               "default": true
+            },
+            "examples": {
+              "example": {
+                "summary": "The bare file",
+                "value": false
+              }
             }
           },
           {
@@ -1524,6 +2037,12 @@
               "enum": [
                 "frame"
               ]
+            },
+            "examples": {
+              "example": {
+                "summary": "The frame layout",
+                "value": "frame"
+              }
             }
           }
         ],
@@ -1578,6 +2097,12 @@
               "type": "string",
               "pattern": "^ops_[0-9a-f]{6,64}$",
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "The id of the frame the publish example writes",
+                "value": "ops_11111111111111111111111111111111"
+              }
             }
           },
           {
@@ -1588,6 +2113,12 @@
               "type": "string",
               "pattern": "^ocv_[0-9a-f]{6,64}$",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "The content version of the frame the publish example writes",
+                "value": "ocv_11111111111111111111111111111111"
+              }
             }
           }
         ],
@@ -1597,6 +2128,54 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PostedRecipe"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Store the recipe of the frame the publish example writes: net ODA to Kenya summed over its series",
+                  "value": {
+                    "schema_version": 2,
+                    "execution_identity": "0.9.2|1.3.0|0.3.0",
+                    "tree": {
+                      "op_spec": {
+                        "identity_version": 1,
+                        "verb": "aggregate",
+                        "frame_ref": {
+                          "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                          "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                        },
+                        "parameters": {
+                          "aggregation": "sum"
+                        }
+                      },
+                      "inputs": {
+                        "frame_ref": {
+                          "root": 0
+                        }
+                      }
+                    },
+                    "roots": [
+                      {
+                        "schema_version": 1,
+                        "frame": {
+                          "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                          "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                        },
+                        "dataset": {
+                          "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                          "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                        },
+                        "options": {
+                          "format": "parquet",
+                          "bundle": false,
+                          "layout": "frame"
+                        },
+                        "scope": {}
+                      }
+                    ],
+                    "normal_form_hash": "rnf_5e26c7cf062fdba97c31d8c5639e4071",
+                    "replay_key": "rpk_6f081dd19903d9540c2326786577e251"
+                  }
+                }
               }
             }
           }
@@ -1649,6 +2228,12 @@
               "type": "string",
               "pattern": "^ops_[0-9a-f]{6,64}$",
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's id, which POST /api/datasets/analysis returns",
+                "value": "ops_00000000000000000000000000000000"
+              }
             }
           },
           {
@@ -1659,6 +2244,12 @@
               "type": "string",
               "pattern": "^ocv_[0-9a-f]{6,64}$",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A derived frame's content version",
+                "value": "ocv_00000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -1712,6 +2303,12 @@
               "type": "string",
               "pattern": "^rpk_[0-9a-f]{32}$",
               "title": "Replay Key"
+            },
+            "examples": {
+              "example": {
+                "summary": "A recipe's replay key",
+                "value": "rpk_00000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -1764,6 +2361,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -1776,6 +2379,12 @@
               "maximum": 500,
               "default": 100,
               "title": "Limit"
+            },
+            "examples": {
+              "example": {
+                "summary": "Ten versions",
+                "value": 10
+              }
             }
           },
           {
@@ -1844,6 +2453,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -1853,6 +2468,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           }
         ],
@@ -1905,6 +2526,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -1914,6 +2541,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           }
         ],
@@ -1966,6 +2599,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -1975,6 +2614,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           }
         ],
@@ -2027,6 +2672,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Gross ODA disbursements to Kenya from each provider",
+                "value": "spec_05cb85e86ac9399a0e9ae83234b21dc4"
+              }
             }
           },
           {
@@ -2036,6 +2687,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of it stored in dev and production",
+                "value": "cv_b63019af80ce6ad4c6d94ff2497c2590"
+              }
             }
           }
         ],
@@ -2101,6 +2758,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Gross ODA disbursements to Kenya from each provider",
+                "value": "spec_05cb85e86ac9399a0e9ae83234b21dc4"
+              }
             }
           },
           {
@@ -2110,6 +2773,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of it stored in dev and production",
+                "value": "cv_b63019af80ce6ad4c6d94ff2497c2590"
+              }
             }
           },
           {
@@ -2119,6 +2788,12 @@
             "schema": {
               "type": "string",
               "title": "Property"
+            },
+            "examples": {
+              "example": {
+                "summary": "The providers",
+                "value": "financingProvider"
+              }
             }
           },
           {
@@ -2129,6 +2804,12 @@
               "type": "integer",
               "default": 100,
               "title": "Limit"
+            },
+            "examples": {
+              "example": {
+                "summary": "Ten values",
+                "value": 10
+              }
             }
           },
           {
@@ -2197,6 +2878,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -2206,6 +2893,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           },
           {
@@ -2215,6 +2908,12 @@
             "schema": {
               "type": "string",
               "title": "Digest"
+            },
+            "examples": {
+              "example": {
+                "summary": "The frame file of that version",
+                "value": "sha256:f106fc58e9396d1197c451d59b4ca026cd39f95e5eea459b3bfdc475645b965d"
+              }
             }
           }
         ],
@@ -2269,6 +2968,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -2278,6 +2983,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           },
           {
@@ -2293,6 +3004,12 @@
                 "parquet"
               ],
               "default": "csv"
+            },
+            "examples": {
+              "example": {
+                "summary": "Parquet",
+                "value": "parquet"
+              }
             }
           },
           {
@@ -2303,6 +3020,12 @@
             "schema": {
               "type": "boolean",
               "default": true
+            },
+            "examples": {
+              "example": {
+                "summary": "The bare file",
+                "value": false
+              }
             }
           },
           {
@@ -2315,6 +3038,12 @@
               "enum": [
                 "frame"
               ]
+            },
+            "examples": {
+              "example": {
+                "summary": "The frame layout",
+                "value": "frame"
+              }
             }
           }
         ],
@@ -2368,6 +3097,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -2377,6 +3112,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           }
         ],
@@ -2430,6 +3171,12 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -2439,6 +3186,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           }
         ],
@@ -2448,6 +3201,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PinRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Keep the frame file of that version",
+                  "value": {
+                    "schema_version": 1,
+                    "artifact_digest": "sha256:f106fc58e9396d1197c451d59b4ca026cd39f95e5eea459b3bfdc475645b965d"
+                  }
+                }
               }
             }
           }
@@ -2499,6 +3261,30 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PublishFrameRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Publish a one-row derived frame (changed rows need a new spec_id and content_version)",
+                  "value": {
+                    "schema_version": 1,
+                    "spec_id": "ops_11111111111111111111111111111111",
+                    "content_version": "ocv_11111111111111111111111111111111",
+                    "role_keys": [
+                      "recipient"
+                    ],
+                    "rows": [
+                      {
+                        "stat_var": "dcid:Exemplar",
+                        "time_period": "2020",
+                        "value": 1.0,
+                        "recipient": "country/KEN"
+                      }
+                    ],
+                    "input_content_versions": [
+                      "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                    ]
+                  }
+                }
               }
             }
           },
@@ -2551,6 +3337,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ExportRequestBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Export the newest version of net ODA to Kenya as a CSV bundle",
+                  "value": {
+                    "frame": {
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230"
+                    },
+                    "format": "csv",
+                    "bundle": true
+                  }
+                }
               }
             }
           },
@@ -2606,6 +3404,12 @@
             "schema": {
               "type": "string",
               "title": "Export Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "An export's id, which POST /api/datasets/exports returns",
+                "value": "exp_00000000000000000000000000000000"
+              }
             }
           }
         ],
@@ -2749,6 +3553,16 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/graph_api__resolve_models__ResolveRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Resolve a place name",
+                  "value": {
+                    "texts": [
+                      "Kenya"
+                    ]
+                  }
+                }
               }
             }
           },
@@ -2803,6 +3617,12 @@
             "schema": {
               "type": "string",
               "title": "Dcid"
+            },
+            "examples": {
+              "example": {
+                "summary": "The OECD DAC2A dataset",
+                "value": "provenance/OECDDAC2A"
+              }
             }
           }
         ],
@@ -3072,6 +3892,12 @@
             "schema": {
               "type": "string",
               "title": "Dcid"
+            },
+            "examples": {
+              "example": {
+                "summary": "The DAC 2a aid type property",
+                "value": "dac2aAidType"
+              }
             }
           }
         ],
@@ -3121,6 +3947,30 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SchemaCheckRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Check a DAC2A StatVar's definition",
+                  "value": {
+                    "rows": [
+                      {
+                        "dcid": "Amount_FinancialFlow_Disbursement_DAC2aAidType211_Nominal",
+                        "population_type": "FinancialFlow",
+                        "measured_property": "amount",
+                        "stat_type": "measuredValue",
+                        "measurement_qualifier": "Nominal",
+                        "constraint_properties": {
+                          "financialFlowType": "Disbursement",
+                          "dac2aAidType": "DAC2aAidType211"
+                        },
+                        "observation_properties": [
+                          "financingProvider",
+                          "financingRecipient"
+                        ]
+                      }
+                    ]
+                  }
+                }
               }
             }
           },
@@ -3174,6 +4024,12 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/SearchQuery"
+            },
+            "examples": {
+              "example": {
+                "summary": "Schema nodes about disbursements",
+                "value": "disbursement"
+              }
             }
           },
           {
@@ -3184,6 +4040,12 @@
               "type": "boolean",
               "default": false,
               "title": "Base"
+            },
+            "examples": {
+              "example": {
+                "summary": "Leave out the base Data Commons schema",
+                "value": false
+              }
             }
           },
           {
@@ -3194,6 +4056,12 @@
               "type": "boolean",
               "default": false,
               "title": "Un"
+            },
+            "examples": {
+              "example": {
+                "summary": "Leave out the UN System schema",
+                "value": false
+              }
             }
           }
         ],
@@ -3246,6 +4114,12 @@
             "schema": {
               "type": "string",
               "title": "Dcid"
+            },
+            "examples": {
+              "example": {
+                "summary": "The European Union",
+                "value": "EuropeanUnion"
+              }
             }
           },
           {
@@ -3264,6 +4138,12 @@
               ],
               "type": "string",
               "title": "Relation"
+            },
+            "examples": {
+              "example": {
+                "summary": "The group's members",
+                "value": "members"
+              }
             }
           },
           {
@@ -3296,6 +4176,12 @@
                 }
               ],
               "title": "Projection"
+            },
+            "examples": {
+              "example": {
+                "summary": "Member countries only",
+                "value": "countries"
+              }
             }
           },
           {
@@ -3313,6 +4199,12 @@
                 }
               ],
               "title": "As Of"
+            },
+            "examples": {
+              "example": {
+                "summary": "As of 1 January 2024",
+                "value": "2024-01-01"
+              }
             }
           },
           {
@@ -3368,6 +4260,12 @@
             "in": "query",
             "required": false,
             "description": "items per page, 1 to 1000",
+            "examples": {
+              "example": {
+                "summary": "200 items, the default",
+                "value": 200
+              }
+            },
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3471,7 +4369,13 @@
               ],
               "title": "Origin"
             },
-            "description": "keep one origin group's StatVars"
+            "description": "keep one origin group's StatVars",
+            "examples": {
+              "example": {
+                "summary": "StatVars DFO declares",
+                "value": "dfo"
+              }
+            }
           },
           {
             "name": "source",
@@ -3489,7 +4393,13 @@
               "description": "keep the StatVars any Dataset of this source holds",
               "title": "Source"
             },
-            "description": "keep the StatVars any Dataset of this source holds"
+            "description": "keep the StatVars any Dataset of this source holds",
+            "examples": {
+              "example": {
+                "summary": "Published by the OECD",
+                "value": "dc/s/OrganisationForEconomicCo-operationAndDevelopmentOecd"
+              }
+            }
           },
           {
             "name": "dataset",
@@ -3507,7 +4417,13 @@
               "description": "keep the StatVars this source-index entry holds",
               "title": "Dataset"
             },
-            "description": "keep the StatVars this source-index entry holds"
+            "description": "keep the StatVars this source-index entry holds",
+            "examples": {
+              "example": {
+                "summary": "Held by the OECD DAC2A dataset",
+                "value": "provenance/OECDDAC2A"
+              }
+            }
           },
           {
             "name": "cursor",
@@ -3530,6 +4446,12 @@
             "in": "query",
             "required": false,
             "description": "items per page, 1 to 5000",
+            "examples": {
+              "example": {
+                "summary": "1000 items, the default",
+                "value": 1000
+              }
+            },
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -3632,6 +4554,12 @@
             "schema": {
               "type": "string",
               "title": "Dcid"
+            },
+            "examples": {
+              "example": {
+                "summary": "Kenya",
+                "value": "country/KEN"
+              }
             }
           },
           {
@@ -3649,6 +4577,12 @@
                 }
               ],
               "title": "As Of"
+            },
+            "examples": {
+              "example": {
+                "summary": "As of 1 January 2024",
+                "value": "2024-01-01"
+              }
             }
           }
         ],
@@ -3769,6 +4703,17 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NodesRequest"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Read Kenya and the DAC's official donors",
+                  "value": {
+                    "dcids": [
+                      "country/KEN",
+                      "DACOfficialDonors"
+                    ]
+                  }
+                }
               }
             }
           },
@@ -3901,6 +4846,29 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateComponentBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "A line chart of net ODA to Kenya",
+                  "value": {
+                    "intent": {
+                      "type": "line_chart",
+                      "frame_ref": {
+                        "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230"
+                      },
+                      "select": {
+                        "stat_var": "dcid:Amount_FinancialFlow_Net_Disbursement_DAC2aAidType206_Nominal",
+                        "financingProvider": "DACOfficialDonors",
+                        "financingRecipient": "country/KEN"
+                      },
+                      "window": {
+                        "start": "2000",
+                        "end": "2024"
+                      },
+                      "title": "Net ODA to Kenya"
+                    }
+                  }
+                }
               }
             }
           }
@@ -3954,6 +4922,12 @@
             "schema": {
               "type": "string",
               "title": "Component Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
             }
           },
           {
@@ -3979,6 +4953,29 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ComponentBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Narrow the chart to 2010 onwards",
+                  "value": {
+                    "intent": {
+                      "type": "line_chart",
+                      "frame_ref": {
+                        "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230"
+                      },
+                      "select": {
+                        "stat_var": "dcid:Amount_FinancialFlow_Net_Disbursement_DAC2aAidType206_Nominal",
+                        "financingProvider": "DACOfficialDonors",
+                        "financingRecipient": "country/KEN"
+                      },
+                      "window": {
+                        "start": "2010",
+                        "end": "2024"
+                      },
+                      "title": "Net ODA to Kenya"
+                    }
+                  }
+                }
               }
             }
           }
@@ -4030,6 +5027,12 @@
             "schema": {
               "type": "string",
               "title": "Component Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
             }
           },
           {
@@ -4047,6 +5050,12 @@
                 }
               ],
               "title": "Revision"
+            },
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
             }
           }
         ],
@@ -4099,6 +5108,12 @@
             "schema": {
               "type": "string",
               "title": "Component Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
             }
           },
           {
@@ -4109,6 +5124,12 @@
               "type": "integer",
               "minimum": 1,
               "title": "Revision"
+            },
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
             }
           },
           {
@@ -4124,6 +5145,12 @@
               "type": "string",
               "default": "csv",
               "title": "Format"
+            },
+            "examples": {
+              "example": {
+                "summary": "CSV",
+                "value": "csv"
+              }
             }
           },
           {
@@ -4134,6 +5161,12 @@
               "type": "boolean",
               "default": true,
               "title": "Bundle"
+            },
+            "examples": {
+              "example": {
+                "summary": "The bare file",
+                "value": false
+              }
             }
           }
         ],
@@ -4186,6 +5219,12 @@
             "schema": {
               "type": "string",
               "title": "Component Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
             }
           },
           {
@@ -4196,6 +5235,12 @@
               "type": "integer",
               "minimum": 1,
               "title": "Revision"
+            },
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
             }
           }
         ],
@@ -4205,6 +5250,17 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RenderBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Draw the card on the version of net ODA to Kenya stored in dev and production",
+                  "value": {
+                    "frame": {
+                      "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                      "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                    }
+                  }
+                }
               }
             }
           }
@@ -4259,6 +5315,12 @@
             "schema": {
               "type": "string",
               "title": "Component Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
             }
           },
           {
@@ -4269,6 +5331,12 @@
               "type": "integer",
               "minimum": 1,
               "title": "Revision"
+            },
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
             }
           },
           {
@@ -4278,6 +5346,12 @@
             "schema": {
               "type": "string",
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -4287,6 +5361,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           },
           {
@@ -4302,6 +5382,12 @@
               "type": "string",
               "default": "csv",
               "title": "Format"
+            },
+            "examples": {
+              "example": {
+                "summary": "CSV",
+                "value": "csv"
+              }
             }
           },
           {
@@ -4312,6 +5398,12 @@
               "type": "boolean",
               "default": true,
               "title": "Bundle"
+            },
+            "examples": {
+              "example": {
+                "summary": "The bare file",
+                "value": false
+              }
             }
           }
         ],
@@ -4363,6 +5455,12 @@
             "schema": {
               "type": "string",
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -4372,6 +5470,12 @@
             "schema": {
               "type": "string",
               "title": "Content Version"
+            },
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
             }
           },
           {
@@ -4388,6 +5492,12 @@
                 }
               ],
               "title": "Dimension"
+            },
+            "examples": {
+              "example": {
+                "summary": "The recipients",
+                "value": "financingRecipient"
+              }
             }
           },
           {
@@ -4404,6 +5514,12 @@
                 }
               ],
               "title": "Query"
+            },
+            "examples": {
+              "example": {
+                "summary": "Recipients whose names match Ken",
+                "value": "Ken"
+              }
             }
           }
         ],
@@ -4467,6 +5583,12 @@
             "schema": {
               "type": "string",
               "title": "Spec Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
             }
           },
           {
@@ -4483,6 +5605,12 @@
                 }
               ],
               "title": "Dimension"
+            },
+            "examples": {
+              "example": {
+                "summary": "The recipients",
+                "value": "financingRecipient"
+              }
             }
           },
           {
@@ -4499,6 +5627,12 @@
                 }
               ],
               "title": "Query"
+            },
+            "examples": {
+              "example": {
+                "summary": "Recipients whose names match Ken",
+                "value": "Ken"
+              }
             }
           }
         ],
@@ -4591,6 +5725,21 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateShareBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Share one card live",
+                  "value": {
+                    "cards": [
+                      {
+                        "component_id": "cmp_00000000000000000000000000",
+                        "revision": 1
+                      }
+                    ],
+                    "latest": true,
+                    "title": "Net ODA to Kenya"
+                  }
+                }
               }
             }
           },
@@ -4646,6 +5795,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           }
         ],
@@ -4697,6 +5852,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -4722,6 +5883,19 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ShareCardsBody"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Show one card",
+                  "value": {
+                    "cards": [
+                      {
+                        "component_id": "cmp_00000000000000000000000000",
+                        "revision": 1
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -4774,6 +5948,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -4836,6 +6016,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -4905,6 +6091,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           }
         ],
@@ -4914,6 +6106,30 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ShareImport"
+              },
+              "examples": {
+                "example": {
+                  "summary": "Import a website user's live card share",
+                  "value": {
+                    "kind": "card",
+                    "mode": "live",
+                    "owner": "user_example",
+                    "created_at": "2026-09-01T10:00:00Z",
+                    "title": "Net ODA to Kenya",
+                    "slots": [
+                      {
+                        "component_id": "cmp_00000000000000000000000000",
+                        "revision": 1,
+                        "frame": {
+                          "spec_id": "spec_e3f476869a3320fc0d376c259f6fe230",
+                          "content_version": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+                        }
+                      }
+                    ],
+                    "payload": {},
+                    "write_token_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+                  }
+                }
               }
             }
           }
@@ -4983,7 +6199,13 @@
               "default": 100,
               "title": "Limit"
             },
-            "description": "the most shares the sample draws, 1 to 500"
+            "description": "the most shares the sample draws, 1 to 500",
+            "examples": {
+              "example": {
+                "summary": "Ten shares",
+                "value": 10
+              }
+            }
           },
           {
             "name": "created_after",
@@ -5002,7 +6224,13 @@
               "description": "draw only shares made at or after this ISO 8601 timestamp",
               "title": "Created After"
             },
-            "description": "draw only shares made at or after this ISO 8601 timestamp"
+            "description": "draw only shares made at or after this ISO 8601 timestamp",
+            "examples": {
+              "example": {
+                "summary": "Made in 2026 or later",
+                "value": "2026-01-01T00:00:00Z"
+              }
+            }
           },
           {
             "name": "created_before",
@@ -5021,7 +6249,13 @@
               "description": "draw only shares made before this ISO 8601 timestamp",
               "title": "Created Before"
             },
-            "description": "draw only shares made before this ISO 8601 timestamp"
+            "description": "draw only shares made before this ISO 8601 timestamp",
+            "examples": {
+              "example": {
+                "summary": "Made before 2027",
+                "value": "2027-01-01T00:00:00Z"
+              }
+            }
           }
         ],
         "responses": {
@@ -5074,6 +6308,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -5088,7 +6328,13 @@
               "default": 100,
               "title": "Limit"
             },
-            "description": "the most entries the page holds, 1 to 500"
+            "description": "the most entries the page holds, 1 to 500",
+            "examples": {
+              "example": {
+                "summary": "Ten entries",
+                "value": 10
+              }
+            }
           },
           {
             "name": "before",
@@ -5159,6 +6405,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -5169,6 +6421,12 @@
               "type": "integer",
               "minimum": 1,
               "title": "Slot"
+            },
+            "examples": {
+              "example": {
+                "summary": "The share's first card",
+                "value": 1
+              }
             }
           },
           {
@@ -5187,7 +6445,13 @@
               "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
               "title": "Spec Id"
             },
-            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
+            }
           },
           {
             "name": "content_version",
@@ -5205,7 +6469,13 @@
               "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
               "title": "Content Version"
             },
-            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
+            }
           },
           {
             "name": "component_id",
@@ -5223,7 +6493,13 @@
               "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
               "title": "Component Id"
             },
-            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id"
+            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
+            }
           },
           {
             "name": "revision",
@@ -5242,7 +6518,13 @@
               "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
               "title": "Revision"
             },
-            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision"
+            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
+            }
           },
           {
             "name": "if-none-match",
@@ -5314,6 +6596,12 @@
             "schema": {
               "type": "string",
               "title": "Share Id"
+            },
+            "examples": {
+              "example": {
+                "summary": "A share's id, which POST /api/presentation/shares returns",
+                "value": "00000000"
+              }
             }
           },
           {
@@ -5324,6 +6612,12 @@
               "type": "integer",
               "minimum": 1,
               "title": "Slot"
+            },
+            "examples": {
+              "example": {
+                "summary": "The share's first card",
+                "value": 1
+              }
             }
           },
           {
@@ -5333,6 +6627,12 @@
             "schema": {
               "$ref": "#/components/schemas/SlotFormat",
               "default": "json"
+            },
+            "examples": {
+              "example": {
+                "summary": "CSV",
+                "value": "csv"
+              }
             }
           },
           {
@@ -5343,6 +6643,12 @@
               "type": "boolean",
               "default": false,
               "title": "Bundle"
+            },
+            "examples": {
+              "example": {
+                "summary": "The bare file",
+                "value": false
+              }
             }
           },
           {
@@ -5361,7 +6667,13 @@
               "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
               "title": "Spec Id"
             },
-            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+            "examples": {
+              "example": {
+                "summary": "Net ODA to Kenya",
+                "value": "spec_e3f476869a3320fc0d376c259f6fe230"
+              }
+            }
           },
           {
             "name": "content_version",
@@ -5379,7 +6691,13 @@
               "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
               "title": "Content Version"
             },
-            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it"
+            "description": "with spec_id and content_version both set, serve the slot on that frame, one the share's history lists for the slot's card, as the history's frame states it",
+            "examples": {
+              "example": {
+                "summary": "A version of net ODA to Kenya stored in dev and production",
+                "value": "cv_4b548e99a2999c4d9846f0c69e0cb680"
+              }
+            }
           },
           {
             "name": "component_id",
@@ -5397,7 +6715,13 @@
               "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
               "title": "Component Id"
             },
-            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id"
+            "description": "with revision, spec_id and content_version, serve the frame only while the slot holds this card, as the slot's card read states its component_id",
+            "examples": {
+              "example": {
+                "summary": "A card's id, which POST /api/presentation/components returns",
+                "value": "cmp_00000000000000000000000000"
+              }
+            }
           },
           {
             "name": "revision",
@@ -5416,7 +6740,13 @@
               "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
               "title": "Revision"
             },
-            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision"
+            "description": "with component_id, spec_id and content_version, serve the frame only while the slot holds this card revision, as the slot's card read states its revision",
+            "examples": {
+              "example": {
+                "summary": "The card's first revision",
+                "value": 1
+              }
+            }
           },
           {
             "name": "if-none-match",
@@ -5491,6 +6821,12 @@
             "schema": {
               "type": "string",
               "title": "Code"
+            },
+            "examples": {
+              "example": {
+                "summary": "The refusal of a malformed request",
+                "value": "request_invalid"
+              }
             }
           }
         ],
@@ -11605,7 +12941,7 @@
             },
             "type": "array",
             "title": "Dataset Options",
-            "description": "Deprecated: read `sources`. The offered equivalent rows of `sources` that carry a request, each in the shape clients read before `sources` (DatasetOption), in list order. Kept until clients read `sources`. Left out when empty",
+            "description": "Deprecated and never set, so left out of every response. Clients read `sources`, whose offered equivalent rows carry the request this member listed",
             "deprecated": true
           },
           "excluded_sources": {
@@ -16835,7 +18171,7 @@
             },
             "type": "array",
             "title": "Dataset Options",
-            "description": "Deprecated: read `sources`. The offered equivalent rows of `sources` that carry a request, each in the shape clients read before `sources` (DatasetOption), in list order. Kept until clients read `sources`. Left out when empty",
+            "description": "Deprecated and never set, so left out of every response. Clients read `sources`, whose offered equivalent rows carry the request this member listed",
             "deprecated": true
           }
         },

@@ -4659,8 +4659,8 @@ _SEARCH_DOWN = _problem(
 
 def _parent_choice(parent: dict[str, Any], *, sources: bool) -> list[dict[str, Any]]:
     """The parent's search and its choice on part 1, as recorded, but that
-    the choice's answer serves no sentence_plan, its part 1 no
-    dataset_options, nor `sources` unless `sources`, and that part's spec no
+    the choice's answer serves no sentence_plan, its part 1 no `sources`
+    unless `sources`, and that part's spec no
     scope_choices, slot_options or sentence_plan and converts to no currency
     (`unit_conversion` null): members no step reads, left out to keep the
     record small."""
@@ -4668,7 +4668,6 @@ def _parent_choice(parent: dict[str, Any], *, sources: bool) -> list[dict[str, A
     body = canned[1]["response"]["json"]
     body.pop("sentence_plan", None)
     part = body["parts"][1]
-    part.pop("dataset_options", None)
     if not sources:
         part.pop("sources", None)
     resolved = part["spec"]["resolved"]
@@ -5652,8 +5651,8 @@ SYNTHETIC = (
     Synthetic(
         "choose-place-after-sibling-choice",
         "choose-place-two-parts",
-        "The choice's answer has no sentence_plan, its part 1 no dataset_options or "
-        "sources, and that part's spec no scope_choices, slot_options or sentence_plan "
+        "The choice's answer has no sentence_plan, its part 1 no sources, and that "
+        "part's spec no scope_choices, slot_options or sentence_plan "
         "and unit_conversion null; Search refuses a second choice 503 not retryable.",
         'After "Congo [DRC]" is chosen on part 1, part 0 still awaits its own choice with '
         'both options, so a choice of "Congo [DRC]" on part 0 is no choice_invalid: it '
@@ -5664,8 +5663,7 @@ SYNTHETIC = (
     Synthetic(
         "follow-source-beside-sibling-choice",
         "choose-place-two-parts",
-        "The choice's answer has no sentence_plan, its part 1 no dataset_options, and "
-        "that part's spec no scope_choices, slot_options or sentence_plan and "
+        "The choice's answer has no sentence_plan, and its part 1's spec no scope_choices, slot_options or sentence_plan and "
         "unit_conversion null; Search refuses the click 503 not retryable.",
         'After "Congo [DRC]" is chosen on part 1, a click on part 1\'s first offered other '
         "row posts the row's request unchanged, which carries part 0's entry, still "

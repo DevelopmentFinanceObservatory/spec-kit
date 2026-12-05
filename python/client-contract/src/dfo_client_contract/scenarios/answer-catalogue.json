@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "46e53e5de7e02004752f3630b42326e715e9668c",
-    "recorded_at": "2026-12-04T13:31:40Z"
+    "dfo_commit": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+    "recorded_at": "2026-12-05T08:37:39Z"
   },
   "call": [
     {
@@ -34,7 +34,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "a456aeb2d5734f4e8a165f45e525d925"
+          "x-dfo-trace-id": "a20063dbd3ff46e786e6492c01063069"
         },
         "json": {
           "schema_version": 1,
@@ -42,23 +42,27 @@
             "entry_path": "raw_text",
             "raw_query": "what data do you have?",
             "normalized_query": "what data do you have?",
-            "extract_skipped": true
+            "extract_skipped": false
           },
           "diagnostics": {
-            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
-            "trace_id": "a456aeb2d5734f4e8a165f45e525d925",
+            "engine_build": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+            "trace_id": "a20063dbd3ff46e786e6492c01063069",
             "warnings": [],
             "timing_ms": {
-              "total": 2,
+              "total": 542,
               "by_step": {
                 "coverage": 0,
-                "response_cache_layer1": 2
+                "extract": 479,
+                "exclusion_read": 541,
+                "source_scan": 0,
+                "entity_check": 0,
+                "cache_lookup": 0
               }
             },
             "llm_usage": {
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cached_tokens": 0
+              "input_tokens": 3738,
+              "output_tokens": 40,
+              "cached_tokens": 976
             },
             "timed_out": false
           },
@@ -82,7 +86,7 @@
       "error": {
         "class": "DeclinedError",
         "code": "answer_declined",
-        "trace_id": "a456aeb2d5734f4e8a165f45e525d925"
+        "trace_id": "a20063dbd3ff46e786e6492c01063069"
       }
     }
   ]

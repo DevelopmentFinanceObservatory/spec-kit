@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "46e53e5de7e02004752f3630b42326e715e9668c",
-    "recorded_at": "2026-12-04T13:31:08Z"
+    "dfo_commit": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+    "recorded_at": "2026-12-05T08:36:21Z"
   },
   "call": [
     {
@@ -309,7 +309,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "64e9f5122544485a87fc7b5c95e96261"
+          "x-dfo-trace-id": "e640a19c40c1424bb2e13ba8a4d9ab21"
         },
         "json": {
           "schema_version": 1,
@@ -664,8 +664,8 @@
             "family_member_digest": null,
             "frame_grammar_version": "1.2.0",
             "origin_catalogue_build_id": "20261112T214518Z-14095471",
-            "served_from": "head",
-            "confirmed_at": "2026-12-04T13:20:29.388224+00:00"
+            "served_from": "materialise",
+            "confirmed_at": "2026-12-05T08:36:22.560688+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -1129,7 +1129,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "27f5a349a54a484896e9f1351ab0765a"
+          "x-dfo-trace-id": "ffee22090e0c43b2a98410efacd85572"
         },
         "json": {
           "schema_version": 1,
@@ -1138,14 +1138,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
-            "trace_id": "27f5a349a54a484896e9f1351ab0765a",
+            "engine_build": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+            "trace_id": "ffee22090e0c43b2a98410efacd85572",
             "warnings": [],
             "timing_ms": {
-              "total": 17,
+              "total": 209,
               "by_step": {
                 "coverage": 0,
-                "sources": 50
+                "sources": 62
               }
             },
             "timed_out": false
@@ -1156,10 +1156,39 @@
               "variable_text": "dataset",
               "warnings": [],
               "timing_ms": {
-                "total": 8,
+                "total": 190,
                 "by_step": {
-                  "response_cache_part_memo": 1,
-                  "served_entry": 0,
+                  "validate": 1,
+                  "phase_validate": 0,
+                  "walk": 0,
+                  "reread_arcs": 0,
+                  "phase_reread_arcs": 0,
+                  "detect_edits": 0,
+                  "phase_detect_edits": 0,
+                  "resolve_survivors": 0,
+                  "phase_resolve_survivors": 0,
+                  "shape": 1,
+                  "phase_build_shape": 0,
+                  "bind": 1,
+                  "phase_build_bindings": 0,
+                  "where_places": 0,
+                  "phase_where_places": 0,
+                  "materialise": 50,
+                  "phase_materialise": 0,
+                  "ground_related": 0,
+                  "ground_units": 0,
+                  "ground_facets": 0,
+                  "ground_convert": 0,
+                  "answer": 26,
+                  "ground_gates": 3,
+                  "phase_ground_build": 92,
+                  "finalize_preview": 0,
+                  "options": 3,
+                  "finalize_related": 0,
+                  "finalize_wholes": 1,
+                  "finalize_relaunch": 0,
+                  "phase_finalize": 4,
+                  "served_entry": 1,
                   "as_composite": 0,
                   "composite_plans": 7
                 }
@@ -5756,324 +5785,6 @@
                     "overlapping_reporters"
                   ]
                 }
-              ],
-              "dataset_options": [
-                {
-                  "dataset": {
-                    "ref": "provenance/OECDCreditorReportingSystem",
-                    "label": "OECD Creditor Reporting System (CRS)"
-                  },
-                  "measure_label": "net disbursements",
-                  "measure_differs": false,
-                  "years": [
-                    1990,
-                    1991,
-                    1992,
-                    1993,
-                    1994,
-                    1995,
-                    1996,
-                    1997,
-                    1998,
-                    1999,
-                    2000,
-                    2001,
-                    2002,
-                    2003,
-                    2004,
-                    2005,
-                    2006,
-                    2007,
-                    2008,
-                    2009,
-                    2010,
-                    2011,
-                    2012,
-                    2013,
-                    2014,
-                    2015,
-                    2016,
-                    2017,
-                    2018,
-                    2019,
-                    2020,
-                    2021,
-                    2022,
-                    2023,
-                    2024
-                  ],
-                  "input": {
-                    "kind": "dataset_resubmit",
-                    "entries": [
-                      {
-                        "entry_kind": "identity",
-                        "variable_text": "dataset",
-                        "identity": {
-                          "identity_version": "spec1",
-                          "shape": {
-                            "kind": "statvar_schema",
-                            "population_type": "FinancialFlow",
-                            "measured_property": "amount",
-                            "stat_type": "measuredValue",
-                            "measurement_qualifier": "Nominal"
-                          },
-                          "slots": [
-                            {
-                              "property": "crsCooperationModality",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsPurpose",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFinance",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFlow",
-                              "binding": {
-                                "state": "value",
-                                "ref": "CRSTypeOfFlow10"
-                              }
-                            },
-                            {
-                              "property": "financialFlowType",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Disbursement"
-                              }
-                            },
-                            {
-                              "property": "nettingBasis",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Net"
-                              }
-                            }
-                          ],
-                          "entities": {
-                            "origin": [
-                              "country/FRA"
-                            ],
-                            "destination": [
-                              "country/AFG",
-                              "country/AGO",
-                              "country/BDI",
-                              "country/BEN",
-                              "country/BFA",
-                              "country/BGD",
-                              "country/CAF",
-                              "country/COD",
-                              "country/COM",
-                              "country/DJI",
-                              "country/ERI",
-                              "country/ETH",
-                              "country/GIN",
-                              "country/GMB",
-                              "country/GNB",
-                              "country/HTI",
-                              "country/KHM",
-                              "country/KIR",
-                              "country/LAO",
-                              "country/LBR",
-                              "country/LSO",
-                              "country/MDG",
-                              "country/MLI",
-                              "country/MMR",
-                              "country/MOZ",
-                              "country/MRT",
-                              "country/MWI",
-                              "country/NER",
-                              "country/NPL",
-                              "country/RWA",
-                              "country/SDN",
-                              "country/SEN",
-                              "country/SLB",
-                              "country/SLE",
-                              "country/SOM",
-                              "country/SSD",
-                              "country/TCD",
-                              "country/TGO",
-                              "country/TLS",
-                              "country/TUV",
-                              "country/TZA",
-                              "country/UGA",
-                              "country/YEM",
-                              "country/ZMB"
-                            ]
-                          },
-                          "requested_window": {
-                            "kind": "all"
-                          }
-                        },
-                        "entity_groups": {
-                          "destination": {
-                            "label": "Least Developed Countries",
-                            "group_id": "groups/UN.LDC"
-                          }
-                        },
-                        "operations": [],
-                        "origin": {
-                          "identity": {
-                            "identity_version": "spec1",
-                            "shape": {
-                              "kind": "statvar_schema",
-                              "population_type": "FinancialFlow",
-                              "measured_property": "amount",
-                              "stat_type": "measuredValue",
-                              "measurement_qualifier": "Nominal"
-                            },
-                            "slots": [
-                              {
-                                "property": "dac2aAidType",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "DAC2aAidType206"
-                                }
-                              },
-                              {
-                                "property": "dacTypeOfFinance",
-                                "binding": {
-                                  "state": "unbound"
-                                }
-                              },
-                              {
-                                "property": "financialFlowType",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Disbursement"
-                                }
-                              },
-                              {
-                                "property": "nettingBasis",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Net"
-                                }
-                              }
-                            ],
-                            "entities": {
-                              "origin": [
-                                "country/FRA"
-                              ],
-                              "destination": [
-                                "country/AFG",
-                                "country/AGO",
-                                "country/BDI",
-                                "country/BEN",
-                                "country/BFA",
-                                "country/BGD",
-                                "country/CAF",
-                                "country/COD",
-                                "country/COM",
-                                "country/DJI",
-                                "country/ERI",
-                                "country/ETH",
-                                "country/GIN",
-                                "country/GMB",
-                                "country/GNB",
-                                "country/HTI",
-                                "country/KHM",
-                                "country/KIR",
-                                "country/LAO",
-                                "country/LBR",
-                                "country/LSO",
-                                "country/MDG",
-                                "country/MLI",
-                                "country/MMR",
-                                "country/MOZ",
-                                "country/MRT",
-                                "country/MWI",
-                                "country/NER",
-                                "country/NPL",
-                                "country/RWA",
-                                "country/SDN",
-                                "country/SEN",
-                                "country/SLB",
-                                "country/SLE",
-                                "country/SOM",
-                                "country/SSD",
-                                "country/TCD",
-                                "country/TGO",
-                                "country/TLS",
-                                "country/TUV",
-                                "country/TZA",
-                                "country/UGA",
-                                "country/YEM",
-                                "country/ZMB"
-                              ]
-                            },
-                            "requested_window": {
-                              "kind": "all"
-                            },
-                            "facets": {
-                              "provenance": {
-                                "state": "value",
-                                "ref": "provenance/ONEDAC2aBilateral"
-                              }
-                            }
-                          },
-                          "entity_groups": {
-                            "destination": {
-                              "label": "Least Developed Countries",
-                              "group_id": "groups/UN.LDC"
-                            }
-                          },
-                          "assumptions": [],
-                          "asked": {
-                            "measure": [
-                              {
-                                "axis": "populationType",
-                                "value": "FinancialFlow",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measuredProperty",
-                                "value": "amount",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measurementQualifier",
-                                "value": "Nominal",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "financialFlowType",
-                                "value": "Disbursement",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "nettingBasis",
-                                "value": "Net",
-                                "kind": "named"
-                              }
-                            ],
-                            "window": "all",
-                            "excluded_datasets": [],
-                            "exclusions": [],
-                            "warnings": []
-                          },
-                          "publishers": [
-                            {
-                              "ref": "provenance/OECDDAC2A",
-                              "label": "OECD DAC2A"
-                            }
-                          ],
-                          "offers": [
-                            "spec_5bd422ea031fa3203a107cbaf4eb72bf"
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
               ]
             }
           ],
@@ -6358,7 +6069,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A6a80576ffe7ac1009b8536c324a42fc8ab4a1be448036841821107fedae3c852?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "327230762d634210b4f97a57c7c1bd44"
+          "x-dfo-trace-id": "9cb9b92e4f6d4723934a868ef99c0d4b"
         }
       }
     },
