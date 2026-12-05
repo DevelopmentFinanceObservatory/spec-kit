@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "46e53e5de7e02004752f3630b42326e715e9668c",
-    "recorded_at": "2026-12-04T13:31:00Z"
+    "dfo_commit": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+    "recorded_at": "2026-12-05T08:36:11Z"
   },
   "call": [
     {
@@ -522,7 +522,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "a3de0c5637074ad5800643459c22ee01"
+          "x-dfo-trace-id": "ae4d3e768145470498fd2a48ebdba5b9"
         },
         "json": {
           "schema_version": 1,
@@ -845,7 +845,7 @@
             "frame_grammar_version": "1.2.0",
             "origin_catalogue_build_id": "20261112T214518Z-14095471",
             "served_from": "head",
-            "confirmed_at": "2026-12-04T13:20:12.067714+00:00"
+            "confirmed_at": "2026-12-05T08:36:07.821049+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -1321,7 +1321,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "23ce741993db4308a9b3a9852946bd6c"
+          "x-dfo-trace-id": "470cc7ad3b2843a1bb612c126699e10e"
         },
         "json": {
           "schema_version": 1,
@@ -1330,14 +1330,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "46e53e5de7e02004752f3630b42326e715e9668c",
-            "trace_id": "23ce741993db4308a9b3a9852946bd6c",
+            "engine_build": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+            "trace_id": "470cc7ad3b2843a1bb612c126699e10e",
             "warnings": [],
             "timing_ms": {
-              "total": 19,
+              "total": 9,
               "by_step": {
                 "coverage": 0,
-                "sources": 49
+                "sources": 30
               }
             },
             "timed_out": false
@@ -1368,12 +1368,12 @@
                 }
               ],
               "timing_ms": {
-                "total": 12,
+                "total": 6,
                 "by_step": {
                   "response_cache_part_memo": 0,
                   "served_entry": 1,
                   "as_composite": 0,
-                  "composite_plans": 11
+                  "composite_plans": 5
                 }
               },
               "entity_refs": [],
@@ -4666,197 +4666,6 @@
                     "overlapping_reporters"
                   ]
                 }
-              ],
-              "dataset_options": [
-                {
-                  "dataset": {
-                    "ref": "provenance/OECDCreditorReportingSystem",
-                    "label": "OECD Creditor Reporting System (CRS)"
-                  },
-                  "measure_label": "net disbursements",
-                  "measure_differs": false,
-                  "years": [
-                    2022
-                  ],
-                  "input": {
-                    "kind": "dataset_resubmit",
-                    "entries": [
-                      {
-                        "entry_kind": "identity",
-                        "variable_text": "dataset",
-                        "identity": {
-                          "identity_version": "spec1",
-                          "shape": {
-                            "kind": "statvar_schema",
-                            "population_type": "FinancialFlow",
-                            "measured_property": "amount",
-                            "stat_type": "measuredValue",
-                            "measurement_qualifier": "Nominal"
-                          },
-                          "slots": [
-                            {
-                              "property": "crsCooperationModality",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsPurpose",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFinance",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFlow",
-                              "binding": {
-                                "state": "value",
-                                "ref": "CRSTypeOfFlow10"
-                              }
-                            },
-                            {
-                              "property": "financialFlowType",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Disbursement"
-                              }
-                            },
-                            {
-                              "property": "nettingBasis",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Net"
-                              }
-                            }
-                          ],
-                          "entities": {
-                            "destination": [
-                              "country/KEN"
-                            ]
-                          },
-                          "requested_window": {
-                            "kind": "range",
-                            "start_year": 2022,
-                            "end_year": 2022
-                          }
-                        },
-                        "operations": [],
-                        "origin": {
-                          "identity": {
-                            "identity_version": "spec1",
-                            "shape": {
-                              "kind": "statvar_schema",
-                              "population_type": "FinancialFlow",
-                              "measured_property": "amount",
-                              "stat_type": "measuredValue",
-                              "measurement_qualifier": "Nominal"
-                            },
-                            "slots": [
-                              {
-                                "property": "dac2aAidType",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "DAC2aAidType206"
-                                }
-                              },
-                              {
-                                "property": "dacTypeOfFinance",
-                                "binding": {
-                                  "state": "unbound"
-                                }
-                              },
-                              {
-                                "property": "financialFlowType",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Disbursement"
-                                }
-                              },
-                              {
-                                "property": "nettingBasis",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Net"
-                                }
-                              }
-                            ],
-                            "entities": {
-                              "destination": [
-                                "country/KEN"
-                              ]
-                            },
-                            "requested_window": {
-                              "kind": "range",
-                              "start_year": 2022,
-                              "end_year": 2022
-                            },
-                            "facets": {
-                              "provenance": {
-                                "state": "value",
-                                "ref": "provenance/ONEDAC2aBilateral"
-                              }
-                            }
-                          },
-                          "assumptions": [
-                            {
-                              "kind": "open_role",
-                              "binding_ref": "origin:",
-                              "text": "every provider",
-                              "refs": []
-                            }
-                          ],
-                          "asked": {
-                            "measure": [
-                              {
-                                "axis": "populationType",
-                                "value": "FinancialFlow",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measuredProperty",
-                                "value": "amount",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measurementQualifier",
-                                "value": "Nominal",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "financialFlowType",
-                                "value": "Disbursement",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "nettingBasis",
-                                "value": "Net",
-                                "kind": "named"
-                              }
-                            ],
-                            "window": "named",
-                            "excluded_datasets": [],
-                            "exclusions": [],
-                            "warnings": []
-                          },
-                          "publishers": [
-                            {
-                              "ref": "provenance/OECDDAC2A",
-                              "label": "OECD DAC2A"
-                            }
-                          ],
-                          "offers": [
-                            "spec_4d055a2c0022b49448ed04fcfecad003"
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
               ]
             }
           ],
@@ -5104,7 +4913,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3A5986b2c330f0eb790480bfb98aa165e5eee837dc77622fd129c95d90fd894455?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "e158044e69274897b6d5318722c637e2"
+          "x-dfo-trace-id": "451d3de59f9e46ab93c899dcdd012873"
         }
       }
     },
