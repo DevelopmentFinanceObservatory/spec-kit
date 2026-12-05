@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate every vector under `vectors/units/` against
 `schemas/vectors/unit-vector.schema.json`.

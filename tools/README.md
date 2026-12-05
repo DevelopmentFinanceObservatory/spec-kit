@@ -74,4 +74,4 @@ uv run tools/capture_client_contract.py record --cloud-run-token
 uv run tools/validate_unit_vectors.py
 ```
 
-The `registry` job in `.github/workflows/ci.yml` runs all of them and `pytest tools/tests`. It runs on every pull request into `dev` or `main` and on every push to either branch. A draft pull request runs no jobs until it is marked ready for review.
+The `registry` job in `.github/workflows/ci.yml` runs all of them, and the `tools-tests` job runs `pytest tools/tests` in parallel shards. Both run on every pull request into `dev` or `main` and on every push to either branch. A draft pull request runs no jobs until it is marked ready for review.

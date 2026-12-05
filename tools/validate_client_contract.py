@@ -4,6 +4,8 @@
 #     "jsonschema>=4.23",
 #     "pyarrow>=15",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate the client contract under
 `python/client-contract/src/dfo_client_contract/`.

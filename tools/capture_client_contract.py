@@ -4,6 +4,8 @@
 #     "jsonschema>=4.23",
 #     "pyarrow>=15",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Capture the client contract's served document and record its scenarios.
 

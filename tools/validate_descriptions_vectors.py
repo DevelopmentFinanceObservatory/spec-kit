@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate the step and description schemas, the operation list, and every
 vector under `python/descriptions/src/dfo_descriptions/vectors/`.
