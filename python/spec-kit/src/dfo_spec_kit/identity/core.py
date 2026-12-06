@@ -85,7 +85,6 @@ _TOP_LEVEL_KEYS = frozenset(
         "slots",
         "entities",
         "open_roles",
-        "role_classes",
         "facets",
         "requested_window",
     }
@@ -110,9 +109,8 @@ _CURRENCY_ROLE_KEYS = frozenset({"role"})
 # by the spec's shape, but that check is a consumer's concern against the
 # shape, not this module's.
 _CURRENCY_ROLES = frozenset({"observationAbout", "origin", "destination"})
-# The two flow roles `open_roles` and `role_classes` may name, whose members a
-# source can publish beside a total. The set is closed, and the `entities` keys
-# are open.
+# The two flow roles `open_roles` may name, whose members a source can publish
+# beside a total. The set is closed, and the `entities` keys are open.
 _OPEN_ROLES = frozenset({"origin", "destination"})
 # `include` opts a window in to row classes a read otherwise holds back.
 _WINDOW_INCLUDE_MEMBERS = frozenset({"partial", "projected"})
@@ -686,55 +684,6 @@ def _build_open_roles(open_roles: object, entities: dict[str, list[str]]) -> lis
     return sorted(set(open_roles))
 
 
-def _build_role_classes(
-    role_classes: object, open_roles: list[str], entities: dict[str, list[str]]
-) -> dict[str, list[str]]:
-    """Build `role_classes`: for each flow role, the party classes its side is
-    restricted to, sorted and de-duplicated. The role must be open or bound in
-    `entities`; a role in neither asks for the total, which has no side to
-    restrict, so it refuses, ahead of any check on its class list. The kit
-    leaves the class vocabulary open: a class is a bare token under the dcid
-    grammar, and the consumer checks it.
-
-    Roles are checked in sorted order, so when two roles are each refusable the
-    category does not depend on the order the input wrote them in."""
-    role_classes = _require_object(role_classes, "role_classes")
-    result: dict[str, list[str]] = {}
-    for role, classes in sorted(role_classes.items()):
-        if role not in _OPEN_ROLES:
-            raise IdentityError(
-                "schema_violation",
-                f"role_classes key must be one of {sorted(_OPEN_ROLES)!r}: {role!r}",
-            )
-        if role not in open_roles and role not in entities:
-            raise IdentityError(
-                "schema_violation",
-                f"role_classes names role {role!r}, which is neither open nor "
-                "bound in entities",
-            )
-        classes = _require_type(classes, list, f"role_classes[{role!r}]")
-        # Counted on the raw array as written, before de-duplication, as
-        # entity role arrays are.
-        if len(classes) > _MAX_VALUES_PER_ROLE:
-            raise IdentityError(
-                "input_limit_exceeded",
-                f"role_classes[{role!r}] has {len(classes)} members, exceeding "
-                f"the maximum of {_MAX_VALUES_PER_ROLE}",
-            )
-        if not classes:
-            raise IdentityError(
-                "empty_collection", f"role_classes[{role!r}] has zero members"
-            )
-        checked = []
-        for party_class in classes:
-            _require_type(party_class, str, f"role_classes[{role!r}] member")
-            checked.append(
-                _check_dcid_grammar(party_class, f"role_classes[{role!r}] member")
-            )
-        result[role] = sorted(set(checked))
-    return result
-
-
 def _build_currency(currency: object) -> str | dict:
     """Build the unit request's `currency` member: either an upper-case
     ISO 4217 string (unchanged), or a role object naming one of the spec's
@@ -1173,7 +1122,6 @@ def _build(value: object) -> dict:
         "requested_window": _build_requested_window(raw_window),
     }
 
-    open_roles: list[str] = []
     if "open_roles" in value:
         open_roles = _build_open_roles(value["open_roles"], entities)
         if open_roles and shape["kind"] == "stat_var":
@@ -1187,21 +1135,6 @@ def _build(value: object) -> dict:
         # produce identical bytes, so no document without open roles moves.
         if open_roles:
             projection["open_roles"] = open_roles
-
-    if "role_classes" in value:
-        role_classes = _build_role_classes(value["role_classes"], open_roles, entities)
-        if role_classes and shape["kind"] == "stat_var":
-            # A pinned StatVar can already fix the party class (an
-            # official-flows variable), so a class restriction would give one
-            # request two spellings, as an open role would.
-            raise IdentityError(
-                "schema_violation",
-                "a pinned shape (kind='stat_var') cannot carry role_classes",
-            )
-        # Sparse rule, as for facets: an empty object and an omitted member
-        # produce identical bytes, so no document without the key moves.
-        if role_classes:
-            projection["role_classes"] = role_classes
 
     if "facets" in value:
         facets = _build_facets(value["facets"])
@@ -1224,9 +1157,8 @@ def build_projection(value: object) -> dict:
     """Validate `value`, then normalise and return the identity projection
     (pre-serialisation): NFC-normalised strings, slots sorted by property
     with every property bound at most once, sorted and de-duplicated
-    entity/facet-set, `open_roles` and `role_classes` arrays, singleton sets
-    collapsed, and an empty `facets`, `open_roles` or `role_classes` member
-    omitted."""
+    entity/facet-set and `open_roles` arrays, singleton sets collapsed, and an
+    empty `facets` or `open_roles` member omitted."""
     return _build(value)
 
 

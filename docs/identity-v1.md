@@ -1,8 +1,8 @@
 # Identity (v1)
 
-This document specifies what a spec1 identity's slot bindings, facet bindings, open roles and role classes denote: which code, or set of codes, a client asking for a given binding is asking for. `python/spec-kit/src/dfo_spec_kit/identity/core.py` implements spec1 end to end — strict parsing, schema validation, normalisation, projection, canonicalisation, minting — and its own module docstring already states that the vector suite wins over its prose where the two disagree. Neither that module nor the vector suite decides what a binding denotes; this document does.
+This document specifies what a spec1 identity's slot bindings, facet bindings and open roles denote: which code, or set of codes, a client asking for a given binding is asking for. `python/spec-kit/src/dfo_spec_kit/identity/core.py` implements spec1 end to end — strict parsing, schema validation, normalisation, projection, canonicalisation, minting — and its own module docstring already states that the vector suite wins over its prose where the two disagree. Neither that module nor the vector suite decides what a binding denotes; this document does.
 
-**Document version:** `1.4.0` (see "Document versioning" below). This number is never hashed into any byte sequence spec1 describes.
+**Document version:** `2.0.0` (see "Document versioning" below). This number is never hashed into any byte sequence spec1 describes.
 
 ## Precedence
 
@@ -49,21 +49,11 @@ A `value` binding carries exactly one of `ref`, `request` and `national_currency
 
 The optional top-level `open_roles` member lists flow roles, drawn from the closed set `origin` and `destination`. An open role denotes every member of that role with data: each origin, say each creditor, as its own series. A role absent from both `entities` and `open_roles` denotes the total, where the source publishes one across that role's members. The two are different asks and mint different ids. `open-roles-open-origin` and `open-roles-absent-origin-diverges` differ by `open_roles: ["origin"]` alone.
 
+The members of a role are the parties the measure counts. A consumer may declare that a measure counts only parties of some classes: official development assistance counts official donors, so an open origin on an official-finance measure denotes every official donor with data, and a private foundation that reports to the same table is not a member of that role. The declaration belongs to the consumer, leaves the identity bytes and `spec_id` unchanged, and must be stated in the answer that reads it. A party the identity names in `entities` is read whatever its class.
+
 The identity core sorts and de-duplicates the list. It refuses a role that `entities` also binds, since a role cannot ask for named members and for every member at once, and it refuses a non-empty `open_roles` on a pinned `stat_var` shape, whose StatVar already fixes which roles it carries (an empty list is dropped there as everywhere). Both refusals are `schema_violation`. The overlap check compares literal keys, so a consumer whose `entities` keys use other spellings of the same axis checks overlap by axis itself.
 
 An empty `open_roles` list and an absent member both leave the member out of the projection, the sparse rule `facets` follows, so `open-roles-empty-list-converges` mints the id of the document without it.
-
-## Role classes
-
-The optional top-level `role_classes` member maps a flow role, `origin` or `destination`, to a list of party classes, for example `{"origin": ["official"]}`. It restricts that role's side to parties of the listed classes: an open origin restricted to `official` denotes every official donor with data, each as its own series, and leaves private donors out. On a role bound in `entities` it restricts the named parties the same way, so a consumer that closes an open role to named parties can keep the restriction. The two asks differ from the unrestricted side and mint different ids: `role-classes-open-origin` differs from `open-roles-open-origin` by the key alone.
-
-On a named side the id changes even where the rows do not. When every named party already belongs to a listed class, `{"origin": ["country/FRA"]}` with and without `role_classes: {"origin": ["official"]}` denote the same rows under two ids, and a restriction that matches none of the named parties denotes no rows. `spec_id` names the request as asked, so a cache or resubmit key built on it treats the two as different requests. A consumer that wants one key for the two closes the open role and keeps or drops the restriction by one fixed rule.
-
-The identity core leaves the class vocabulary open. A class is a bare token under the slot-ref dcid grammar, and the consumer that serves the side checks it against the classes it knows, as it checks provenance refs. The projection sorts and de-duplicates each role's list, so `role-classes-unsorted-duplicated-converges` mints the id of `role-classes-sorted`.
-
-The identity core refuses a key outside `origin` and `destination` and a role that is neither open nor bound in `entities`, since such a role asks for the total and has no side to restrict. Both are `schema_violation`, as are a value that is not an object, a class list that is not an array, and a class that fails the dcid grammar. An empty class list on an open or bound role is `empty_collection`, and more than 1,024 raw classes for one role is `input_limit_exceeded`. The role checks run before any check on the role's class list, so an empty list on a role neither open nor bound is `schema_violation` (`role-classes-total-role-empty-list-rejected`). Roles are checked in sorted order, so when two roles are each refusable the first in code point order decides the category, whatever order the input writes them in (`role-classes-two-bad-roles-sorted-order` and `role-classes-two-bad-roles-reversed-order`). A non-empty `role_classes` on a pinned `stat_var` shape is `schema_violation`, as `open_roles` is there: the StatVar can already fix the party class, an official-flows variable say, so the restriction would give one request two spellings. Like the open-roles overlap check, the role check compares literal keys.
-
-An empty `role_classes` object and an absent member both leave the member out of the projection, so `role-classes-empty-object-converges` mints the id of `open-roles-open-origin`.
 
 ## Documents minted before this revision
 
@@ -75,8 +65,6 @@ Nor does the national-currency binding. The identity core refused `national_curr
 
 Nor does `open_roles`. The identity core refused the member as `unknown_member` before it, and an empty or absent `open_roles` leaves the projection unchanged, so every stored document keeps its id.
 
-Nor does `role_classes`, for the same two reasons: the identity core refused the member as `unknown_member` before it, and an empty or absent object leaves the projection unchanged.
-
 The `value` rule records what a producer already meant by a `value` binding, rather than changing what one denotes. A producer that mints an identity from a slot's value only after a retrieval step has already widened that value through the code system's hierarchy, a door that reads a posted `value` binding back through that same descendant walk before any other processing, and a prompt that offers a covering root on the premise that a bound value on a hierarchical system widens to everything beneath it, are all already reading `value` this way. This document states the rule those producers already applied; it asks nothing new of the point where a `value` binding is minted.
 
 The reading this supersedes — `value` on a hierarchical code denoting the bound code alone — existed at one consumer, on the export side only, and is the divergence this document closes.
@@ -85,7 +73,7 @@ Where a consumer's materialised output changes membership as a result of reading
 
 ## Scope
 
-This document states binding-state denotation, the slot-ref dcid grammar, the null facet ref, the national-currency binding, open roles and role classes; it decides nothing else about spec1. Projection, JCS canonicalisation, the structural and schema limits, and every other refusal category remain specified by `core.py`'s own implementation and by the vector suite, exactly as `schemas/vectors/README.md` and `core.py`'s module docstring already state, until a future revision of this document extends its scope to cover them.
+This document states binding-state denotation, the slot-ref dcid grammar, the null facet ref, the national-currency binding and open roles; it decides nothing else about spec1. Projection, JCS canonicalisation, the structural and schema limits, and every other refusal category remain specified by `core.py`'s own implementation and by the vector suite, exactly as `schemas/vectors/README.md` and `core.py`'s module docstring already state, until a future revision of this document extends its scope to cover them.
 
 Two related gaps are named, not fixed, here. Entity dcids (`entities`'s role values) carry the same bare-dcid convention as slot refs but are not yet run through `_check_dcid_grammar`; closing that gap is out of scope for this revision. And a code system's own declared hierarchy — the parent/child relation `value` and `set` read through — is graph data this document does not carry and cannot pin with a fixture; a reader resolving that hierarchy is a graph-dependent concern the vector suite already excludes for the same reason it excludes alias resolution and role validity (`schemas/vectors/README.md`, "Scope").
 
@@ -94,7 +82,7 @@ Two related gaps are named, not fixed, here. Entity dcids (`entities`'s role val
 This document's own version number follows semantic versioning with this meaning pinned to each component:
 
 - **Major** — a change to what an existing binding state denotes, or the removal of a binding state. Changing what `value` on a hierarchical code denotes (as this `1.0.0` did, relative to the silence that preceded it) is exactly this kind of change.
-- **Minor** — an additive change: a new binding state, or a new fact this document states about an existing one, that does not alter any already-shipped state's denotation. Adding `exact` alongside `value`, `set`, and `unbound` is this kind of change. So is an additive top-level identity member left out of the projection when empty, as `open_roles` and `role_classes` are. No existing document carries it, so no existing id moves.
+- **Minor** — an additive change: a new binding state, or a new fact this document states about an existing one, that does not alter any already-shipped state's denotation. Adding `exact` alongside `value`, `set`, and `unbound` is this kind of change. So is an additive top-level identity member left out of the projection when empty, as `open_roles` is. No existing document carries it, so no existing id moves.
 - **Patch** — a document-only revision: a clarified sentence, a corrected example, a typo fix. Never changes what any binding state denotes.
 
 This version number is never hashed into any spec1 byte sequence. It travels alongside `core.py` and the vector suite purely as a caller-facing label of which revision of this document described the denotation rule a given identity's readers applied.
