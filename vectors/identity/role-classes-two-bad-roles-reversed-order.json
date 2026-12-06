@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "name": "role-classes-two-bad-roles-reversed-order",
+  "description": "The same two refusable roles written origin first still refuse as empty_collection, so the category does not depend on member order.",
+  "identity_version": "spec1",
+  "classification": "negative",
+  "coverage": [
+    "role-classes.role-check-order"
+  ],
+  "notes": "Two refusable roles: destination is bound and has an empty class list, origin is open and its classes are not an array. Roles are checked in sorted order, so destination refuses first whatever order the input writes them in.",
+  "input": {
+    "identity_version": "spec1",
+    "shape": {
+      "kind": "statvar_schema",
+      "measured_property": "developmentFinanceFlow"
+    },
+    "slots": [
+      {
+        "property": "DevelopmentFinancePurpose",
+        "binding": {
+          "state": "value",
+          "ref": "Malaria"
+        }
+      }
+    ],
+    "entities": {
+      "destination": [
+        "country/TGO"
+      ]
+    },
+    "open_roles": [
+      "origin"
+    ],
+    "requested_window": {
+      "kind": "all"
+    },
+    "role_classes": {
+      "origin": "official",
+      "destination": []
+    }
+  },
+  "failure_category": "empty_collection"
+}

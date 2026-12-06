@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "name": "role-classes-total-role-rejected",
+  "description": "Classes on a role neither open nor bound in entities are refused: that role asks for the total, which has no side to restrict.",
+  "identity_version": "spec1",
+  "classification": "negative",
+  "coverage": [
+    "role-classes.total-role-rejected"
+  ],
+  "input": {
+    "identity_version": "spec1",
+    "shape": {
+      "kind": "statvar_schema",
+      "measured_property": "developmentFinanceFlow"
+    },
+    "slots": [
+      {
+        "property": "DevelopmentFinancePurpose",
+        "binding": {
+          "state": "value",
+          "ref": "Malaria"
+        }
+      }
+    ],
+    "entities": {},
+    "open_roles": [
+      "origin"
+    ],
+    "requested_window": {
+      "kind": "all"
+    },
+    "role_classes": {
+      "destination": [
+        "official"
+      ]
+    }
+  },
+  "failure_category": "schema_violation"
+}

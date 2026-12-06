@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "name": "role-classes-empty-class-rejected",
+  "description": "An empty-string class is refused under the dcid grammar.",
+  "identity_version": "spec1",
+  "classification": "negative",
+  "coverage": [
+    "role-classes.empty-class-rejected"
+  ],
+  "input": {
+    "identity_version": "spec1",
+    "shape": {
+      "kind": "statvar_schema",
+      "measured_property": "developmentFinanceFlow"
+    },
+    "slots": [
+      {
+        "property": "DevelopmentFinancePurpose",
+        "binding": {
+          "state": "value",
+          "ref": "Malaria"
+        }
+      }
+    ],
+    "entities": {
+      "destination": [
+        "country/TGO"
+      ]
+    },
+    "open_roles": [
+      "origin"
+    ],
+    "requested_window": {
+      "kind": "all"
+    },
+    "role_classes": {
+      "origin": [
+        ""
+      ]
+    }
+  },
+  "failure_category": "schema_violation"
+}
