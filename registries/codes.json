@@ -4392,6 +4392,47 @@
       "lifecycle": "active"
     },
     {
+      "code": "official_donors_read",
+      "classification": "warning",
+      "definition": "The frame reads an open or totalled donor side of an official-finance measure, such as ODA, as its official donors. Private donors that report to the same table are left out unless named.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.mint",
+          "operations": [
+            "POST /api/datasets"
+          ],
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.definition",
+          "operations": [
+            "GET /api/datasets/{id}"
+          ],
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.options",
+          "operations": [
+            "GET /api/datasets/{id}/options",
+            "POST /api/datasets/{id}/options"
+          ],
+          "channel": "manifest_warning"
+        },
+        {
+          "endpoint": "datasets.snapshot",
+          "operations": [
+            "GET /api/datasets/derived/{id}/{content_version}",
+            "GET /api/datasets/{id}/{content_version}"
+          ],
+          "channel": "manifest_warning"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "only_alternate_has_data",
       "classification": "refusal",
       "definition": "The interpretation's own elected shape has no data at the resolved place, and only a non-elected alternate shape does, so the alternate is surfaced as a flagged match instead of a confident answer.",
