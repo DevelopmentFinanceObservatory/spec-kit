@@ -333,7 +333,7 @@
       "$ref": "steps.schema.json#/$defs/text"
     },
     "lead": {
-      "description": "One plain sentence stating the drawn frame's latest reported figure: the measure, the series, the value in words and the period. `null`, like an absent member, when the frame has no reported value, and for a note. A card drawn from a computed version names its figure by what its steps say its values are, and its lead is `null`, with `lead` in `gaps`, when its steps name none. Composed for each rendered frame, so a live card's lead follows its frame.",
+      "description": "One plain sentence stating the drawn frame's latest reported figure: the measure, the series, the value in words and the period. `null`, like an absent member, when the frame has no reported value, and for a note. A card drawn from a computed version has a lead only when its steps keep stored values, and then names the one variable its series hold, else the retrieved version's measure; otherwise its lead is `null`, with `lead` in `gaps`. Where the steps cut rows, the lead states no count of series reporting the latest period, and several series reporting it give no lead. Composed for each rendered frame, so a live card's lead follows its frame.",
       "anyOf": [
         {
           "type": "string",
