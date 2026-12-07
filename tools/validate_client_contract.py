@@ -1575,15 +1575,7 @@ def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any
     a candidates entry's, echoes its reading's assumptions as `reading_echo`
     gives them."""
     if choice is not None and choice.candidate is not None:
-        candidate = choice.candidate
-        ready = read_object(read_object(part, "reading_entries"), candidate["spec_id"])
-        if ready is not None:
-            return deepcopy(ready)
-        return _echo(
-            part,
-            entry_kind="identity",
-            **_identity(candidate, reading_echo(part, candidate)),
-        )
+        return _candidate_entry(part, choice.candidate)
     if choice is not None and choice.option is not None:
         return {"entry_kind": "parsed", "part": _option_part(choice.option)}
     if (served := read_object(part, "entry")) is not None:
@@ -1607,6 +1599,20 @@ def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any
                 ],
             )
     return _restated_entry(part)
+
+
+def _candidate_entry(part: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
+    """The entry a pick of `candidate` posts for `part`: the part's
+    `reading_entries` object under its spec_id unchanged, or else its built
+    identity."""
+    ready = read_object(read_object(part, "reading_entries"), candidate["spec_id"])
+    if ready is not None:
+        return deepcopy(ready)
+    return _echo(
+        part,
+        entry_kind="identity",
+        **_identity(candidate, reading_echo(part, candidate)),
+    )
 
 
 def source_request(answer: Answer, part: int, source: int | str) -> dict[str, Any]:
@@ -1751,20 +1757,35 @@ def _part_reading(part: Any) -> tuple[Any, ...] | None:
 
 
 def _differs(before: Any, after: Any) -> bool:
-    """Whether two parts read differently: their readings, or the `asked` of
-    a ready entry under a spec_id both serve. A part with no reading
-    differs."""
+    """Whether two parts read differently: their readings, the `asked` of a
+    ready entry under a spec_id both serve, or the `asked` of a ready entry
+    under a spec_id only `before` serves, against the `asked` of the entry a
+    pick of that candidate posts for `after` (`_candidate_entry`), which
+    differs when `after` offers no such candidate or cannot build the entry.
+    A part with no reading differs."""
     reading = _part_reading(before)
     if reading is None or reading != _part_reading(after):
         return True
     asks, kept = _reading_asks(before), _reading_asks(after)
+    offered = {
+        item["spec_id"]: item
+        for item in (read_object(after, "candidates") or {}).get("specs", [])
+    }
     try:
-        return any(
+        if any(
             jcs_text(asks[spec_id]) != jcs_text(kept[spec_id])
             for spec_id in asks.keys() & kept.keys()
-        )
-    except ValueError:
+        ):
+            return True
+        for spec_id in asks.keys() - kept.keys():
+            if spec_id not in offered:
+                return True
+            posted = _candidate_entry(after, offered[spec_id]).get("asked")
+            if jcs_text(asks[spec_id]) != jcs_text(posted):
+                return True
+    except (ValueError, ClientError, LookupError, TypeError):
         return True
+    return False
 
 
 def changed_parts(
@@ -1775,7 +1796,10 @@ def changed_parts(
     candidates' spec_ids in order, `ordering` and `truncated`), option keys,
     ready entries' `asked` or series code (`carried_codes`) differs from the
     earlier answer's part at that index, that only one of the two answers
-    holds, or that has no reading (see `_part_reading`)."""
+    holds, or that has no reading (see `_part_reading`). A ready entry the
+    earlier part serves and the later one does not differs unless a pick of
+    its candidate in the later answer posts the same `asked` without it
+    (see `_differs`)."""
     held = series_codes(before)
     codes = carried_codes(before, after, part, followed=followed)
     return [
