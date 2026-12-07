@@ -9,12 +9,13 @@
     "format_version",
     "currency_prefixes",
     "currency_codes",
+    "currency_nouns",
     "units"
   ],
   "properties": {
     "format_version": {
-      "description": "The registry format's own version, pinned to the version this schema validates.",
-      "const": 1
+      "description": "The registry format's own version, pinned to the version this schema validates. Version 2 added the required currency_nouns; a version 1 file has none and validates only against the version 1 schema.",
+      "const": 2
     },
     "currency_prefixes": {
       "description": "Prefixes that, followed by a currency code, make a ref money with prices unstated. After the empty prefix the code must be one of currency_codes.",
@@ -32,6 +33,31 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Z]{3}$"
+      }
+    },
+    "currency_nouns": {
+      "description": "The English nouns a currency code reads as, keyed by code and sorted by code. Each key is one of currency_codes. plural names an amount (\"Kenyan shillings\", \"euros\", \"US dollars\"), singular one unit of it (\"Kenyan shilling\"). A code without an entry has no authored noun; a reader falls back to the graph's label for the unit, then to the code.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plural",
+          "singular"
+        ],
+        "properties": {
+          "plural": {
+            "type": "string",
+            "minLength": 1
+          },
+          "singular": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       }
     },
     "units": {

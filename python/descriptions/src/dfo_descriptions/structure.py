@@ -3,8 +3,10 @@ JSON Schemas."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
+from importlib import resources
 from itertools import pairwise
 from typing import Any
 
@@ -19,6 +21,18 @@ MAX_STEPS_BYTES = 65_536
 # The most characters a description's `cite.text` may hold, the bound the
 # description schema sets on `$defs.cite.properties.text`.
 MAX_CITE_TEXT_LENGTH = 2048
+
+# The flow party roles, the roles of `registries/flow-role-axes.json`, read
+# from the package's byte-identical mirror (`tools/validate_flow_role_axes.py`
+# checks it). An open dimension states `party_kinds` only on one of them.
+FLOW_ROLES = frozenset(
+    entry["role"]
+    for entry in json.loads(
+        resources.files("dfo_descriptions")
+        .joinpath("registry", "flow-role-axes.json")
+        .read_text(encoding="utf-8")
+    )["entries"]
+)
 
 # The operations whose step must record `sides`. The schema defines the member
 # for any two-sided operation, and only these require it.
@@ -91,6 +105,14 @@ class StepsErrorReason(StrEnum):
     REPORTERS_COMBINED_NOT_LAST = "reporters_combined_not_last"
     """A step other than the last states `reporters_combined`. The member
     belongs to the step whose result is the frame."""
+
+    PARTY_KINDS_COUNT_MISMATCH = "party_kinds_count_mismatch"
+    """An open dimension's `party_kinds` counts sum to a number other than its
+    `count`."""
+
+    PARTY_KINDS_NOT_FLOW_ROLE = "party_kinds_not_flow_role"
+    """An open dimension states `party_kinds` on a property the flow
+    role-axis registry (`registries/flow-role-axes.json`) does not list."""
 
 
 class StepsError(ValueError):
@@ -181,7 +203,9 @@ def check_description(description: Mapping[str, Any]) -> None:
     value, must be strictly ascending by provenance and then code, which
     sorts it and holds each pair once. A `reporters_combined` caveat may not
     sit beside a `reporters_summed` one or repeat, and the steps meet the
-    reporter rules of `check_steps`.
+    reporter rules of `check_steps`. An open dimension's `party_kinds` sits
+    on a flow role the flow role-axis registry lists (`FLOW_ROLES`), and
+    its counts sum to the dimension's `count`.
 
     Args:
         description: A description that already validates against
@@ -216,6 +240,7 @@ def check_description(description: Mapping[str, Any]) -> None:
     _check_reporter_caveats(description["caveats"])
     _check_drawn_values(description)
     _check_source_codes(description)
+    _check_party_kinds(description)
 
 
 def _check_count(steps: Sequence[Mapping[str, Any]]) -> None:
@@ -365,3 +390,29 @@ def _check_source_codes(description: Mapping[str, Any]) -> None:
                     step=None,
                     detail=f"{where} lists {later} after {earlier}",
                 )
+
+
+def _check_party_kinds(description: Mapping[str, Any]) -> None:
+    """Each open dimension's `party_kinds` is on a flow role and sums to its
+    `count`."""
+    for position, dimension in enumerate(description["about"].get("varies", [])):
+        kinds = dimension.get("party_kinds")
+        if kinds is None:
+            continue
+        role = dimension["property"]["ref"]
+        if role not in FLOW_ROLES:
+            raise StepsError(
+                reason=StepsErrorReason.PARTY_KINDS_NOT_FLOW_ROLE,
+                step=None,
+                detail=f"open dimension {position} counts party kinds on {role!r}",
+            )
+        counted = kinds["party"] + kinds["total"] + kinds["residual"]
+        if counted != dimension["count"]:
+            raise StepsError(
+                reason=StepsErrorReason.PARTY_KINDS_COUNT_MISMATCH,
+                step=None,
+                detail=(
+                    f"open dimension {position} counts {counted} values by party "
+                    f"kind for a count of {dimension['count']}"
+                ),
+            )

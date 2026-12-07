@@ -51,9 +51,10 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods"
           ],
-          "text": "Periods one side reports and the other does not, so their total is unknown."
+          "text": "Periods one side reports and the other does not, so their total is unknown, or, where the sides pair their members, members that share no period with their partner."
         },
         {
           "reason": "unit_unbound",
@@ -168,10 +169,11 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods",
             "entity_periods"
           ],
-          "text": "Periods, or values, one side reports and the other does not."
+          "text": "Members that share no period with their partner, or periods, or values, one side reports and the other does not."
         },
         {
           "reason": "unit_unbound",
@@ -263,6 +265,13 @@
             "pooled_entities"
           ],
           "text": "Flow parties of a pooled role that total other parties of it, left out so nothing counts twice; one entry per pooled role, counting its distinct parties across the step's inputs."
+        },
+        {
+          "reason": "party_residual",
+          "of": [
+            "pooled_entities"
+          ],
+          "text": "Residual members of a ranked role, amounts allocated to no one party, left out of a ranking that has parties to rank, since a residual is no member; one entry per ranked role, counting its distinct residuals across the step's inputs."
         },
         {
           "reason": "unit_unbound",
@@ -365,9 +374,10 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods"
           ],
-          "text": "Periods one side reports and the other does not."
+          "text": "Periods one side reports and the other does not, or, where the sides pair their members, members that share no period with their partner."
         },
         {
           "reason": "unit_unbound",
@@ -497,6 +507,21 @@
         }
       ],
       "description": "Converts values into another currency or price basis. The step names the unit converted from and the unit converted into."
+    },
+    {
+      "op": "state_unit",
+      "kind": "mint_choice",
+      "input": "none",
+      "roles": [],
+      "policy": "state_unit_for_stat_type",
+      "new_variable": false,
+      "unit": {
+        "rule": "as_recorded",
+        "text": "The unit the frame states, which the source left unstated."
+      },
+      "coverage": null,
+      "left_out": [],
+      "description": "States a unit the source leaves unstated, for a variable whose statistical type fixes it, such as `Percent` for a growth rate. No conversion takes place. The step's `unit` names the unit stated, with its `ref`. Its params name `reason`, why the unit is stated, which is `source_unstated_for_stat_type` and no other value, and `stat_type`, the statistical type the unit was keyed on, such as `growthRate`."
     },
     {
       "op": "continue_series",

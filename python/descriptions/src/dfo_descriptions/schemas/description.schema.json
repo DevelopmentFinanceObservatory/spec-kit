@@ -333,7 +333,7 @@
       "$ref": "steps.schema.json#/$defs/text"
     },
     "lead": {
-      "description": "One plain sentence stating the drawn frame's latest reported figure: the measure, the series, the value in words and the period. `null`, like an absent member, when the frame has no reported value, and for a note. A card drawn from a computed version names its figure by what its steps say its values are, and its lead is `null`, with `lead` in `gaps`, when its steps name none. Composed for each rendered frame, so a live card's lead follows its frame.",
+      "description": "One plain sentence stating the drawn frame's latest reported figure: the measure, the series, the value in words and the period. `null`, like an absent member, when the frame has no reported value, and for a note. A card drawn from a computed version has a lead only when its steps keep stored values, and then names the one variable its series hold, else the retrieved version's measure; otherwise its lead is `null`, with `lead` in `gaps`. Where the steps cut rows, the lead states no count of series reporting the latest period, and several series reporting it give no lead. Composed for each rendered frame, so a live card's lead follows its frame.",
       "anyOf": [
         {
           "type": "string",
@@ -972,6 +972,11 @@
               "required": [
                 "values"
               ]
+            },
+            {
+              "required": [
+                "party_kinds"
+              ]
             }
           ]
         }
@@ -992,7 +997,7 @@
           "$ref": "#/$defs/ref"
         },
         "count": {
-          "description": "How many of the dimension's values hold data. A known count comes with `top`, `more` and `values`. `null` with a gap naming it when nothing recorded the values, and then the dimension carries no `top`, `more` or `values`.",
+          "description": "How many of the dimension's values hold data. A known count comes with `top`, `more` and `values`. `null` with a gap naming it when nothing recorded the values, and then the dimension carries no `top`, `more`, `values` or `party_kinds`.",
           "$ref": "#/$defs/nullable_count"
         },
         "partial": {
@@ -1035,6 +1040,45 @@
         "values": {
           "description": "The route that pages the dimension's values.",
           "$ref": "#/$defs/link"
+        },
+        "party_kinds": {
+          "description": "How many of a flow role's values are parties, group totals that add up parties already listed, and residual members holding figures no party has, as search counts an open role's members; the three sum to `count`, and `example_total` names one of the group totals.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party",
+            "total",
+            "residual"
+          ],
+          "if": {
+            "properties": {
+              "total": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "example_total"
+              ]
+            }
+          },
+          "properties": {
+            "party": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "total": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "residual": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "example_total": {
+              "description": "One of the group totals, as an example.",
+              "$ref": "#/$defs/ref"
+            }
+          }
         }
       }
     },

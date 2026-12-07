@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import json
+import math
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
@@ -273,12 +274,24 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
             lambda result: result["entity_ranks"][0].update(rank="1"),
             ("result", "entity_ranks", 0, "rank"),
         ),
+        (
+            "rank-totals-limit",
+            lambda result: result.update(entities_summable="yes"),
+            ("result", "entities_summable"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda result: result["entity_ranks"][30].update(value=None),
+            ("result", "entity_ranks", 30, "value"),
+        ),
     ],
     ids=[
         "states-a-count",
         "measure-not-a-number",
         "whole-field-a-list",
         "rank-not-int",
+        "summable-not-a-boolean",
+        "ranked-value-past-limit-not-a-number",
     ],
 )
 def test_a_malformed_full_result_is_refused_at_its_field(
@@ -290,6 +303,39 @@ def test_a_malformed_full_result_is_refused_at_its_field(
     with pytest.raises(MalformedSummaryError) as excinfo:
         bound_summary(full)
     assert excinfo.value.loc == loc
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1.5e308, 1.5e308, 1.0e308, 0.0],
+        [math.inf, 1.0, 2.0, 0.0],
+        [math.inf, -math.inf, 0.0, 0.0],
+        [math.nan, 1.0, 2.0, 0.0],
+    ],
+    ids=[
+        "finite-sum-past-float-range",
+        "infinite-value",
+        "infinities-of-both-signs",
+        "nan-value",
+    ],
+)
+def test_a_summable_rank_whose_sum_is_not_finite_states_null_totals(
+    values: list[float], fulls: dict[str, dict[str, Any]]
+) -> None:
+    """`math.fsum` raises `OverflowError` on finite values past the float range and
+    `ValueError` on infinities of both signs; both totals are null and the ranking
+    stays."""
+    full = _vector_full("rank-totals-all-zero", fulls)
+    for entry, value in zip(full["result"]["entity_ranks"], values, strict=True):
+        entry["value"] = value
+
+    bounded = bound_result(full)[BOUNDED_MEMBER]
+    (block,) = bounded["rank_blocks"]
+
+    assert (block["ranked_total"], block["kept_total"]) == (None, None)
+    assert (block["count"], block["ranked_count"]) == (4, 4)
+    assert len(bounded["entity_ranks"]) == 4
 
 
 class _Entry(Mapping[str, Any]):
@@ -488,6 +534,60 @@ def _skew_shares(summary: dict[str, Any]) -> None:
             "list_cut_invalid",
             ("warnings",),
         ),
+        (
+            "rank-totals-partitioned-per-period",
+            lambda s: _drop(
+                s, BOUNDED_MEMBER, "rank_blocks", 0, "partitions", 3, "ranked_count"
+            ),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "partitions", 3, "ranked_count"),
+        ),
+        (
+            "rank-totals-partitioned-per-period",
+            lambda s: [
+                _drop(s, BOUNDED_MEMBER, "rank_blocks", 0, "partitions", 3, member)
+                for member in (
+                    "ranked_total",
+                    "kept_total",
+                    "ranked_count",
+                    "negative_count",
+                )
+            ],
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "partitions", 3),
+        ),
+        (
+            "rank-totals-limit",
+            lambda s: _set(
+                s, "15787.5", BOUNDED_MEMBER, "rank_blocks", 0, "ranked_total"
+            ),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "ranked_total"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda s: _set(s, None, BOUNDED_MEMBER, "rank_blocks", 0, "ranked_total"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "kept_total"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda s: _set(s, -1, BOUNDED_MEMBER, "rank_blocks", 0, "negative_count"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "negative_count"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda s: _set(s, 33, BOUNDED_MEMBER, "rank_blocks", 0, "negative_count"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "negative_count"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda s: _set(s, 24, BOUNDED_MEMBER, "rank_blocks", 0, "ranked_count"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "count"),
+        ),
     ],
     ids=[
         "normal-states-warning-count",
@@ -507,6 +607,13 @@ def _skew_shares(summary: dict[str, Any]) -> None:
         "partition-shows-fewer-than-its-preview",
         "unpartitioned-block-states-partitions",
         "minimal-warnings-past-warning-count",
+        "partition-totals-without-ranked-count",
+        "one-partition-states-no-totals",
+        "ranked-total-a-string",
+        "one-total-null",
+        "negative-count-below-zero",
+        "negative-count-past-ranked-count",
+        "kept-count-past-ranked-count",
     ],
 )
 def test_a_summary_off_the_rule_is_refused_at_its_member(

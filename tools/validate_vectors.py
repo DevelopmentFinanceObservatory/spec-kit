@@ -4,6 +4,8 @@
 #     "jsonschema>=4.23",
 #     "rfc8785>=0.1.4",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate every file under vectors/identity/ against schemas/vectors/identity-vector.schema.json.
 

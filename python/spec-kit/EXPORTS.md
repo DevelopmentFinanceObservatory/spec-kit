@@ -371,6 +371,29 @@ kind = "alias"
 stability = "provisional"
 reason = "bundled-data"
 
+[[export]]
+name = "CURRENCY_NOUNS"
+module = "dfo_spec_kit.units"
+kind = "constant"
+stability = "provisional"
+policy = "the nouns track registries/units.json"
+reason = "bundled-data"
+
+[[export]]
+name = "CURRENCY_SINGULAR_NOUNS"
+module = "dfo_spec_kit.units"
+kind = "constant"
+stability = "provisional"
+policy = "the nouns track registries/units.json"
+reason = "bundled-data"
+
+[[export]]
+name = "currency_noun"
+module = "dfo_spec_kit.units"
+kind = "function"
+stability = "provisional"
+reason = "bundled-data"
+
 # --- dfo_spec_kit.models -----------------------------------------------
 # The spec1 identity-core document and the canonical definition wrapping
 # it. Extracted from the `apis` repo's Search engine. The extraction

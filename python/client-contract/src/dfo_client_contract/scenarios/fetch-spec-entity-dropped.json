@@ -5,8 +5,8 @@
   "origin": {
     "kind": "recorded",
     "base_url": "https://dfo-dev-apis-zms5lj4zhq-nn.a.run.app/api",
-    "dfo_commit": "70c2157aabae56e56077d79891315a0b531c9652",
-    "recorded_at": "2026-12-04T07:50:37Z"
+    "dfo_commit": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+    "recorded_at": "2026-12-05T08:35:54Z"
   },
   "call": [
     {
@@ -183,7 +183,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "895048495ccc45ed89776c7b8b5db9a6"
+          "x-dfo-trace-id": "8995c372f25844a995d4f60ac29537af"
         },
         "json": {
           "schema_version": 1,
@@ -588,7 +588,7 @@
             "frame_grammar_version": "1.1.0",
             "origin_catalogue_build_id": "20261020T170016Z-691bf0da",
             "served_from": "head",
-            "confirmed_at": "2026-12-04T07:50:37.400981+00:00"
+            "confirmed_at": "2026-12-05T08:35:55.096967+00:00"
           },
           "warnings": [],
           "diagnostics": [
@@ -1132,7 +1132,7 @@
         "status": 200,
         "headers": {
           "content-type": "application/json",
-          "x-dfo-trace-id": "7bed8149dd4c489bb3755fd3daebaeb2"
+          "x-dfo-trace-id": "6da8155cdac84670bed5a01ab7a1e95b"
         },
         "json": {
           "schema_version": 1,
@@ -1141,14 +1141,14 @@
             "extract_skipped": true
           },
           "diagnostics": {
-            "engine_build": "70c2157aabae56e56077d79891315a0b531c9652",
-            "trace_id": "7bed8149dd4c489bb3755fd3daebaeb2",
+            "engine_build": "878b296db47924891d0f19ad88e2adb790e2ddc5",
+            "trace_id": "6da8155cdac84670bed5a01ab7a1e95b",
             "warnings": [],
             "timing_ms": {
-              "total": 634,
+              "total": 533,
               "by_step": {
                 "coverage": 0,
-                "sources": 21
+                "sources": 29
               }
             },
             "timed_out": false
@@ -1168,39 +1168,39 @@
                 }
               ],
               "timing_ms": {
-                "total": 583,
+                "total": 516,
                 "by_step": {
-                  "validate": 6,
+                  "validate": 3,
                   "phase_validate": 0,
-                  "walk": 26,
-                  "reread_arcs": 2,
+                  "walk": 286,
+                  "reread_arcs": 0,
                   "phase_reread_arcs": 0,
                   "detect_edits": 0,
                   "phase_detect_edits": 0,
                   "resolve_survivors": 0,
                   "phase_resolve_survivors": 0,
-                  "shape": 28,
+                  "shape": 12,
                   "phase_build_shape": 0,
-                  "bind": 0,
+                  "bind": 1,
                   "phase_build_bindings": 0,
-                  "where_places": 1,
+                  "where_places": 0,
                   "phase_where_places": 0,
-                  "materialise": 190,
+                  "materialise": 55,
                   "phase_materialise": 0,
-                  "ground_related": 20,
+                  "ground_related": 10,
                   "ground_units": 0,
-                  "ground_facets": 1,
+                  "ground_facets": 0,
                   "ground_convert": 0,
-                  "answer": 48,
-                  "ground_gates": 10,
-                  "phase_ground_build": 229,
+                  "answer": 24,
+                  "ground_gates": 2,
+                  "phase_ground_build": 116,
                   "finalize_preview": 0,
-                  "options": 8,
+                  "options": 3,
                   "finalize_related": 0,
-                  "finalize_wholes": 1,
+                  "finalize_wholes": 0,
                   "finalize_relaunch": 0,
                   "phase_finalize": 1,
-                  "served_entry": 12
+                  "served_entry": 3
                 }
               },
               "entity_refs": [],
@@ -2464,7 +2464,7 @@
                       }
                     ],
                     "query_qualifiers": [],
-                    "capability_version": "cap_1331d31bedfeae92"
+                    "capability_version": "cap_2be596a43fdb9259"
                   },
                   "confidence": "high",
                   "available_at_place": true,
@@ -5075,212 +5075,6 @@
                     ]
                   }
                 }
-              ],
-              "dataset_options": [
-                {
-                  "dataset": {
-                    "ref": "dataset/InternationalAidTransparencyInitiative",
-                    "label": "IATI"
-                  },
-                  "measure_label": "disbursements",
-                  "measure_differs": false,
-                  "years": [
-                    2021,
-                    2022,
-                    2023,
-                    2024,
-                    2025
-                  ],
-                  "input": {
-                    "kind": "dataset_resubmit",
-                    "entries": [
-                      {
-                        "entry_kind": "identity",
-                        "variable_text": "dataset",
-                        "identity": {
-                          "identity_version": "spec1",
-                          "shape": {
-                            "kind": "statvar_schema",
-                            "population_type": "FinancialFlow",
-                            "measured_property": "amount",
-                            "stat_type": "measuredValue",
-                            "measurement_qualifier": "Nominal"
-                          },
-                          "slots": [
-                            {
-                              "property": "crsCooperationModality",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsPurpose",
-                              "binding": {
-                                "state": "value",
-                                "ref": "CRSPurposeCode12220"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFinance",
-                              "binding": {
-                                "state": "unbound"
-                              }
-                            },
-                            {
-                              "property": "crsTypeOfFlow",
-                              "binding": {
-                                "state": "value",
-                                "ref": "CRSTypeOfFlow10"
-                              }
-                            },
-                            {
-                              "property": "iatiTransactionType",
-                              "binding": {
-                                "state": "value",
-                                "ref": "IATITransactionTypeDisbursements"
-                              }
-                            },
-                            {
-                              "property": "financialFlowType",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Disbursement"
-                              }
-                            },
-                            {
-                              "property": "nettingBasis",
-                              "binding": {
-                                "state": "value",
-                                "ref": "Gross"
-                              }
-                            }
-                          ],
-                          "entities": {
-                            "destination": [
-                              "country/NGA"
-                            ]
-                          },
-                          "requested_window": {
-                            "kind": "all"
-                          }
-                        },
-                        "operations": [],
-                        "origin": {
-                          "identity": {
-                            "identity_version": "spec1",
-                            "shape": {
-                              "kind": "statvar_schema",
-                              "population_type": "FinancialFlow",
-                              "measured_property": "amount",
-                              "stat_type": "measuredValue",
-                              "measurement_qualifier": "Nominal"
-                            },
-                            "slots": [
-                              {
-                                "property": "crsCooperationModality",
-                                "binding": {
-                                  "state": "unbound"
-                                }
-                              },
-                              {
-                                "property": "crsPurpose",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "CRSPurposeCode12220"
-                                }
-                              },
-                              {
-                                "property": "crsTypeOfFinance",
-                                "binding": {
-                                  "state": "unbound"
-                                }
-                              },
-                              {
-                                "property": "crsTypeOfFlow",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "CRSTypeOfFlow10"
-                                }
-                              },
-                              {
-                                "property": "financialFlowType",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Disbursement"
-                                }
-                              },
-                              {
-                                "property": "nettingBasis",
-                                "binding": {
-                                  "state": "value",
-                                  "ref": "Gross"
-                                }
-                              }
-                            ],
-                            "entities": {
-                              "destination": [
-                                "country/NGA"
-                              ]
-                            },
-                            "requested_window": {
-                              "kind": "all"
-                            }
-                          },
-                          "assumptions": [
-                            {
-                              "kind": "open_role",
-                              "binding_ref": "origin:",
-                              "text": "every provider",
-                              "refs": []
-                            }
-                          ],
-                          "asked": {
-                            "measure": [
-                              {
-                                "axis": "populationType",
-                                "value": "FinancialFlow",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measuredProperty",
-                                "value": "amount",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "measurementQualifier",
-                                "value": "Nominal",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "financialFlowType",
-                                "value": "Disbursement",
-                                "kind": "named"
-                              },
-                              {
-                                "axis": "nettingBasis",
-                                "value": "Gross",
-                                "kind": "named"
-                              }
-                            ],
-                            "window": "all",
-                            "excluded_datasets": [],
-                            "exclusions": [],
-                            "warnings": []
-                          },
-                          "publishers": [
-                            {
-                              "ref": "provenance/OECDCreditorReportingSystem",
-                              "label": "OECD Creditor Reporting System (CRS)"
-                            }
-                          ],
-                          "offers": [
-                            "spec_b3250b6f7abf201f3fd78b5d85312a11"
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
               ]
             }
           ],
@@ -5551,7 +5345,7 @@
         "headers": {
           "content-type": "text/html",
           "location": "https://storage.googleapis.com/dev-fin-observatory-datasets-working/sha256%3Ae8092d8c75768ba31abe07fa60d85c1d13f7ed8b2159acb7785e0041f44e771a?X-Goog-Signature=redacted",
-          "x-dfo-trace-id": "08fbb73f2a7846d2ae6568ac1bbd25a5"
+          "x-dfo-trace-id": "a229754839ce4a3297bc667d64325591"
         }
       }
     },

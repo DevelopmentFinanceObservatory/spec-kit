@@ -37,18 +37,32 @@ uv run tools/validate_registry.py --baseline origin/main  # refuses to run witho
 uv run tools/validate_unit_registry.py
 uv run tools/validate_limit_registry.py
 uv run tools/validate_warning_reasons.py
+uv run tools/validate_flow_role_axes.py
 uv run tools/validate_vectors.py
 uv run tools/validate_frame_vectors.py
 uv run tools/validate_unit_vectors.py
 uv run tools/validate_provenance_docs_vectors.py
 uv run tools/validate_descriptions_vectors.py
 uv run tools/validate_client_contract.py
-uv run --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
+uv run --exclude-newer "7 days" --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
 ```
 
-The last command tests the validators themselves. [tools/README.md](tools/README.md) says what each validator checks. Each package's tests drive its implementation against the same vectors or fixtures, and `uv run pytest` runs them.
+The last command tests the validators themselves and takes about 20 minutes. `TOOLS_TESTS_SHARD=k/N` runs the k-th of N shards, as CI does, for example `TOOLS_TESTS_SHARD=1/8`. [tools/README.md](tools/README.md) says what each validator checks. Each package's tests drive its implementation against the same vectors or fixtures, and `uv run pytest` runs them.
 
 A change to `registries/codes.json`, `registries/units.json`, `registries/limit-names.json` or `registries/warning-reasons.json` also needs the packaged mirror under `python/spec-kit/src/dfo_spec_kit/` to match byte for byte. The validators fail if the two differ. Edit the file under `registries/` and copy it to the mirror. [registries/README.md](registries/README.md) has the format.
+
+### Dependency age
+
+Each package's `pyproject.toml` and each script under `tools/` set `exclude-newer = "7 days"`, so uv resolves only releases at least 7 days old. This needs uv 0.9.17 or later. A security fix younger than 7 days goes in through `exclude-newer-package` in that package's `[tool.uv]` table, naming the one package. Dependabot's uv reads the same setting, so a Dependabot security update fails until the fix is 7 days old or `exclude-newer-package` names it.
+
+### Workflow lint
+
+A change under `.github/` also needs actionlint and zizmor to pass. CI runs the same two:
+
+```bash
+actionlint
+uvx --exclude-newer "7 days" zizmor==1.33.1 --offline .github
+```
 
 ## Branches and commits
 
@@ -56,7 +70,7 @@ Open pull requests against `dev`, the default branch. CI runs on pull requests a
 
 ## What a pull request needs
 
-- Passing CI, meaning the lint, test, and validator jobs in `.github/workflows/ci.yml`.
+- A passing `ci` check. It is the check to require on `dev` and `main`, and it passes only when every job in `.github/workflows/ci.yml` passes: lint, tests, validators, the sharded `tools/tests`, and workflow lint. It reports in about 3 minutes. A new push cancels the run on the previous commit, so that commit shows a failed `ci`, which is expected.
 - Tests for new behaviour. A change to a contract updates its vectors in the same pull request.
 - Updated docs. A change to a package's public behaviour adds an entry under `Unreleased` in that package's `CHANGELOG.md`.
 - Compliance with [policies/](policies/README.md), which says which change to which artifact needs which version bump.

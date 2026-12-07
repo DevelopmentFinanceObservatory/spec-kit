@@ -88,8 +88,9 @@ repos:
     rev: v2.4.3
     hooks:
       - id: codespell
-        # ZAR is the ISO 4217 code for the South African rand.
-        args: [--write-changes, --ignore-words-list=zar]
+        # ZAR is the ISO 4217 code for the South African rand, and som the Kyrgyz
+        # and Uzbekistani currency the unit registry names.
+        args: [--write-changes, "--ignore-words-list=zar,som"]
         # The conformance vectors are data: country codes such as SOM read as
         # misspellings, and --write-changes would rewrite them.
         exclude: |

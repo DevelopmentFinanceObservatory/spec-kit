@@ -4,6 +4,8 @@
 #     "jsonschema>=4.23",
 #     "pyarrow>=15",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate the client contract under
 `python/client-contract/src/dfo_client_contract/`.
@@ -57,6 +59,12 @@ document validates against its schema, then what the schemas cannot express:
   `application/problem+json` and carries PROXY_PROBLEM_MEMBERS, its own
   status and `retryable` true, or false for `invalid_api_key`, and no 202's
   operation reads `done`.
+- Each Search answer whose parts all hold a PART_STATUSES status states
+  the top-level status they give: their one status, else `mixed`.
+- A pick that posts its ready entry's `asked` is answered with that `asked`
+  on the picked part.
+- No choice or click in a scenario changes a part it leaves alone: each
+  `chosen` and `followed` outcome its steps derive names no changed part.
 - Each error a scenario expects, other than a `SearchWarning` or
   `DataWarning`, carries a refusal's code from its exchanges, a failed
   operation's included, or a client code of its class.
@@ -197,35 +205,101 @@ def _where(error: jsonschema.ValidationError) -> str:
     return "/".join(str(part) for part in error.absolute_path) or "<root>"
 
 
-def _schema_problems(
-    label: str, validator: jsonschema.Draft202012Validator, document: Any
-) -> list[str]:
-    return [
-        f"{label}: schema: {_where(error)}: {error.message}"
+# --- remembered schema findings ----------------------------------------------
+#
+# What a schema finds in a document depends only on the schema, the schemas
+# its `$ref`s reach, and the document. This module keeps each list of
+# findings under a digest of those inputs for the life of the process, so a
+# second `validate()` checks again only the documents and schemas that
+# changed. The tests run `validate()` hundreds of times over a contract with
+# one file edited, and each run would otherwise spend about 3 s in
+# jsonschema. A run from the command line validates once and pays about
+# 0.1 s for the digests. The maps grow with every distinct input a process
+# meets, which for the tests is one entry per edited file.
+
+
+def _digest(value: Any) -> str:
+    """A digest of `value`'s `repr`. For values read from JSON, `repr` keeps
+    key order and tells `1`, `1.0`, `True` and `"1"` apart, so two values
+    with one digest have the same structure, types and order, and a schema
+    reports the same errors on both, in the same order."""
+    return hashlib.sha256(repr(value).encode()).hexdigest()
+
+
+# The validators built for each set of contract schemas, by the digest of the
+# set. Each one stays referenced from this map, so no other object can take
+# its `id()`, and `_VALIDATOR_KEYS` maps that `id()` to its set and name.
+_CONTRACT_VALIDATORS: dict[str, dict[str, jsonschema.Draft202012Validator]] = {}
+_VALIDATOR_KEYS: dict[int, str] = {}
+# `_schema_problems` findings by validator key and document digest.
+_SCHEMA_FINDINGS: dict[tuple[str, str], tuple[str, ...]] = {}
+# `_Routes.validate` findings by served-document digest, pointer and body
+# digest.
+_ROUTE_FINDINGS: dict[tuple[str, str, str], tuple[str, ...]] = {}
+
+_CONTRACT_SCHEMAS = (
+    "strict-fields.schema.json",
+    "actions.schema.json",
+    "client-codes.schema.json",
+    "proxy-codes.schema.json",
+    "warning-codes.schema.json",
+    "scenario.schema.json",
+    "dataset-ref.schema.json",
+    "stored-versions.schema.json",
+    "saved-file.schema.json",
+    "provenance.schema.json",
+    "rules/rules.schema.json",
+)
+
+
+def _schema_findings(
+    validator: jsonschema.Draft202012Validator, document: Any
+) -> tuple[str, ...]:
+    return tuple(
+        f"{_where(error)}: {error.message}"
         for error in sorted(
             validator.iter_errors(document), key=lambda e: list(e.absolute_path)
         )
-    ]
+    )
+
+
+def _schema_problems(
+    label: str, validator: jsonschema.Draft202012Validator, document: Any
+) -> list[str]:
+    """`validator`'s errors in `document`, sorted by where they occur. The
+    findings of a validator `_contract_validators` remembers are kept; any
+    other validator runs every time."""
+    validator_key = _VALIDATOR_KEYS.get(id(validator))
+    if validator_key is None:
+        findings = _schema_findings(validator, document)
+    else:
+        key = (validator_key, _digest(document))
+        findings = _SCHEMA_FINDINGS.get(key)
+        if findings is None:
+            findings = _SCHEMA_FINDINGS[key] = _schema_findings(validator, document)
+    return [f"{label}: schema: {finding}" for finding in findings]
 
 
 def _contract_validators() -> dict[str, jsonschema.Draft202012Validator]:
     """One validator per packaged schema, sharing a registry so the scenario
     schema's `$ref`s to `dataset-ref.schema.json` and
-    `stored-versions.schema.json` resolve by `$id`."""
-    names = (
-        "strict-fields.schema.json",
-        "actions.schema.json",
-        "client-codes.schema.json",
-        "proxy-codes.schema.json",
-        "warning-codes.schema.json",
-        "scenario.schema.json",
-        "dataset-ref.schema.json",
-        "stored-versions.schema.json",
-        "saved-file.schema.json",
-        "provenance.schema.json",
-        "rules/rules.schema.json",
-    )
-    schemas = {name: _load(PACKAGE_DIR / name) for name in names}
+    `stored-versions.schema.json` resolve by `$id`. A set of schemas met
+    before gets the validators built for it then. A validator's schema is
+    never changed once it is built, as jsonschema's registry already
+    requires."""
+    schemas = {name: _load(PACKAGE_DIR / name) for name in _CONTRACT_SCHEMAS}
+    key = _digest(schemas)
+    built = _CONTRACT_VALIDATORS.get(key)
+    if built is None:
+        built = _CONTRACT_VALIDATORS[key] = _build_validators(schemas)
+        for name, validator in built.items():
+            _VALIDATOR_KEYS[id(validator)] = f"{key}/{name}"
+    return dict(built)
+
+
+def _build_validators(
+    schemas: dict[str, Any],
+) -> dict[str, jsonschema.Draft202012Validator]:
     for schema in schemas.values():
         jsonschema.Draft202012Validator.check_schema(schema)
     registry = Registry().with_resources(
@@ -601,7 +675,12 @@ class _Routes:
     def __init__(self, openapi: dict[str, Any]) -> None:
         self.openapi = openapi
         self._templates = [(t, t.split("/")) for t in openapi["paths"]]
-        self._registry = _openapi_registry(openapi)
+        # Body checks read a private copy of the document, so a later change
+        # to `openapi` cannot make the checked schemas differ from the digest
+        # their findings are remembered under.
+        served = deepcopy(openapi)
+        self._registry = _openapi_registry(served)
+        self._digest = _digest(served)
 
     def template(self, path: str) -> str | None:
         """The route template matching `path`, preferring a literal segment
@@ -647,13 +726,24 @@ class _Routes:
         return None if media is None else content[media].get("schema")
 
     def validate(self, pointer: str, body: Any) -> list[str]:
-        validator = jsonschema.Draft202012Validator(
-            {"$ref": f"{_OPENAPI_URI}#{pointer}"}, registry=self._registry
-        )
-        return [
-            f"{_where(error)}: {error.message[:300]}"
-            for error in validator.iter_errors(body)
-        ]
+        """The errors in `body` against the schema at `pointer` in the
+        served document, remembered by the digests of both."""
+        key = (self._digest, pointer, _digest(body))
+        findings = _ROUTE_FINDINGS.get(key)
+        if findings is None:
+            findings = _route_findings(self._registry, pointer, body)
+            _ROUTE_FINDINGS[key] = findings
+        return list(findings)
+
+
+def _route_findings(registry: Registry, pointer: str, body: Any) -> tuple[str, ...]:
+    validator = jsonschema.Draft202012Validator(
+        {"$ref": f"{_OPENAPI_URI}#{pointer}"}, registry=registry
+    )
+    return tuple(
+        f"{_where(error)}: {error.message[:300]}"
+        for error in validator.iter_errors(body)
+    )
 
 
 def _api_path(base_path: str, request: dict[str, Any]) -> str:
@@ -1307,6 +1397,10 @@ class Answer:
     sentence: str | None
     status: str | None
     trace_id: str | None = None
+    # The series code each part's reading is checked against, in part order,
+    # when a choice or click carried them; None reads them from the parts'
+    # restatements (`series_codes`).
+    codes: tuple[Any, ...] | None = None
 
 
 def answer_from_body(body: Any) -> Answer:
@@ -1469,7 +1563,9 @@ def choice_input(answer: Answer, choice: Choice) -> dict[str, Any]:
 
 def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any]:
     """One part's dataset_resubmit entry. The chosen candidate posts its
-    identity and the chosen option its one parsed part. Every other part
+    part's `reading_entries` object under its spec_id unchanged, since the
+    server builds that entry with the reading's `asked`, or else its built
+    identity; the chosen option posts its one parsed part. Every other part
     posts its `entry` object unchanged, since that entry reproduces the part
     with its origin and what was asked. A part without one falls back: a
     definite part posts its spec's identity, a candidates part its candidate
@@ -1480,6 +1576,9 @@ def resubmit_entry(part: dict[str, Any], choice: Choice | None) -> dict[str, Any
     gives them."""
     if choice is not None and choice.candidate is not None:
         candidate = choice.candidate
+        ready = read_object(read_object(part, "reading_entries"), candidate["spec_id"])
+        if ready is not None:
+            return deepcopy(ready)
         return _echo(
             part,
             entry_kind="identity",
@@ -1551,12 +1650,75 @@ def _rows_without_request(rows: Any) -> Any:
     ]
 
 
+def _option_keys(part: Any) -> list[Any]:
+    """A part's no_data options as a menu tells them apart and as a choice
+    posts them: each option's `label`, `mentions`, `entity_choice` and the
+    `data_query` it submits, so an option that keeps its label and posts
+    another target is another option."""
+    return [
+        {
+            key: option.get(key)
+            for key in ("label", "mentions", "entity_choice", "data_query")
+        }
+        for option in read_objects(read_object(part, "no_data"), "options")
+    ]
+
+
+def _restated_code(part: Any) -> tuple[bool, Any]:
+    """Whether a part carries a restatement, and that restatement's
+    `source_code`, or None."""
+    restatement = read_object(part, "restatement")
+    if restatement is None:
+        return False, None
+    return True, restatement.get("source_code")
+
+
+def series_codes(answer: Answer) -> tuple[Any, ...]:
+    """The series code each part's reading is checked against, in part
+    order: the codes a choice or click carried into the answer, else each
+    part's restatement `source_code`, None for a part without one."""
+    if answer.codes is not None:
+        return answer.codes
+    return tuple(_restated_code(part)[1] for part in answer.parts)
+
+
+def carried_codes(
+    before: Answer, after: Answer, part: int, *, followed: bool
+) -> tuple[Any, ...]:
+    """The series codes the answer `after` to a choice or click on part
+    `part` of `before` checks its parts against. Search answers an identity
+    or candidates entry with no restatement, so a part whose answer carries
+    no restatement keeps the code `before` checked it against, and a part
+    whose answer restates it takes the code that restatement names. A click
+    relaxes the followed part's code, since the source it follows may file
+    the quantity under another code."""
+    held = series_codes(before)
+    codes = []
+    for index, answered in enumerate(after.parts):
+        restated, code = _restated_code(answered)
+        if not restated and index < len(held) and not (followed and index == part):
+            code = held[index]
+        codes.append(code)
+    return tuple(codes)
+
+
+def _reading_asks(part: Any) -> dict[str, Any]:
+    """The `asked` of each ready entry a candidates part serves, by the
+    reading's spec_id."""
+    return {
+        spec_id: entry.get("asked")
+        for spec_id, entry in (read_object(part, "reading_entries") or {}).items()
+        if isinstance(entry, dict)
+    }
+
+
 def _part_reading(part: Any) -> tuple[Any, ...] | None:
-    """What a click on another part's source row leaves a part holding: its
-    `status`, `spec_id`, `asked`, `origin`, `sources` and candidate set (the
-    candidates' spec_ids in order, `ordering` and `truncated`). `asked`,
-    `origin`, `sources` and `truncated` are read as JCS text, each source row
-    without its `request`, which embeds the whole resubmitted answer.
+    """What a choice or a click on another part leaves a part holding: its
+    `status`, `spec_id`, `asked`, `origin`, `sources`, candidate set (the
+    candidates' spec_ids in order, `ordering` and `truncated`) and option
+    keys (`_option_keys`). `asked`, `origin`, `sources`, `truncated` and the
+    option keys are read as JCS text, each source row without its
+    `request`, which embeds the whole resubmitted answer.
 
     A part that is no object, a `specs` that is no list, a candidate item that
     is no object or has no string `spec_id`, and a compared member that is no
@@ -1582,15 +1744,51 @@ def _part_reading(part: Any) -> tuple[Any, ...] | None:
             [item["spec_id"] for item in specs],
             read_string(candidates, "ordering"),
             jcs_text((candidates or {}).get("truncated")),
+            jcs_text(_option_keys(part)),
         )
     except ValueError:
         return None
 
 
 def _differs(before: Any, after: Any) -> bool:
-    """Whether two parts read differently; a part with no reading differs."""
+    """Whether two parts read differently: their readings, or the `asked` of
+    a ready entry under a spec_id both serve. A part with no reading
+    differs."""
     reading = _part_reading(before)
-    return reading is None or reading != _part_reading(after)
+    if reading is None or reading != _part_reading(after):
+        return True
+    asks, kept = _reading_asks(before), _reading_asks(after)
+    try:
+        return any(
+            jcs_text(asks[spec_id]) != jcs_text(kept[spec_id])
+            for spec_id in asks.keys() & kept.keys()
+        )
+    except ValueError:
+        return True
+
+
+def changed_parts(
+    before: Answer, after: Answer, part: int, *, followed: bool = False
+) -> list[int]:
+    """The index of each part other than `part` whose status, spec_id, asked,
+    origin, source rows (each without its `request`), candidate set (its
+    candidates' spec_ids in order, `ordering` and `truncated`), option keys,
+    ready entries' `asked` or series code (`carried_codes`) differs from the
+    earlier answer's part at that index, that only one of the two answers
+    holds, or that has no reading (see `_part_reading`)."""
+    held = series_codes(before)
+    codes = carried_codes(before, after, part, followed=followed)
+    return [
+        index
+        for index in range(max(len(before.parts), len(after.parts)))
+        if index != part
+        and (
+            index >= len(before.parts)
+            or index >= len(after.parts)
+            or _differs(before.parts[index], after.parts[index])
+            or held[index] != codes[index]
+        )
+    ]
 
 
 def followed_outcome(
@@ -1600,33 +1798,51 @@ def followed_outcome(
     the answer `after` makes of the click on part `part` of `before`:
     `current_source`, the key of the one row the followed part's `sources`
     mark `current`, or null when the answer lacks the part or no row or
-    several are marked, and `changed_parts`, the index of each other part
-    whose status, spec_id, asked, origin, source rows (each without its
-    `request`) or candidate set (its candidates' spec_ids in order,
-    `ordering` and `truncated`) differs from the earlier answer's part at
-    that index, that only one of the two answers holds, or that has no
-    reading (see `_part_reading`)."""
+    several are marked, and `changed_parts` (`changed_parts`)."""
     current = None
     if part < len(after.parts):
         rows = read_objects(after.parts[part], "sources")
         marked = [row for row in rows if row.get("current") is True]
         if len(marked) == 1:
             current = read_string(marked[0], "key")
-    changed = [
-        index
-        for index in range(max(len(before.parts), len(after.parts)))
-        if index != part
-        and (
-            index >= len(before.parts)
-            or index >= len(after.parts)
-            or _differs(before.parts[index], after.parts[index])
-        )
-    ]
     outcome = answer_outcome(after, kinds)
     outcome["answer"]["followed"] = {
         "current_source": current,
-        "changed_parts": changed,
+        "changed_parts": changed_parts(before, after, part, followed=True),
     }
+    return outcome
+
+
+def picked_asked_dropped(posts: Mapping[str, Any], answer: Answer, part: int) -> str:
+    """Why the answer to a pick breaks the contract, or "" when it keeps what
+    was asked: a pick that posts its ready entry's `asked` is answered with
+    that `asked` on the picked part."""
+    entries = read_objects(posts, "entries")
+    entry = entries[part] if part < len(entries) else {}
+    if "asked" not in entry:
+        return ""
+    answered = answer.parts[part] if part < len(answer.parts) else {}
+    try:
+        kept = jcs_text(entry["asked"]) == jcs_text(answered.get("asked"))
+    except ValueError:
+        kept = False
+    if kept:
+        return ""
+    return (
+        f"the picked part {part} does not keep the asked its posted ready entry "
+        "supplied"
+    )
+
+
+def chosen_outcome(
+    before: Answer, after: Answer, part: int, kinds: Mapping[str, str]
+) -> dict[str, Any]:
+    """The answer outcome of a choose step that posted, whose `chosen` says
+    what the answer `after` makes of the choice on part `part` of `before`:
+    `changed_parts` (`changed_parts`), so a sibling that loses its options,
+    its series code or what was asked is a changed part."""
+    outcome = answer_outcome(after, kinds)
+    outcome["answer"]["chosen"] = {"changed_parts": changed_parts(before, after, part)}
     return outcome
 
 
@@ -2932,6 +3148,9 @@ class _Replay:
     warnings: list[str] = field(default_factory=list)
     warned: set[tuple[str, ...]] = field(default_factory=set)
     read_trace: str | None = None
+    # What the record's exchanges break beyond its outcomes, for the record's
+    # problems.
+    broken: list[str] = field(default_factory=list)
 
     @property
     def kinds(self) -> dict[str, str]:
@@ -3371,8 +3590,13 @@ class _Replay:
         except ClientError as error:
             raise read_from(error, answer.trace_id) from None
         chosen = self.resolve(posts)
-        self.answer = chosen
-        return answer_outcome(chosen, self.kinds)
+        codes = carried_codes(answer, chosen, choice.part, followed=False)
+        self.answer = replace(chosen, codes=codes)
+        if choice.candidate is not None and (
+            dropped := picked_asked_dropped(posts, chosen, choice.part)
+        ):
+            self.broken.append(dropped)
+        return chosen_outcome(answer, chosen, choice.part, self.kinds)
 
     def _follow_source(self, step: dict[str, Any]) -> dict[str, Any]:
         """A click on an offered source row: the Search request posts the
@@ -3386,7 +3610,8 @@ class _Replay:
             raise read_from(error, answer.trace_id) from None
         exchange = self.posted(_SEARCH, search_body(posts))
         followed = answer_from_body(self.acted_on(exchange))
-        self.answer = replace(followed, trace_id=self.read_trace)
+        codes = carried_codes(answer, followed, step["part"], followed=True)
+        self.answer = replace(followed, trace_id=self.read_trace, codes=codes)
         return followed_outcome(answer, self.answer, step["part"], self.kinds)
 
     def _fetch(self, step: dict[str, Any]) -> dict[str, Any]:
@@ -3937,6 +4162,7 @@ def expected_outcomes(
     body_dir: Path,
     reading: Sequence[Sequence[str]] | None,
     selector_keys: Sequence[str] | None,
+    broken: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """The outcome each of `record`'s steps reaches over its exchanges, its
     binary bodies read from `body_dir`, over
@@ -3974,6 +4200,8 @@ def expected_outcomes(
             f"the steps never make exchanges {replay.cursor} to "
             f"{len(replay.exchanges) - 1}"
         )
+    if broken is not None:
+        broken.extend(replay.broken)
     return outcomes
 
 
@@ -4172,6 +4400,63 @@ def _check_expect(
     return problems
 
 
+# The status enum of a served Search part, one per part model.
+PART_STATUSES = frozenset({"definite", "candidates", "no_data", "unsupported"})
+
+
+def answer_status(parts: Sequence[Any]) -> Any:
+    """An answer's top-level status as Search derives it from its parts: the
+    parts' one status when they share it, else "mixed"."""
+    statuses = {
+        part.get("status") if isinstance(part, dict) else None for part in parts
+    }
+    return next(iter(statuses)) if len(statuses) == 1 else "mixed"
+
+
+def _status_problems(file_name: str, record: dict[str, Any]) -> list[str]:
+    """Each Search answer's top-level status is the one its parts give
+    (`answer_status`). An answer with no parts list, an empty one, or a part
+    whose status is no PART_STATUSES value is a malformed answer a scenario
+    may hold on purpose and is not checked."""
+    problems = []
+    for index, exchange in enumerate(record["exchanges"]):
+        body = exchange["response"].get("json")
+        if not isinstance(body, dict) or body.get("kind") != "resolution":
+            continue
+        parts = body.get("parts")
+        if not isinstance(parts, list) or not parts or "status" not in body:
+            continue
+        if not all(
+            isinstance(part, dict) and part.get("status") in PART_STATUSES
+            for part in parts
+        ):
+            continue
+        if body["status"] != (derived := answer_status(parts)):
+            problems.append(
+                f"scenarios/{file_name}: exchange {index}: the answer's status "
+                f"{body['status']!r} is not {derived!r}, the one its parts give"
+            )
+    return problems
+
+
+def _untouched_problems(file_name: str, derived: list[dict[str, Any]]) -> list[str]:
+    """A choice or a click leaves every other part as the earlier answer
+    held it, since each posts that part's `entry`, which reproduces it: a
+    step whose outcome names a changed part breaks the contract."""
+    problems = []
+    for index, outcome in enumerate(derived):
+        answer = outcome.get("answer") or {}
+        for member in ("chosen", "followed"):
+            changed = (answer.get(member) or {}).get("changed_parts")
+            if changed:
+                problems.append(
+                    f"scenarios/{file_name}: step {index} changes untouched "
+                    f"part(s) {changed}: each keeps its status, spec_id, asked, "
+                    "origin, sources, candidates, option keys and series code"
+                )
+    return problems
+
+
 def _part_problems(
     dataset: dict[str, Any], members: Sequence[Mapping[str, Any]]
 ) -> list[str]:
@@ -4315,12 +4600,16 @@ def _check_scenarios(
             reading=reading,
             selector_keys=selector_keys,
         )
+        broken: list[str] = []
         try:
-            derived = replay(record, base_url=base_url)
+            derived = replay(record, base_url=base_url, broken=broken)
         except ValueError as exc:
             problems.append(f"scenarios/{file_name}: {exc}")
             continue
+        problems.extend(f"scenarios/{file_name}: {problem}" for problem in broken)
         problems.extend(_check_expect(file_name, record, derived))
+        problems.extend(_untouched_problems(file_name, derived))
+        problems.extend(_status_problems(file_name, record))
         elsewhere = REPLAY_ORIGIN + urlsplit(base_url).path
         exchanges = relocated(record["exchanges"], origin_of(base_url), REPLAY_ORIGIN)
         try:

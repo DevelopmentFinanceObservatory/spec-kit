@@ -32,6 +32,12 @@ Neither incomparable value can go in a set or be a dict key. Each call to
 `parse_unit` returns a new object, so `x in [y]` on two parses of one ref
 raises too. Only a list holding the very object tested finds it by identity.
 
+`CURRENCY_NOUNS` and `CURRENCY_SINGULAR_NOUNS` give the English noun each
+currency code reads as, from the registry's `currency_nouns`: "Kenyan
+shillings" for an amount, "Kenyan shilling" for one unit of it.
+`currency_noun` names a currency by its plural noun, else a label the caller
+holds, else the code.
+
 Field names agree with the rest of the kit. `currency`, `prices` and
 `base_year` are the names a converted frame's unit cell uses.
 """
@@ -39,8 +45,10 @@ Field names agree with the rest of the kit. `currency`, `prices` and
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from importlib import resources
+from types import MappingProxyType
 from typing import Any, Literal
 
 from dfo_spec_kit.currency import is_currency_code
@@ -311,19 +319,25 @@ def _row_to_unit(row: dict[str, Any]) -> Unit:
             raise ValueError(f"unit row {row.get('ref')!r} has unknown kind {kind!r}")
 
 
-def _load_registry() -> tuple[tuple[str, ...], frozenset[str], dict[str, Unit]]:
-    """The currency prefixes, currency codes and declared rows of the
-    packaged `units.json`."""
+def _read_registry() -> dict[str, Any]:
+    """The packaged `units.json`."""
     text = (
         resources.files("dfo_spec_kit.units")
         .joinpath("units.json")
         .read_text(encoding="utf-8")
     )
     data = json.loads(text)
-    if data["format_version"] != 1:
+    if data["format_version"] != 2:
         raise ValueError(
             f"unknown units.json format_version {data['format_version']!r}"
         )
+    return data
+
+
+def _load_registry(
+    data: dict[str, Any],
+) -> tuple[tuple[str, ...], frozenset[str], dict[str, Unit]]:
+    """The currency prefixes, currency codes and declared rows of `units.json`."""
     prefixes = tuple(data["currency_prefixes"])
     codes = frozenset(data["currency_codes"])
     declared: dict[str, Unit] = {}
@@ -337,7 +351,48 @@ def _load_registry() -> tuple[tuple[str, ...], frozenset[str], dict[str, Unit]]:
     return prefixes, codes, declared
 
 
-_CURRENCY_PREFIXES, _CURRENCY_CODES, _DECLARED = _load_registry()
+def _load_nouns(
+    data: dict[str, Any], codes: frozenset[str]
+) -> tuple[Mapping[str, str], Mapping[str, str]]:
+    """The plural and singular noun of each code `units.json` gives one."""
+    plural: dict[str, str] = {}
+    singular: dict[str, str] = {}
+    for code, nouns in data["currency_nouns"].items():
+        if code not in codes:
+            raise ValueError(f"currency noun for an unlisted code: {code!r}")
+        plural[code] = nouns["plural"]
+        singular[code] = nouns["singular"]
+    return MappingProxyType(plural), MappingProxyType(singular)
+
+
+_REGISTRY = _read_registry()
+_CURRENCY_PREFIXES, _CURRENCY_CODES, _DECLARED = _load_registry(_REGISTRY)
+
+_PLURAL_NOUNS, _SINGULAR_NOUNS = _load_nouns(_REGISTRY, _CURRENCY_CODES)
+
+# The plural English noun of each currency code the registry names one for, cased as
+# it reads mid-sentence: "euros", "Kenyan shillings", "US dollars", "Japanese yen".
+CURRENCY_NOUNS: Mapping[str, str] = _PLURAL_NOUNS
+
+# The singular noun of each `CURRENCY_NOUNS` code, cased the same way: "euro",
+# "Kenyan shilling", "US dollar".
+CURRENCY_SINGULAR_NOUNS: Mapping[str, str] = _SINGULAR_NOUNS
+
+
+def currency_noun(currency: str, *, label: str | None = None) -> str:
+    """The plural noun an amount in `currency` reads as.
+
+    Args:
+        currency: An ISO 4217 code, as `Money.currency` and
+            `UnpricedMoney.currency` hold it.
+        label: The graph's label for the unit, used when the registry names no
+            noun for the code.
+
+    Returns:
+        The code's `CURRENCY_NOUNS` entry, else a non-empty ``label``, else the
+        code itself.
+    """
+    return CURRENCY_NOUNS.get(currency) or label or currency
 
 
 def parse_unit(ref: str) -> Unit:
@@ -378,6 +433,8 @@ def complete_prices(unit: Unit, *, measurement_qualifier: str | None) -> Unit:
 
 
 __all__ = [
+    "CURRENCY_NOUNS",
+    "CURRENCY_SINGULAR_NOUNS",
     "Count",
     "Money",
     "Other",
@@ -388,5 +445,6 @@ __all__ = [
     "Unit",
     "UnpricedMoney",
     "complete_prices",
+    "currency_noun",
     "parse_unit",
 ]

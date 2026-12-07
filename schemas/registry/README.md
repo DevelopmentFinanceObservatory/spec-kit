@@ -88,7 +88,7 @@ Retiring a door is a schema change, reviewed as one: dropping a value from `code
   - `problem_details` is a non-2xx RFC 9457 body.
   - `no_data_reason` is the 200 `no_data` status's `reason`.
   - `unsupported_code` is the 200 `unsupported` status's `code`.
-  - `diagnostics_warning` is an entry in the response envelope's `diagnostics.warnings`.
+  - `diagnostics_warning` is an entry in the response envelope's `diagnostics.warnings`, or, for a code whose definition names the part, in the `warnings` of the part it concerns (`parts[].warnings`).
   - `done_event_warning` is an entry in the SSE stream's terminal `done` event, for trailing work, option-coverage and observation-preview enrichment, that finishes after the `response` event has shipped.
   - `manifest_warning` is an entry in the `warnings` array of a Datasets manifest, a Datasets options envelope or a Datasets analysis result.
   - `flagged_match_gate` is the 200 `no_data` status's `gate`, the failed quality-gate code that produced a flagged nearest-real match in place of a confident answer.
@@ -111,7 +111,7 @@ The registry has no severity or message template. Each occurrence supplies them 
 
 ## Unit registry
 
-`unit-registry.schema.json` (draft 2020-12) validates `registries/units.json`, which `dfo_spec_kit.units` reads. Each row is closed to the members of its kind, and `format_version` is pinned to `1`. `registries/README.md` states the rules the file declares, and `uv run tools/validate_unit_registry.py` checks the schema, the sort order, uniqueness, the prefix rule and the package mirror.
+`unit-registry.schema.json` (draft 2020-12) validates `registries/units.json`, which `dfo_spec_kit.units` reads. Each row is closed to the members of its kind, and `format_version` is pinned to `2`. Version 2 added the required `currency_nouns`, so a version 1 file fails this schema and a version 2 file fails the version 1 schema. `registries/README.md` states the rules the file declares, and `uv run tools/validate_unit_registry.py` checks the schema, the sort order, uniqueness, the prefix rule and the package mirror.
 
 ## Limit-name registry
 
