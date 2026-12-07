@@ -347,7 +347,7 @@
       "$ref": "#/$defs/one_line"
     },
     "left_out": {
-      "description": "One data gap: why some data was left out, how many, and of what. The caller's own selection is a parameter and never appears here. `pooled_entities` counts the distinct parties of one pooled role, named in `role`, across all the step's inputs; they are never among the entities the step kept, so a reader keeps them out of the kept entities' total. `role` is required with `pooled_entities` and refused with any other `of`.",
+      "description": "One data gap: why some data was left out, how many, and of what. The caller's own selection is a parameter and never appears here. `pooled_entities` counts the distinct parties of one pooled role, named in `role`, across all the step's inputs; they are never among the entities the step kept, so a reader keeps them out of the kept entities' total. `role` is required with `pooled_entities` and refused with any other `of`. On a `rank` step, a `party_total` entry for a role the rank ranks may state `unranked_members`.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -372,6 +372,22 @@
         },
         "role": {
           "$ref": "#/$defs/role"
+        },
+        "unranked_members": {
+          "description": "On a `rank` step's `party_total` entry for a role the rank ranks: how many distinct members of the totals it counts, among those the ranked data may lack, hold no rank in that role, plus one for each of those totals whose members are undeclared. The data may lack a member that publishes in it and that its scope on the role leaves out; data covering every party of the role, such as every donor to one recipient, lacks none, since a member with no row gave nothing. `0` says the data lacks no member the rank leaves unranked, so leaving the totals out counts nothing twice and loses no member's rows. A rank `limit` cuts no member from this count: a member ranked beyond the limit is ranked. Absent when the producer does not count it, which tells a reader nothing about the members.",
+          "$ref": "#/$defs/count"
+        }
+      },
+      "dependentSchemas": {
+        "unranked_members": {
+          "properties": {
+            "reason": {
+              "const": "party_total"
+            },
+            "of": {
+              "const": "pooled_entities"
+            }
+          }
         }
       },
       "if": {
@@ -411,6 +427,31 @@
           "input",
           "inputs"
         ]
+      },
+      "if": {
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "not": {
+              "const": "rank"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "left_out": {
+            "items": {
+              "not": {
+                "required": [
+                  "unranked_members"
+                ]
+              }
+            }
+          }
+        }
       },
       "properties": {
         "id": {
