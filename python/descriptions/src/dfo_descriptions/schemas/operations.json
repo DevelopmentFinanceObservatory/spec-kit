@@ -51,9 +51,10 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods"
           ],
-          "text": "Periods one side reports and the other does not, so their total is unknown."
+          "text": "Periods one side reports and the other does not, so their total is unknown, or, where the sides pair their members, members that share no period with their partner."
         },
         {
           "reason": "unit_unbound",
@@ -168,10 +169,11 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods",
             "entity_periods"
           ],
-          "text": "Periods, or values, one side reports and the other does not."
+          "text": "Members that share no period with their partner, or periods, or values, one side reports and the other does not."
         },
         {
           "reason": "unit_unbound",
@@ -263,6 +265,13 @@
             "pooled_entities"
           ],
           "text": "Flow parties of a pooled role that total other parties of it, left out so nothing counts twice; one entry per pooled role, counting its distinct parties across the step's inputs."
+        },
+        {
+          "reason": "party_residual",
+          "of": [
+            "pooled_entities"
+          ],
+          "text": "Residual members of a ranked role, amounts allocated to no one party, left out of a ranking that has parties to rank, since a residual is no member; one entry per ranked role, counting its distinct residuals across the step's inputs."
         },
         {
           "reason": "unit_unbound",
@@ -365,9 +374,10 @@
         {
           "reason": "period_unmatched",
           "of": [
+            "entities",
             "periods"
           ],
-          "text": "Periods one side reports and the other does not."
+          "text": "Periods one side reports and the other does not, or, where the sides pair their members, members that share no period with their partner."
         },
         {
           "reason": "unit_unbound",
