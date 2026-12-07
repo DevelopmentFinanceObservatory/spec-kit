@@ -338,6 +338,27 @@ def test_a_summable_rank_whose_sum_is_not_finite_states_null_totals(
     assert len(bounded["entity_ranks"]) == 4
 
 
+@pytest.mark.parametrize(
+    ("name", "block", "ranked_total", "kept_total"),
+    [
+        ("rank-totals-all-zero", 0, 0.0, 1e-12),
+        ("rank-totals-all-zero", 0, 0.0, -1e-12),
+        ("rank-totals-partitioned-per-period", 1, 482.0, 482.0 * (1 + 1e-12)),
+    ],
+    ids=["kept-total-off-equal", "kept-total-off-zero", "kept-total-off-ranked-total"],
+)
+def test_rank_totals_off_by_rounding_pass(
+    name: str, block: int, ranked_total: float, kept_total: float
+) -> None:
+    """A producer may sum in another order than `math.fsum`, so totals that differ in
+    their last bits agree."""
+    summary = _vector_bounded(name)
+    holder = summary[BOUNDED_MEMBER]["rank_blocks"][block]
+    holder["ranked_total"], holder["kept_total"] = ranked_total, kept_total
+
+    check_wire_summary(summary)
+
+
 class _Entry(Mapping[str, Any]):
     """An entry that records each field read of it."""
 
@@ -588,6 +609,26 @@ def _skew_shares(summary: dict[str, Any]) -> None:
             "rank_totals_invalid",
             (BOUNDED_MEMBER, "rank_blocks", 0, "count"),
         ),
+        (
+            "rank-totals-all-zero",
+            lambda s: _set(s, 10.0, BOUNDED_MEMBER, "rank_blocks", 0, "ranked_total"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 0, "kept_total"),
+        ),
+        (
+            "rank-totals-partitioned-per-period",
+            lambda s: _set(
+                s, 25.0, BOUNDED_MEMBER, "rank_blocks", 1, "partitions", 0, "kept_total"
+            ),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 1, "partitions", 0, "kept_total"),
+        ),
+        (
+            "rank-totals-partitioned-per-period",
+            lambda s: _set(s, -1.0, BOUNDED_MEMBER, "rank_blocks", 1, "kept_total"),
+            "rank_totals_invalid",
+            (BOUNDED_MEMBER, "rank_blocks", 1, "kept_total"),
+        ),
     ],
     ids=[
         "normal-states-warning-count",
@@ -614,6 +655,9 @@ def _skew_shares(summary: dict[str, Any]) -> None:
         "negative-count-below-zero",
         "negative-count-past-ranked-count",
         "kept-count-past-ranked-count",
+        "kept-total-short-of-ranked-total-with-every-rank-kept",
+        "kept-total-past-ranked-total-without-negatives",
+        "kept-total-below-zero-without-negatives",
     ],
 )
 def test_a_summary_off_the_rule_is_refused_at_its_member(

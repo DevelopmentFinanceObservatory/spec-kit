@@ -4777,30 +4777,47 @@ def test_a_carried_code_survives_a_second_step() -> None:
     }
 
 
-def _ready_asks(window: str) -> dict[str, Any]:
+def _ready_asks(window: str | None) -> dict[str, Any]:
+    """A candidates part a pick can post from, its ready entries asking
+    `window`, or asking nothing when `window` is None."""
     part = _offered("spec_s", "spec_t")
+    part["variable_text"] = "debt"
+    for item in part["candidates"]["specs"]:
+        item["definition"]["identity"] = _IDENTITY
+    asked = {} if window is None else {"asked": {"window": window}}
     part["reading_entries"] = {
-        "spec_s": {"entry_kind": "identity", "asked": {"window": window}},
+        "spec_s": {"entry_kind": "identity", **asked},
         "spec_t": {"entry_kind": "identity", "asked": {"window": "named"}},
     }
     return part
 
 
 @pytest.mark.parametrize(
-    ("sibling", "changed_parts"),
+    ("first", "sibling", "changed_parts"),
     [
-        (_ready_asks("named"), []),
-        (_ready_asks("latest"), [1]),
-        ({**_ready_asks("latest"), "reading_entries": {}}, []),
+        (_ready_asks("named"), _ready_asks("named"), []),
+        (_ready_asks("named"), _ready_asks("latest"), [1]),
+        (_ready_asks("named"), {**_ready_asks("named"), "reading_entries": {}}, [1]),
+        (
+            _ready_asks(None),
+            {
+                **_ready_asks(None),
+                "reading_entries": {
+                    "spec_t": {"entry_kind": "identity", "asked": {"window": "named"}}
+                },
+            },
+            [],
+        ),
     ],
-    ids=["asked-kept", "asked-changed", "no-surviving-entry"],
+    ids=["asked-kept", "asked-changed", "entry-lost", "entry-lost-asking-nothing"],
 )
 def test_a_candidates_sibling_keeps_each_readings_asked(
-    sibling: dict[str, Any], changed_parts: list[int]
+    first: dict[str, Any], sibling: dict[str, Any], changed_parts: list[int]
 ) -> None:
     """A candidates sibling whose ready entry under a spec_id both answers
-    serve asks otherwise is a changed part."""
-    before = _answer(_offered("spec_a"), _ready_asks("named"))
+    serve asks otherwise is a changed part, and so is one that loses a ready
+    entry whose `asked` the entry a pick posts without it does not carry."""
+    before = _answer(_offered("spec_a"), first)
     after = _answer(_read("definite", "spec_a"), sibling)
     outcome = validator.chosen_outcome(before, after, 0, {})
     assert outcome["answer"]["chosen"] == {"changed_parts": changed_parts}
