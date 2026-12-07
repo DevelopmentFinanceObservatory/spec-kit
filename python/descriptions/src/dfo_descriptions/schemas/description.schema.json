@@ -1035,6 +1035,45 @@
         "values": {
           "description": "The route that pages the dimension's values.",
           "$ref": "#/$defs/link"
+        },
+        "party_kinds": {
+          "description": "How many of a flow role's values are parties, group totals that add up parties already listed, and residual members holding figures no party has, as search counts an open role's members; the three sum to `count`, and `example_total` names one of the group totals.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "party",
+            "total",
+            "residual"
+          ],
+          "if": {
+            "properties": {
+              "total": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "example_total"
+              ]
+            }
+          },
+          "properties": {
+            "party": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "total": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "residual": {
+              "$ref": "steps.schema.json#/$defs/count"
+            },
+            "example_total": {
+              "description": "One of the group totals, as an example.",
+              "$ref": "#/$defs/ref"
+            }
+          }
         }
       }
     },
