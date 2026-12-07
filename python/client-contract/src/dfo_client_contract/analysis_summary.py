@@ -92,7 +92,11 @@ members, so a reader takes an absent member as null. `check_wire_summary` refuse
 (`rank_totals_invalid`) a block or partition stating some of the four members and not
 the others, a summary where some blocks or partitions state them and others do not,
 totals other than two finite numbers or two nulls, a count other than an integer of at
-least 0, and a `negative_count` or `count` above `ranked_count`.
+least 0, a `negative_count` or `count` above `ranked_count`, and two numeric totals
+that contradict the counts: a `kept_total` other than `ranked_total` when `count`
+equals `ranked_count`, and a `kept_total` below 0 or above `ranked_total` when
+`negative_count` is 0. Both comparisons allow a difference within a relative tolerance
+of 1e-9 or an absolute one of 1e-9.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -1861,7 +1865,8 @@ def _check_rank_totals(
     refused unless it states all of `_RANK_TOTALS_MEMBERS` or none, as every block and
     partition before it did (`stated`, `None` for the first): both totals finite
     numbers or both null, the counts integers of at least 0, `negative_count` and the
-    holder's `count` within `ranked_count`."""
+    holder's `count` within `ranked_count`, and two numeric totals agreeing with the
+    counts (`_check_totals_agree`)."""
     present = [name for name in _RANK_TOTALS_MEMBERS if name in holder]
     holds = bool(present)
     if holds and len(present) != len(_RANK_TOTALS_MEMBERS):
@@ -1918,7 +1923,58 @@ def _check_rank_totals(
                 f"{name} is at most ranked_count, {counts['ranked_count']}",
                 "rank_totals_invalid",
             )
+    ranked_total, kept_total = totals
+    if ranked_total is not None and kept_total is not None:
+        _check_totals_agree(
+            ranked_total=ranked_total,
+            kept_total=kept_total,
+            all_kept=isinstance(count, int)
+            and not isinstance(count, bool)
+            and count == counts["ranked_count"],
+            no_negative=counts["negative_count"] == 0,
+            loc=loc,
+        )
     return True
+
+
+# The totals are sums a producer computes, possibly in another order or precision than
+# `math.fsum`, so two totals over the same ranks may differ in their last bits. A
+# relative tolerance absorbs that for large totals and an absolute one for totals
+# near 0, where a relative tolerance alone accepts no difference at all.
+_TOTALS_REL_TOL = 1e-9
+_TOTALS_ABS_TOL = 1e-9
+
+
+def _totals_close(left: float, right: float) -> bool:
+    return math.isclose(left, right, rel_tol=_TOTALS_REL_TOL, abs_tol=_TOTALS_ABS_TOL)
+
+
+def _check_totals_agree(
+    *,
+    ranked_total: float,
+    kept_total: float,
+    all_kept: bool,
+    no_negative: bool,
+    loc: tuple[str | int, ...],
+) -> None:
+    """Refuse two numeric totals that contradict the counts: `kept_total` other than
+    `ranked_total` when every rank is within `limit` (`all_kept`), and `kept_total`
+    outside 0 to `ranked_total` when no rank is negative (`no_negative`)."""
+    if all_kept and not _totals_close(kept_total, ranked_total):
+        raise _MalformedError(
+            (*loc, "kept_total"),
+            "kept_total equals ranked_total when count equals ranked_count",
+            "rank_totals_invalid",
+        )
+    if no_negative and (
+        (kept_total < 0 and not _totals_close(kept_total, 0.0))
+        or (kept_total > ranked_total and not _totals_close(kept_total, ranked_total))
+    ):
+        raise _MalformedError(
+            (*loc, "kept_total"),
+            "kept_total is within 0 and ranked_total when negative_count is 0",
+            "rank_totals_invalid",
+        )
 
 
 def _check_partitions(block: Mapping[str, Any], loc: tuple[str | int, ...]) -> None:
