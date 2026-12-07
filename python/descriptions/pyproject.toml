@@ -32,10 +32,12 @@ exclude-newer = "7 days"
 # it is pinned explicitly.
 module-name = ["dfo_descriptions"]
 # uv_build ships every non-.py file under the module root by default; this
-# pins the schemas, the operation list and the vector suite explicitly.
+# pins the schemas, the operation list, the vector suite and the flow role-axis
+# mirror explicitly.
 source-include = [
     "src/dfo_descriptions/schemas/*.json",
     "src/dfo_descriptions/vectors/*.json",
+    "src/dfo_descriptions/registry/*.json",
 ]
 
 [dependency-groups]
