@@ -10,6 +10,7 @@ import pytest
 
 from dfo_spec_kit.currency import is_currency_code
 from dfo_spec_kit.units import (
+    CURRENCY_SINGULAR_NOUNS,
     Count,
     Money,
     Other,
@@ -18,8 +19,10 @@ from dfo_spec_kit.units import (
     RelativeChange,
     Unit,
     UnpricedMoney,
+    _load_nouns,
     _row_to_unit,
     complete_prices,
+    currency_noun,
     parse_unit,
 )
 
@@ -269,3 +272,35 @@ _MONEY_ROW = {
 def test_registry_row_refuses_members_its_kind_lacks(row: dict) -> None:
     with pytest.raises(ValueError):
         _row_to_unit(row)
+
+
+@pytest.mark.parametrize(
+    ("currency", "label", "noun", "singular"),
+    [
+        pytest.param(
+            "KES",
+            "Kenyan Shilling",
+            "Kenyan shillings",
+            "Kenyan shilling",
+            id="registry-noun-over-label",
+        ),
+        pytest.param("USD", None, "US dollars", "US dollar", id="us-dollars"),
+        pytest.param(
+            "JPY", None, "Japanese yen", "Japanese yen", id="same-both-numbers"
+        ),
+        pytest.param("XAU", "Gold", "Gold", None, id="unnamed-code-reads-label"),
+        pytest.param("XAU", "", "XAU", None, id="empty-label-reads-code"),
+        pytest.param("QQQ", None, "QQQ", None, id="unlisted-code-reads-code"),
+    ],
+)
+def test_currency_noun_reads_registry_then_label_then_code(
+    currency: str, label: str | None, noun: str, singular: str | None
+) -> None:
+    assert currency_noun(currency, label=label) == noun
+    assert CURRENCY_SINGULAR_NOUNS.get(currency) == singular
+
+
+def test_a_noun_for_an_unlisted_code_is_refused() -> None:
+    data = {"currency_nouns": {"TEU": {"plural": "TEUs", "singular": "TEU"}}}
+    with pytest.raises(ValueError, match="TEU"):
+        _load_nouns(data, frozenset({"EUR"}))
