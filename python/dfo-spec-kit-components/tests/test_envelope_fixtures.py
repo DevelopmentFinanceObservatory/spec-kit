@@ -864,7 +864,9 @@ def test_an_undescribed_stat_card_warns_of_a_left_out_change(
         ("revision_unavailable\n", "not"),
     ],
 )
-def test_a_provenance_warning_may_name_its_code(code: str, refused_by: str | None) -> None:
+def test_a_provenance_warning_may_name_its_code(
+    code: str, refused_by: str | None
+) -> None:
     """A `provenance.warnings` item may carry the source's warning code, so a reader
     can choose by code which warnings it shows; the code is spelled as the code
     registry spells codes. Python's `re.search` lets the pattern's `$` match before
