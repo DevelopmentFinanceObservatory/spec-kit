@@ -25,6 +25,10 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `steps-constant-prices-deflation-basis`,
   `steps-current-prices-deflation-basis-rejected` and
   `steps-deflation-basis-unknown-rejected`.
+- The `state_unit` operation: a step that states a unit the source leaves
+  unstated, such as `Percent` for a growth rate. Its params name `reason`
+  (`source_unstated_for_stat_type`) and `stat_type`. Two step vectors pin it:
+  `steps-state-unit` and `steps-state-unit-without-ref-rejected`.
 - `operations.json` and its schema: retrieval, the nine analysis operations,
   a step of the source's pipeline, the four choices made at mint and a
   card's selection, each with its input roles, policy, unit rule, coverage and
