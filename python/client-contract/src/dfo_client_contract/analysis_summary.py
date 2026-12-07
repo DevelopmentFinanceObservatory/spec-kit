@@ -57,8 +57,10 @@ The rules, each `FieldBound.rule`:
   entry of a list the bound picks out.
 
 Rank totals: a rank's engine states `entities_summable` true when its ranked values
-add up to a total: the measure is additive across entities, no ranked entity is a whole
-total (a party total such as "DAC countries") and no two ranked parties overlap. The
+add up to a total: the measure is additive across entities and no two ranked entities
+overlap. No party total (such as "DAC countries") is ranked beside another party of its
+column, and places sit at one level. One entity overlaps nothing, so a lone party total
+is summable. The
 bound states it nowhere (`dropped`) and gives each shown block and each partition a
 block shows four members, over the ranks the block or partition holds, those past
 `limit` included:
