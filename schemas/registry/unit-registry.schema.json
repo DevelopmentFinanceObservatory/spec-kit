@@ -9,6 +9,7 @@
     "format_version",
     "currency_prefixes",
     "currency_codes",
+    "currency_nouns",
     "units"
   ],
   "properties": {
@@ -32,6 +33,31 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Z]{3}$"
+      }
+    },
+    "currency_nouns": {
+      "description": "The English nouns a currency code reads as, keyed by code and sorted by code. Each key is one of currency_codes. plural names an amount (\"Kenyan shillings\", \"euros\", \"US dollars\"), singular one unit of it (\"Kenyan shilling\"). A code without an entry has no authored noun; a reader falls back to the graph's label for the unit, then to the code.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plural",
+          "singular"
+        ],
+        "properties": {
+          "plural": {
+            "type": "string",
+            "minLength": 1
+          },
+          "singular": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       }
     },
     "units": {

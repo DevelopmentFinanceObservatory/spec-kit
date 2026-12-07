@@ -70,6 +70,20 @@ def _add(row: dict[str, Any]) -> Callable[[dict[str, Any]], None]:
         pytest.param(lambda r: r["units"].reverse(), id="unsorted-rows"),
         pytest.param(lambda r: r["currency_codes"].reverse(), id="unsorted-codes"),
         pytest.param(
+            lambda r: r.update(
+                currency_nouns=dict(reversed(r["currency_nouns"].items()))
+            ),
+            id="unsorted-nouns",
+        ),
+        pytest.param(
+            lambda r: r["currency_nouns"].update(TEU={"plural": "x", "singular": "x"}),
+            id="noun-for-unlisted-code",
+        ),
+        pytest.param(
+            lambda r: r["currency_nouns"]["EUR"].pop("singular"),
+            id="noun-without-singular",
+        ),
+        pytest.param(
             lambda r: r["units"].insert(0, copy.deepcopy(r["units"][0])),
             id="duplicate-ref",
         ),

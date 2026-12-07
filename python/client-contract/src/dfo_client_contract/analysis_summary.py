@@ -20,7 +20,8 @@ The rules, each `FieldBound.rule`:
 
 - `whole`: stated as the full result states it. Never a list.
 - `every`: the list stated whole. Only `warnings`, one entry per condition.
-- `dropped`: not stated. `exclusions` is stated at the top level of the summary.
+- `dropped`: not stated. `exclusions` is stated at the top level of the summary, and a
+  rank's `entities_summable` through its blocks' totals.
 - `head`: the first `cap` entries.
 - `largest`: the `LIST_CAP` entries of largest `abs` of the entry's `measure` (for a
   join's `larger_side`, the larger of `abs(left_value)` and `abs(right_value)`), ties
@@ -41,7 +42,9 @@ The rules, each `FieldBound.rule`:
   states `partition_count` and `omitted_partition_count`, and names its first
   `LIST_CAP` shown and omitted partitions with each one's count. `entity_ranks` holds
   the ranks the shown blocks show, in list order, and `kept_rank_count` counts the
-  ranks within `limit`.
+  ranks within `limit`. When the full result states `entities_summable`
+  (`SUMMABLE_MEMBER`), each shown block, and each partition it shows, states the
+  totals of its ranks (see "Rank totals").
 - `pairs`: the (key, periods) pairs one side alone reports, each stated as
   `{key, period_count, first, last}` with no period list, the first `NAMED_CAP` of
   them. A `share_of` or `quotient_of` pair is first cut to the periods the other side
@@ -52,6 +55,22 @@ The rules, each `FieldBound.rule`:
   omitted partitions name.
 - `stated`: a fact the bound states and the full result does not: a count, or an
   entry of a list the bound picks out.
+
+Rank totals: a rank's engine states `entities_summable` true when its ranked values
+add up to a total: the measure is additive across entities, no ranked entity is a whole
+total (a party total such as "DAC countries") and no two ranked parties overlap. The
+bound states it nowhere (`dropped`) and gives each shown block and each partition a
+block shows three members, over the ranks the block or partition holds:
+
+- `ranked_total`: the correctly rounded sum (`math.fsum`) of the `value` of every rank,
+  those past `limit` included; null when `entities_summable` is false;
+- `kept_total`: the same sum over the ranks within `limit`; null when
+  `entities_summable` is false;
+- `negative_count`: how many ranks hold a negative `value`.
+
+A share of `ranked_total` reads as a share of the whole only when `negative_count` is 0.
+A result that does not state `entities_summable` gives no block or partition these
+members, so a reader takes an absent member as null.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -102,7 +121,7 @@ each rank block shows the partitions and ranks `preview_counts` gives). A summar
 `fit_summary` returns passes it by construction.
 
 `bound_result` reads only the field each cut ranks or groups on from the entries it
-leaves out, and copies only those it keeps. A list may be any sequence and an entry any
+leaves out, and a rank's `value` when it states totals, and copies only those it keeps. A list may be any sequence and an entry any
 mapping, so a producer can pass views that build an entry when it is read.
 """
 
@@ -110,6 +129,7 @@ from __future__ import annotations
 
 import heapq
 import json
+import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, TypeGuard
@@ -125,6 +145,7 @@ __all__ = [
     "OVER_BUDGET_CODE",
     "PAIRED",
     "PERIOD_CAP",
+    "SUMMABLE_MEMBER",
     "SUMMARY_MAX_BYTES",
     "SUMMARY_TABLE",
     "WARNING_TEXT_CAP",
@@ -160,6 +181,10 @@ CAP_STAMPS: Mapping[str, int] = {
 # The summary member of a full result, and of a bounded one.
 FULL_MEMBER = "result"
 BOUNDED_MEMBER = "bounded"
+
+# The member of a full rank result that says whether its ranked values add up, from
+# which each rank block's totals are stated (see "Rank totals" in the module docstring).
+SUMMABLE_MEMBER = "entities_summable"
 
 # The member, and its code, that replace `bounded` past `SUMMARY_MAX_BYTES`.
 DETAIL_OMITTED_MEMBER = "detail_omitted"
@@ -503,6 +528,7 @@ _RANK = (
     *_whole("per_period", "limit"),
     _EXCLUSIONS,
     *_whole("window_period_count"),
+    FieldBound(name=SUMMABLE_MEMBER, rule="dropped"),
     FieldBound(name="private_parties", rule="named_parties", source=("entity_ranks",)),
     _head("pooled_parties"),
 )
@@ -1266,24 +1292,61 @@ def _rule_object(
     return {bound.name: inner}
 
 
+@dataclass(frozen=True, kw_only=True)
+class _Totals:
+    """A rank's values, read when its result states `entities_summable`: every rank's
+    `value`, and whether the values add up across the ranked entities."""
+
+    values: Sequence[float]
+    summable: bool
+
+    def stated(self, ranked: Iterable[int], kept: Iterable[int]) -> dict[str, Any]:
+        """The totals of the ranks at `ranked`, those at `kept` within them, as
+        `ranked_total`, `kept_total` and `negative_count`."""
+        ranked_values = [self.values[position] for position in ranked]
+        negative_count = sum(1 for value in ranked_values if value < 0)
+        if not self.summable:
+            return {
+                "ranked_total": None,
+                "kept_total": None,
+                "negative_count": negative_count,
+            }
+        return {
+            "ranked_total": math.fsum(ranked_values),
+            "kept_total": math.fsum(self.values[position] for position in kept),
+            "negative_count": negative_count,
+        }
+
+
 def _rank_block(
     keys: Mapping[int, KeyPairs],
     positions: Sequence[int],
     *,
+    ranked: Sequence[int],
+    totals: _Totals | None,
     period: str | None,
     within: frozenset[str],
 ) -> tuple[dict[str, Any], list[int], set[tuple[str, str]]]:
     """One rank block's facts as JSON, the positions of the ranks it shows, and the key
     pairs its named omitted partitions name. Unpartitioned, a block shows its first
     `LIST_CAP` ranks; partitioned, the ranks `preview_counts` shares across its
-    partitions, and names the first `LIST_CAP` partitions it omits."""
+    partitions, and names the first `LIST_CAP` partitions it omits. `positions` are the
+    block's ranks within `limit` and `ranked` all of them; with `totals` the block and
+    each shown partition state their totals (`_Totals.stated`)."""
     block: dict[str, Any] = {"time_period": period, "count": len(positions)}
+    if totals is not None:
+        block |= totals.stated(ranked, positions)
     if not within:
         return block, list(positions[:LIST_CAP]), set()
     groups: dict[KeyPairs, list[int]] = {}
     for position in positions:
         key = tuple(pair for pair in keys[position] if pair[0] in within)
         groups.setdefault(key, []).append(position)
+    ranked_groups: dict[KeyPairs, list[int]] = {}
+    if totals is not None:
+        for position in ranked:
+            key = tuple(pair for pair in keys[position] if pair[0] in within)
+            ranked_groups.setdefault(key, []).append(position)
     counts = preview_counts([len(group) for group in groups.values()], LIST_CAP)
     shown: list[int] = []
     partitions: list[dict[str, Any]] = []
@@ -1292,7 +1355,10 @@ def _rank_block(
     for (key, group), count in zip(groups.items(), counts, strict=True):
         if count:
             shown.extend(group[:count])
-            partitions.append({"key": _key_json(key), "count": len(group)})
+            partition = {"key": _key_json(key), "count": len(group)}
+            if totals is not None:
+                partition |= totals.stated(ranked_groups[key], group)
+            partitions.append(partition)
             continue
         if len(omitted) < LIST_CAP:
             named.update(key)
@@ -1316,6 +1382,7 @@ def _rule_rank_blocks(
     per_period = result.get("per_period")
     if not isinstance(per_period, bool):
         raise _MalformedError(("per_period",), "per_period is a boolean")
+    totals = _rank_totals(result, ranks, name)
     limit = result.get("limit")
     if limit is None:
         kept = list(range(len(ranks)))
@@ -1329,15 +1396,15 @@ def _rule_rank_blocks(
         ]
     by_period: dict[str | None, list[int]] = {} if per_period else {None: []}
     for position in kept:
-        period = (
-            _text(
-                _field(ranks, name, position, "time_period"),
-                (name, position, "time_period"),
-            )
-            if per_period
-            else None
-        )
-        by_period.setdefault(period, []).append(position)
+        by_period.setdefault(
+            _rank_period(ranks, name, position, per_period), []
+        ).append(position)
+    ranked_by_period: dict[str | None, list[int]] = {}
+    if totals is not None:
+        for position in range(len(ranks)):
+            ranked_by_period.setdefault(
+                _rank_period(ranks, name, position, per_period), []
+            ).append(position)
     periods = list(by_period)
     order = sorted(range(len(periods)), key=lambda i: periods[i] or "")
     shown_blocks = {order[i] for i in period_window(len(order))}
@@ -1356,8 +1423,19 @@ def _rule_rank_blocks(
             if within
             else {}
         )
+        ranked = ranked_by_period.get(period, [])
+        if within and totals is not None:
+            keys |= {
+                position: _entry_key(ranks, name, position, "entity_key")
+                for position in ranked
+            }
         block, block_shown, named = _rank_block(
-            keys, positions, period=period, within=within
+            keys,
+            positions,
+            ranked=ranked,
+            totals=totals,
+            period=period,
+            within=within,
         )
         blocks.append(block)
         shown.extend(block_shown)
@@ -1376,6 +1454,30 @@ def _rule_rank_blocks(
         "rank_blocks": blocks,
         "rank_block_count": len(periods),
     }
+
+
+def _rank_period(
+    ranks: Sequence[Any], name: str, position: int, per_period: bool
+) -> str | None:
+    """The block the rank at `position` falls in: its period under `per_period`."""
+    if not per_period:
+        return None
+    return _text(
+        _field(ranks, name, position, "time_period"), (name, position, "time_period")
+    )
+
+
+def _rank_totals(
+    result: Mapping[str, Any], ranks: Sequence[Any], name: str
+) -> _Totals | None:
+    """The values a rank's blocks total, `None` when the result does not state
+    `entities_summable`."""
+    if SUMMABLE_MEMBER not in result:
+        return None
+    summable = result[SUMMABLE_MEMBER]
+    if not isinstance(summable, bool):
+        raise _MalformedError((SUMMABLE_MEMBER,), f"{SUMMABLE_MEMBER} is a boolean")
+    return _Totals(values=_numbers(ranks, name, "value"), summable=summable)
 
 
 def _rule_named_parties(

@@ -273,12 +273,24 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
             lambda result: result["entity_ranks"][0].update(rank="1"),
             ("result", "entity_ranks", 0, "rank"),
         ),
+        (
+            "rank-totals-limit",
+            lambda result: result.update(entities_summable="yes"),
+            ("result", "entities_summable"),
+        ),
+        (
+            "rank-totals-limit",
+            lambda result: result["entity_ranks"][30].update(value=None),
+            ("result", "entity_ranks", 30, "value"),
+        ),
     ],
     ids=[
         "states-a-count",
         "measure-not-a-number",
         "whole-field-a-list",
         "rank-not-int",
+        "summable-not-a-boolean",
+        "ranked-value-past-limit-not-a-number",
     ],
 )
 def test_a_malformed_full_result_is_refused_at_its_field(

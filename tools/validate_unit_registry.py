@@ -12,8 +12,9 @@ Run with: uv run tools/validate_unit_registry.py
 
 Beyond schema conformance (closed rows per kind, member types, the
 `format_version` pin), this checks what the schema cannot express: rows are
-sorted by `ref` and each `ref` appears once, `currency_codes` is sorted, no
-row also matches a currency prefix rule, and the packaged mirror
+sorted by `ref` and each `ref` appears once, `currency_codes` is sorted,
+`currency_nouns` is sorted by code and names only codes `currency_codes`
+lists, no row also matches a currency prefix rule, and the packaged mirror
 (`python/spec-kit/src/dfo_spec_kit/units/units.json`) is byte-identical to
 the canonical file. It does not import `dfo_spec_kit`.
 """
@@ -84,6 +85,15 @@ def check_rows(registry: dict[str, Any]) -> list[str]:
     codes = registry["currency_codes"]
     if codes != sorted(codes):
         problems.append("currency_codes is not sorted")
+    nouns = list(registry["currency_nouns"])
+    if nouns != sorted(nouns):
+        problems.append("currency_nouns is not sorted by code")
+    listed = frozenset(codes)
+    problems.extend(
+        f"currency noun for {code!r}, which is not in currency_codes"
+        for code in nouns
+        if code not in listed
+    )
     refs = [row["ref"] for row in registry["units"]]
     if refs != sorted(refs):
         problems.append("units is not sorted by ref")
