@@ -856,6 +856,36 @@ def test_an_undescribed_stat_card_warns_of_a_left_out_change(
         ]
 
 
+@pytest.mark.parametrize(
+    ("code", "valid"),
+    [("revision_unavailable", True), ("Revision-Unavailable", False)],
+)
+def test_a_provenance_warning_may_name_its_code(code: str, valid: bool) -> None:
+    """A `provenance.warnings` item may carry the source's warning code, so a reader
+    can choose by code which warnings it shows; the code is spelled as the code
+    registry spells codes."""
+    payload = _load("fixtures/stat_card/payload.json")
+    payload["provenance"]["warnings"] = [
+        {
+            "kind": "provisional",
+            "code": code,
+            "detail": "The latest revision is unavailable.",
+        }
+    ]
+    if valid:
+        _VALIDATOR.validate(payload)
+    else:
+        with pytest.raises(ValidationError) as excinfo:
+            _VALIDATOR.validate(payload)
+        assert excinfo.value.validator == "pattern"
+        assert list(excinfo.value.absolute_path) == [
+            "provenance",
+            "warnings",
+            0,
+            "code",
+        ]
+
+
 def test_a_version_description_on_a_card_is_rejected() -> None:
     """A card carries its own revision's description. The dataset version's
     description in the `description-worked-example` vector validates against the
