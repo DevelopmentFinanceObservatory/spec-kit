@@ -307,20 +307,35 @@ def test_a_malformed_full_result_is_refused_at_its_field(
 
 @pytest.mark.parametrize(
     "values",
-    [[math.inf, 1.0, 2.0], [math.inf, -math.inf, 0.0], [math.nan, 1.0, 2.0]],
-    ids=["infinite-value", "infinities-of-both-signs", "nan-value"],
+    [
+        [1.5e308, 1.5e308, 1.0e308, 0.0],
+        [math.inf, 1.0, 2.0, 0.0],
+        [math.inf, -math.inf, 0.0, 0.0],
+        [math.nan, 1.0, 2.0, 0.0],
+    ],
+    ids=[
+        "finite-sum-past-float-range",
+        "infinite-value",
+        "infinities-of-both-signs",
+        "nan-value",
+    ],
 )
-def test_a_summable_rank_over_non_finite_values_states_null_totals(
+def test_a_summable_rank_whose_sum_is_not_finite_states_null_totals(
     values: list[float], fulls: dict[str, dict[str, Any]]
 ) -> None:
-    full = _vector_full("rank-totals-overflow", fulls)
+    """`math.fsum` raises `OverflowError` on finite values past the float range and
+    `ValueError` on infinities of both signs; both totals are null and the ranking
+    stays."""
+    full = _vector_full("rank-totals-all-zero", fulls)
     for entry, value in zip(full["result"]["entity_ranks"], values, strict=True):
         entry["value"] = value
 
-    (block,) = bound_result(full)[BOUNDED_MEMBER]["rank_blocks"]
+    bounded = bound_result(full)[BOUNDED_MEMBER]
+    (block,) = bounded["rank_blocks"]
 
     assert (block["ranked_total"], block["kept_total"]) == (None, None)
-    assert block["ranked_count"] == 3
+    assert (block["count"], block["ranked_count"]) == (4, 4)
+    assert len(bounded["entity_ranks"]) == 4
 
 
 class _Entry(Mapping[str, Any]):
