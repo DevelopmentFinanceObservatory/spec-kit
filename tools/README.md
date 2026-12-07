@@ -26,7 +26,7 @@ uv run tools/validate_flow_role_axes.py
 uv run tools/validate_warning_reasons.py
 ```
 
-`validate_unit_registry.py` validates `registries/units.json` against `schemas/registry/unit-registry.schema.json` (closed rows per kind, member types and the `format_version` pin) and checks what the schema cannot express: rows sorted by `ref` with each `ref` once, `currency_codes` sorted, no row that also matches a currency prefix rule, and byte-identity with the packaged mirror. It does not import `dfo_spec_kit`. Also a PEP 723 script:
+`validate_unit_registry.py` validates `registries/units.json` against `schemas/registry/unit-registry.schema.json` (closed rows per kind, member types and the `format_version` pin) and checks what the schema cannot express: rows sorted by `ref` with each `ref` once, `currency_codes` sorted, `currency_nouns` sorted by code and naming only listed codes, no row that also matches a currency prefix rule, and byte-identity with the packaged mirror. It does not import `dfo_spec_kit`. Also a PEP 723 script:
 
 ```bash
 uv run tools/validate_unit_registry.py
@@ -74,4 +74,4 @@ uv run tools/capture_client_contract.py record --cloud-run-token
 uv run tools/validate_unit_vectors.py
 ```
 
-The `registry` job in `.github/workflows/ci.yml` runs all of them and `pytest tools/tests`. It runs on every pull request into `dev` or `main` and on every push to either branch. A draft pull request runs no jobs until it is marked ready for review.
+The `registry` job in `.github/workflows/ci.yml` runs all of them, and the `tools-tests` job runs `pytest tools/tests` in parallel shards. Both run on every pull request into `dev` or `main` and on every push to either branch. A draft pull request runs no jobs until it is marked ready for review.

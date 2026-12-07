@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate registries/flow-role-axes.json against
 schemas/registry/flow-role-axis-registry.schema.json.
@@ -11,7 +13,8 @@ Run with: uv run tools/validate_flow_role_axes.py
 
 Beyond schema conformance, this checks what the schema cannot express:
 entries are sorted by `role`, each `role` appears once, and the packaged
-mirror (`python/spec-kit/src/dfo_spec_kit/registry/flow-role-axes.json`) is
+mirrors (`python/spec-kit/src/dfo_spec_kit/registry/flow-role-axes.json` and
+`python/descriptions/src/dfo_descriptions/registry/flow-role-axes.json`) are
 byte-identical to the canonical file. It does not import `dfo_spec_kit`.
 """
 
@@ -27,7 +30,10 @@ import jsonschema
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "registry" / "flow-role-axis-registry.schema.json"
 REGISTRY_PATH = REPO_ROOT / "registries" / "flow-role-axes.json"
-MIRROR_PATH = REPO_ROOT / "python/spec-kit/src/dfo_spec_kit/registry/flow-role-axes.json"
+MIRROR_PATHS = (
+    REPO_ROOT / "python/spec-kit/src/dfo_spec_kit/registry/flow-role-axes.json",
+    REPO_ROOT / "python/descriptions/src/dfo_descriptions/registry/flow-role-axes.json",
+)
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -70,11 +76,12 @@ def check_entries(registry: dict[str, Any]) -> list[str]:
 
 
 def check_mirror() -> list[str]:
-    if MIRROR_PATH.read_bytes() != REGISTRY_PATH.read_bytes():
-        mirror = MIRROR_PATH.relative_to(REPO_ROOT)
-        canonical = REGISTRY_PATH.relative_to(REPO_ROOT)
-        return [f"{mirror} is not byte-identical to {canonical}"]
-    return []
+    canonical = REGISTRY_PATH.relative_to(REPO_ROOT)
+    return [
+        f"{mirror.relative_to(REPO_ROOT)} is not byte-identical to {canonical}"
+        for mirror in MIRROR_PATHS
+        if mirror.read_bytes() != REGISTRY_PATH.read_bytes()
+    ]
 
 
 def validate() -> list[str]:

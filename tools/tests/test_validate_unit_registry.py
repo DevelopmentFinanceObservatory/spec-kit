@@ -55,7 +55,7 @@ def _add(row: dict[str, Any]) -> Callable[[dict[str, Any]], None]:
 @pytest.mark.parametrize(
     "mutate",
     [
-        pytest.param(lambda r: r.update(format_version=2), id="format-version"),
+        pytest.param(lambda r: r.update(format_version=1), id="format-version"),
         pytest.param(_set("Percent", currency="USD"), id="percent-extra-member"),
         pytest.param(_set("SDG_NUMBER", prices=None), id="count-extra-member"),
         pytest.param(_set("SDG_CU_USD", method=None), id="money-retired-member"),
@@ -69,6 +69,20 @@ def _add(row: dict[str, Any]) -> Callable[[dict[str, Any]], None]:
         pytest.param(_set("SDG_CON_USD", base_year="2015"), id="string-base-year"),
         pytest.param(lambda r: r["units"].reverse(), id="unsorted-rows"),
         pytest.param(lambda r: r["currency_codes"].reverse(), id="unsorted-codes"),
+        pytest.param(
+            lambda r: r.update(
+                currency_nouns=dict(reversed(r["currency_nouns"].items()))
+            ),
+            id="unsorted-nouns",
+        ),
+        pytest.param(
+            lambda r: r["currency_nouns"].update(TEU={"plural": "x", "singular": "x"}),
+            id="noun-for-unlisted-code",
+        ),
+        pytest.param(
+            lambda r: r["currency_nouns"]["EUR"].pop("singular"),
+            id="noun-without-singular",
+        ),
         pytest.param(
             lambda r: r["units"].insert(0, copy.deepcopy(r["units"][0])),
             id="duplicate-ref",

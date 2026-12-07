@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate registries/warning-reasons.json against
 schemas/registry/warning-reason-registry.schema.json.

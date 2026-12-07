@@ -1,9 +1,12 @@
 name: CI
 
 # A draft pull request runs no jobs. `ready_for_review` is in the types so that
-# marking it ready starts the run: without it the skipped jobs would stand as
+# marking it ready starts the run. Without it the skipped jobs would stand as
 # passing required checks on the commit and nothing would have tested it. A push
 # to dev or main still runs, as the only test of the merged tree.
+#
+# No path filter applies. `ci` is the required check, and a filtered-out
+# docs-only pull request would wait for it forever.
 on:
   push:
     branches: [dev, main]
@@ -11,10 +14,30 @@ on:
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review]
 
+# A new push to a pull request cancels the run on its previous commit. Each
+# push to dev or main runs in full under its own SHA.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# Every job installs this uv release, so a new uv reaches CI through a reviewed
+# change to this line. Dependabot does not update it. No job pushes, so no
+# checkout keeps the token in .git/config.
+env:
+  UV_VERSION: "0.13.10"
+
 jobs:
   lint:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Every `uv run` fails if uv.lock is out of date, so CI tests the
+    # committed resolution.
+    env:
+      UV_LOCKED: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -35,24 +58,27 @@ jobs:
       run:
         working-directory: ${{ matrix.package }}
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
-
-      - name: Cache uv
-        uses: actions/cache@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ~/.cache/uv
-          key: ${{ runner.os }}-uv-${{ hashFiles(format('{0}/uv.lock', matrix.package)) }}
-          restore-keys: |
-            ${{ runner.os }}-uv-
+          persist-credentials: false
+
+      # The cache key hashes the package's lockfile. The suffix matches the
+      # test job's 3.12 leg, which installs the same environment and alone
+      # saves it.
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: ${{ matrix.package }}/uv.lock
+          cache-suffix: "3.12"
+          save-cache: false
 
       - name: Set up Python 3.12
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --locked
 
       - name: Run ruff check
         run: uv run ruff check .
@@ -66,6 +92,9 @@ jobs:
   test:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UV_LOCKED: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -83,24 +112,23 @@ jobs:
       run:
         working-directory: ${{ matrix.package }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
-
-      - name: Cache uv
-        uses: actions/cache@v6
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          path: ~/.cache/uv
-          key: ${{ runner.os }}-uv-${{ matrix.python-version }}-${{ hashFiles(format('{0}/uv.lock', matrix.package)) }}
-          restore-keys: |
-            ${{ runner.os }}-uv-${{ matrix.python-version }}-
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: ${{ matrix.package }}/uv.lock
+          cache-suffix: ${{ matrix.python-version }}
 
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --frozen --python ${{ matrix.python-version }}
+        run: uv sync --locked --python ${{ matrix.python-version }}
 
       - name: Run pytest
         run: uv run pytest
@@ -108,18 +136,27 @@ jobs:
   registry:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history and every branch, so origin/main, the published
           # release, is there for the validator's compatibility check.
           fetch-depth: 0
+          persist-credentials: false
 
+      # The validators are PEP 723 scripts with no lockfile, so the cache key
+      # hashes the scripts, whose headers name their dependencies.
       - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: tools/*.py
+          cache-suffix: registry
 
       - name: Validate code registry
         run: uv run tools/validate_registry.py --baseline origin/main
@@ -135,9 +172,6 @@ jobs:
 
       - name: Validate flow role-axis registry
         run: uv run tools/validate_flow_role_axes.py
-
-      - name: Test the registry validator
-        run: uv run --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
 
       - name: Validate identity vectors
         run: uv run tools/validate_vectors.py
@@ -156,3 +190,85 @@ jobs:
 
       - name: Validate the client contract
         run: uv run tools/validate_client_contract.py
+
+  # The tests of the validators, split into shards that run in parallel.
+  # Most of their time goes to the cases of test_a_broken_contract_is_reported,
+  # each a full validation of the client contract. tools/tests/conftest.py
+  # keeps the tests whose index modulo N is k - 1 for TOOLS_TESTS_SHARD=k/N
+  # and reports the rest as deselected, so each shard's summary counts the
+  # whole suite. N comes from the matrix size, so a shard list edited
+  # without the divisor cannot leave tests unrun.
+  tools-tests:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every shard installs the same packages, so only the first saves.
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: tools/*.py
+          cache-suffix: tools-tests
+          save-cache: ${{ matrix.shard == 1 }}
+
+      # `--exclude-newer` keeps the unpinned `--with` packages to releases at
+      # least 7 days old, as the package lockfiles and script headers do.
+      - name: Test the registry validator
+        env:
+          TOOLS_TESTS_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: uv run --exclude-newer "7 days" --with jsonschema --with pyarrow --with pytest pytest tools/tests -q
+
+  # actionlint (with shellcheck over every run block) and zizmor read the
+  # files under .github only. The actionlint image is pinned by its
+  # multi-arch index digest and zizmor by release. zizmor runs offline, so
+  # the gate depends on no outside data and gives the same answer locally.
+  workflow-lint:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+
+      - name: actionlint
+        run: >-
+          docker run --rm --volume "$PWD:/repo" --workdir /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          -color
+
+      - name: zizmor
+        run: uvx --exclude-newer "7 days" zizmor==1.33.1 --offline .github
+
+  # The check for the branch rulesets to require. A required check skipped by `if:`
+  # counts as passed, so this job carries no condition beyond the draft one.
+  # `always()` makes it run after a failed or cancelled job, and it fails
+  # unless every job it needs succeeded, which covers every matrix leg.
+  ci:
+    if: always() && github.event.pull_request.draft != true
+    needs: [lint, test, registry, tools-tests, workflow-lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(. == "success")' <<< "$RESULTS"

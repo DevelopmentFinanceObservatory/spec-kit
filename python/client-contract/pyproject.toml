@@ -18,8 +18,11 @@ classifiers = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11.29,<0.12"]
+requires = ["uv_build>=0.11.29,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv]
+exclude-newer = "7 days"
 
 [tool.uv.build-backend]
 # The distribution name (dfo-spec-kit-client-contract) does not match the

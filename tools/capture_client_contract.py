@@ -4,6 +4,8 @@
 #     "jsonschema>=4.23",
 #     "pyarrow>=15",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Capture the client contract's served document and record its scenarios.
 
@@ -106,12 +108,15 @@ from validate_client_contract import (
     answer_gaps,
     answer_members,
     answer_outcome,
+    answer_status,
     artifact_route,
     body_path,
     build_body,
     candidate_label,
+    carried_codes,
     choice_for,
     choice_input,
+    chosen_outcome,
     data_warning,
     dataset_summary,
     digest_of,
@@ -882,8 +887,10 @@ class Session:
                 posts = choice_input(answer, choice)
             except ClientError as error:
                 raise read_from(error, answer.trace_id) from None
-            answers.append(self._resolve(posts))
-            return self._answered(answers[0])
+            chosen = self._resolve(posts)
+            codes = carried_codes(answer, chosen, choice.part, followed=False)
+            answers.append(replace(chosen, codes=codes))
+            return chosen_outcome(answer, chosen, choice.part, self.gap_kinds)
 
         self._step(step, run)
         return answers[0] if answers else None
@@ -902,8 +909,10 @@ class Session:
                 posts = source_request(answer, part, source)
             except ClientError as error:
                 raise read_from(error, answer.trace_id) from None
-            answers.append(self._resolve(posts))
-            return followed_outcome(answer, answers[0], part, self.gap_kinds)
+            followed = self._resolve(posts)
+            codes = carried_codes(answer, followed, part, followed=True)
+            answers.append(replace(followed, codes=codes))
+            return followed_outcome(answer, followed, part, self.gap_kinds)
 
         self._step({"op": "follow_source", "part": part, "source": source}, run)
         return answers[0] if answers else None
@@ -1689,6 +1698,11 @@ def _answer_candidates(s: Session, ctx: Context) -> None:
         "Search answers the picked reading definite",
     )
     if chosen is not None:
+        ready = answer.parts[0].get("reading_entries", {}).get(picked, {})
+        require(
+            "asked" in ready and chosen.parts[0].get("asked") == ready["asked"],
+            "the picked reading keeps what its ready entry asked",
+        )
         s.fetch_answer(chosen)
 
 
@@ -1907,6 +1921,14 @@ def _search_place(question: str, parts: int) -> Callable[[Session, Context], Non
     return run
 
 
+def _untouched(s: Session) -> None:
+    """The last choice left every other part as the answer held it."""
+    require(
+        s.expect[-1].get("answer", {}).get("chosen") == {"changed_parts": []},
+        "every part but the chosen one keeps its reading and its choices",
+    )
+
+
 def _choose_place(
     question: str, parts: int, part: int | str | None
 ) -> Callable[[Session, Context], None]:
@@ -1921,6 +1943,7 @@ def _choose_place(
             chosen is not None and _statuses(chosen)[index] == "definite",
             "the chosen part answers definite",
         )
+        _untouched(s)
 
     return run
 
@@ -1996,6 +2019,7 @@ def _choose_candidate_two_parts(s: Session, ctx: Context) -> None:
         chosen is not None and _statuses(chosen) == ["definite", "definite"],
         "the choice answers both parts definite",
     )
+    _untouched(s)
     if chosen is not None:
         s.fetch_answer(chosen)
 
@@ -2008,6 +2032,7 @@ def _resubmit_candidates_sibling(s: Session, ctx: Context) -> None:
         chosen is not None and _statuses(chosen) == ["definite", "candidates"],
         "the choice settles part 0 and leaves part 1's candidates",
     )
+    _untouched(s)
     if chosen is not None:
         before = [c["spec_id"] for c in answer.parts[1]["candidates"]["specs"]]
         after = [c["spec_id"] for c in chosen.parts[1]["candidates"]["specs"]]
@@ -2028,6 +2053,7 @@ def _choose_candidate_echoes_assumptions(s: Session, ctx: Context) -> None:
         chosen is not None and _statuses(chosen) == ["definite", "definite"],
         "the choice answers both parts definite",
     )
+    _untouched(s)
     if chosen is not None:
         require(
             chosen.parts[1].get("assumptions") == stated,
@@ -2055,6 +2081,12 @@ def _choose_beside_followed_source(s: Session, ctx: Context) -> None:
         chosen is not None and _statuses(chosen) == ["definite", "definite"],
         "the choice answers both parts definite",
     )
+    _untouched(s)
+    posted = s.recorder.exchanges[-1]["request"]["json"]["input"]["entries"][1]
+    require(
+        posted == entry,
+        "the choice posts the followed part's switched entry, its origin included",
+    )
     if chosen is not None:
         current = [row["key"] for row in chosen.parts[1]["sources"] if row["current"]]
         require(current == [key], "part 1 stays on the source the click followed")
@@ -2081,6 +2113,7 @@ def _choose_option_beside_definite(s: Session, ctx: Context) -> None:
         and _statuses(chosen)[1] in ("definite", "candidates"),
         "part 0 stays definite and part 1 answers in the chosen direction",
     )
+    _untouched(s)
 
 
 def _fetch_ref_newest_version(s: Session, ctx: Context) -> None:
@@ -2104,6 +2137,7 @@ def _resubmit_placeholder(s: Session, ctx: Context) -> None:
         chosen is not None and _statuses(chosen)[0] == "definite",
         "the choice settles part 0",
     )
+    _untouched(s)
 
 
 def _analysis_rank_partitioned(s: Session, ctx: Context) -> None:
@@ -2442,7 +2476,8 @@ RECORDED = (
         "choose-place-two-parts",
         'Choosing "Congo [DRC]" on part 1 of a two-part answer posts dataset_resubmit with one '
         "entry per part in part order: part 0, still a refusal, as its entry unchanged, and "
-        "the chosen option's data_query part as a parsed entry. Part 1 answers definite.",
+        "the chosen option's data_query part as a parsed entry. Part 1 answers definite, and "
+        "part 0 keeps both its options.",
         _choose_place(TWO_PLACES, 2, 1),
     ),
     Recorded(
@@ -3673,14 +3708,16 @@ def _assumption_clause(part_index: int, texts: Sequence[str]) -> list[dict[str, 
 
 def _picked_reading_assumes(parent: dict[str, Any], ctx: Context) -> Derived:
     """The parent's search and pick, with the picked reading's
-    reading_assumptions entry holding one declared default. The resubmit
-    echoes it unchanged, and Search's answer states it."""
+    reading_assumptions entry, and its ready entry's assumptions, holding one
+    declared default. The resubmit echoes it unchanged, and Search's answer
+    states it."""
     exchanges = copy.deepcopy(parent["exchanges"][:2])
     search, resubmit = exchanges
     part = search["response"]["json"]["parts"][0]
     spec_id = part["candidates"]["specs"][0]["spec_id"]
     require(part["reading_assumptions"][spec_id] == [], "the reading assumes nothing")
     part["reading_assumptions"][spec_id] = [copy.deepcopy(_DECLARED_DEFAULT)]
+    part["reading_entries"][spec_id]["assumptions"] = [copy.deepcopy(_DECLARED_DEFAULT)]
     (entry,) = resubmit["request"]["json"]["input"]["entries"]
     entry["assumptions"] = [copy.deepcopy(_DECLARED_DEFAULT)]
     body = resubmit["response"]["json"]
@@ -3700,7 +3737,7 @@ def _picked_reading_assumes(parent: dict[str, Any], ctx: Context) -> Derived:
         exchanges,
         [
             answer_outcome(answer, kinds),
-            answer_outcome(answer_from_body(body), kinds),
+            chosen_outcome(answer, answer_from_body(body), 0, kinds),
         ],
     )
 
@@ -3936,16 +3973,24 @@ def _choice_without_data_query(parent: dict[str, Any], ctx: Context) -> Derived:
     return derived
 
 
-def _choice_posted(edit: BodyEdit) -> Callable[[dict[str, Any], Context], Derived]:
+def _choice_posted(
+    edit: BodyEdit, *, kept: Sequence[int] = ()
+) -> Callable[[dict[str, Any], Context], Derived]:
     """The parent's search, its answer body changed by `edit`, then its
     choice, which posts the input the rules give for the changed answer and
-    takes the parent's recorded response to it."""
+    takes the parent's recorded response to it, with each part at an index
+    in `kept` the changed answer's part, as an untouched part answers."""
 
     def derive(parent: dict[str, Any], ctx: Context) -> Derived:
         search, choose = parent["call"]
         canned = copy.deepcopy(parent["exchanges"][:2])
         body = edit(canned[0]["response"]["json"], ctx)
         canned[0]["response"]["json"] = body
+        answered = canned[1]["response"]["json"]
+        for index in kept:
+            answered["parts"][index] = copy.deepcopy(body["parts"][index])
+        if kept:
+            answered["status"] = answer_status(answered["parts"])
         answer = answer_from_body(body)
         choice = choice_for(
             answer, gap_kinds(ctx.actions), choose.get("part"), choose["option"]
@@ -4093,12 +4138,15 @@ def _malformed_echo_items(body: Any, ctx: Context) -> Any:
     """The definite part has no entry, its operations hold 42, an operation
     whose verb is a number and one whose over and target_year are not read
     before GROWTH, its assumptions end with a string, one whose text is null
-    and one with a number among its refs and an unknown member, and the chosen
-    candidate's reading_assumptions, empty in the parent, hold 7 and an
-    assumption whose text is null, so none of them reads."""
+    and one with a number among its refs and an unknown member, and the
+    candidates part has no reading_entries, as from a server that serves
+    none, so the pick builds its identity, and the chosen candidate's
+    reading_assumptions, empty in the parent, hold 7 and an assumption whose
+    text is null, so none of them reads."""
     body = copy.deepcopy(body)
     candidates, definite = body["parts"]
     definite.pop("entry", None)
+    candidates.pop("reading_entries", None)
     spec_id = candidates["candidates"]["specs"][0]["spec_id"]
     unread = [7, copy.deepcopy(_ASSUMPTION_BAD_TEXT)]
     candidates["reading_assumptions"][spec_id] += unread
@@ -4600,6 +4648,108 @@ def _stored_versions_missing(parent: dict[str, Any], ctx: Context) -> Derived:
     canned = [_heads_exchange(spec_ids, heads, "e7a2c9f04b1d46839c0e5b7a2d8f3c15")]
     targets = [{"tree": parent["call"][0]["tree"]}, _heads_spec(unheld)]
     return _run_stored_versions(ctx, [{"targets": targets}], canned)
+
+
+_SEARCH_DOWN = _problem(
+    "service_unavailable",
+    503,
+    "Service Unavailable",
+    "Search is unavailable.",
+    retryable=False,
+)
+
+
+def _parent_choice(parent: dict[str, Any], *, sources: bool) -> list[dict[str, Any]]:
+    """The parent's search and its choice on part 1, as recorded, but that
+    the choice's answer serves no sentence_plan, its part 1 no `sources`
+    unless `sources`, and that part's spec no
+    scope_choices, slot_options or sentence_plan and converts to no currency
+    (`unit_conversion` null): members no step reads, left out to keep the
+    record small."""
+    canned = copy.deepcopy(parent["exchanges"][:2])
+    body = canned[1]["response"]["json"]
+    body.pop("sentence_plan", None)
+    part = body["parts"][1]
+    if not sources:
+        part.pop("sources", None)
+    resolved = part["spec"]["resolved"]
+    for member in ("scope_choices", "slot_options", "sentence_plan"):
+        resolved.pop(member, None)
+    resolved["unit_conversion"] = None
+    return canned
+
+
+def _after_sibling_choice(
+    parent: dict[str, Any],
+    ctx: Context,
+    then: Callable[[Session, Answer], None],
+    *,
+    sources: bool,
+) -> Derived:
+    """The parent's search and choice on part 1 (`_parent_choice`), which
+    leaves part 0 awaiting its own choice, then the step `then` takes on
+    the choice's answer, whose one request Search refuses 503 not retryable.
+    The refusal answers the request the rules give, which `then` makes."""
+    canned = _parent_choice(parent, sources=sources)
+    session = ctx.session("synthetic", canned=canned)
+    first = session.search(parent["call"][0]["question"])
+    settled = session.choose(first, PLACE_LABELS[0], part=1)
+    require(settled is not None, "the choice answers")
+    _untouched(session)
+    require(
+        settled is not None and _statuses(settled) == ["no_data", "definite"],
+        "part 0 still awaits its choice beside the definite part 1",
+    )
+    if settled is not None:
+        then(session, settled)
+    require(not session.recorder.canned, "the steps make every exchange")
+    return Derived(session.call, session.recorder.exchanges, session.expect)
+
+
+def _choose_after_sibling_choice(parent: dict[str, Any], ctx: Context) -> Derived:
+    """A second choice, of PLACE_LABELS[0] on part 0, after the parent's
+    choice on part 1: no choice_invalid, since part 0 keeps its options, and
+    it posts the option's parsed part and part 1's entry unchanged."""
+
+    def then(session: Session, settled: Answer) -> None:
+        chosen = choice_for(settled, gap_kinds(ctx.actions), 0, PLACE_LABELS[0])
+        posts = choice_input(settled, chosen)
+        require(
+            posts["entries"][1] == settled.parts[1]["entry"],
+            "the second choice posts part 1's entry unchanged",
+        )
+        _refuse_next(session, posts)
+        session.choose(settled, PLACE_LABELS[0], part=0)
+
+    return _after_sibling_choice(parent, ctx, then, sources=False)
+
+
+def _follow_beside_sibling_choice(parent: dict[str, Any], ctx: Context) -> Derived:
+    """A click on part 1's first offered other row after the parent's
+    choice on part 1, beside part 0 still awaiting its choice: it posts the
+    row's request, which carries part 0's entry as Search built it."""
+
+    def then(session: Session, settled: Answer) -> None:
+        (row, *_) = _offered(settled.parts[1])
+        posts = source_request(settled, 1, row["key"])
+        require(
+            posts["entries"][0] == settled.parts[0]["entry"],
+            "the row's request posts part 0's entry",
+        )
+        _refuse_next(session, posts)
+        session.follow_source(settled, part=1, source=row["key"])
+
+    return _after_sibling_choice(parent, ctx, then, sources=True)
+
+
+def _refuse_next(session: Session, posts: dict[str, Any]) -> None:
+    """Cans Search's 503 refusal of the request that posts `posts`."""
+    request = {
+        "method": "POST",
+        "path": "/search/resolve",
+        "json": search_body(posts),
+    }
+    session.recorder.canned.append(_refusal(request, 503, _SEARCH_DOWN))
 
 
 SYNTHETIC = (
@@ -5167,8 +5317,8 @@ SYNTHETIC = (
     Synthetic(
         "choose-echo-drops-malformed-items",
         "choose-candidate-echoes-assumptions",
-        "The definite part loses its entry, its operations hold 42, an operation whose "
-        "verb is a number "
+        "The definite part loses its entry, the candidates part its reading_entries, its "
+        "operations hold 42, an operation whose verb is a number "
         "and one whose over and target_year are not read, its assumptions gain a "
         "string, an assumption whose text is null and one with a number among its refs "
         "and an unknown member, and the chosen candidate's reading_assumptions hold 7 "
@@ -5185,10 +5335,10 @@ SYNTHETIC = (
         "choose-posts-unsupported-placeholder",
         "choose-option-beside-definite",
         "Part 0 becomes an unsupported part with code scope_too_broad, no entry and no "
-        "restatement.",
+        "restatement, in the search's answer and in the choice's.",
         "A part that is unsupported and has no entry and no restatement posts a placeholder "
         "entry with its unsupported code and variable_text.",
-        _choice_posted(_definite_unsupported),
+        _choice_posted(_definite_unsupported, kept=[0]),
     ),
     Synthetic(
         "choose-refused-unknown-status",
@@ -5499,6 +5649,28 @@ SYNTHETIC = (
         "An answer that leaves out a spec the request named raises ContractError "
         "contract_violation with the response's trace id.",
         _stored_versions_missing,
+    ),
+    Synthetic(
+        "choose-place-after-sibling-choice",
+        "choose-place-two-parts",
+        "The choice's answer has no sentence_plan, its part 1 no sources, and that "
+        "part's spec no scope_choices, slot_options or sentence_plan "
+        "and unit_conversion null; Search refuses a second choice 503 not retryable.",
+        'After "Congo [DRC]" is chosen on part 1, part 0 still awaits its own choice with '
+        'both options, so a choice of "Congo [DRC]" on part 0 is no choice_invalid: it '
+        "posts the option's data_query part as a parsed entry and part 1's entry unchanged, "
+        "and the refusal raises ServerError.",
+        _choose_after_sibling_choice,
+    ),
+    Synthetic(
+        "follow-source-beside-sibling-choice",
+        "choose-place-two-parts",
+        "The choice's answer has no sentence_plan, and its part 1's spec no scope_choices, slot_options or sentence_plan and "
+        "unit_conversion null; Search refuses the click 503 not retryable.",
+        'After "Congo [DRC]" is chosen on part 1, a click on part 1\'s first offered other '
+        "row posts the row's request unchanged, which carries part 0's entry, still "
+        "awaiting its choice, as Search built it, and the refusal raises ServerError.",
+        _follow_beside_sibling_choice,
     ),
 )
 

@@ -17,6 +17,7 @@ Run with: uv run --with jsonschema --with pyarrow --with pytest pytest tools/tes
 from __future__ import annotations
 
 import copy
+import dataclasses
 import importlib.util
 import json
 import os
@@ -50,6 +51,19 @@ _UNKNOWN_VERSION = "scenarios/fetch-ref-unknown-version.json"
 _NEWER = "scenarios/fetch-ref-expired-newer-version.json"
 _NOT_REPRODUCIBLE = "scenarios/fetch-ref-expired-not-reproducible.json"
 _ECHOES = "scenarios/choose-candidate-echoes-assumptions.json"
+_OPTION_BESIDE = "scenarios/choose-option-beside-definite.json"
+_PICK = "scenarios/answer-candidates-choose-fetch.json"
+_CANDIDATES_SIBLING = "scenarios/resubmit-candidates-sibling.json"
+
+
+def _sibling_reading_asks_all(doc: Any) -> None:
+    """The choice's answer serves part 1's first ready entry asking for every
+    year."""
+    entries = doc["exchanges"][1]["response"]["json"]["parts"][1]["reading_entries"]
+    first = next(iter(entries.values()))
+    first["asked"] = {**first["asked"], "window": "all"}
+
+
 _REBOUND = "scenarios/fetch-spec-entity-rebound.json"
 _DROPPED = "scenarios/fetch-spec-entity-dropped.json"
 _GROUP_NARROWED = "scenarios/fetch-spec-group-narrowed.json"
@@ -162,6 +176,31 @@ def _digest_vector(document: Any, name: str) -> Any:
 def test_the_real_contract_is_valid(package_dir: Path) -> None:
     assert validator.validate() == []
     assert validator.main() == 0
+
+
+def test_a_second_validation_checks_only_what_changed(
+    package_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A document and schema checked once are not checked again, and a
+    changed record is: the cases of `test_a_broken_contract_is_reported`
+    each validate the whole contract with one file edited."""
+    assert validator.validate() == []
+    checked: list[str] = []
+    for name in ("_schema_findings", "_route_findings"):
+        real = getattr(validator, name)
+
+        def counted(*args: Any, real: Callable[..., Any] = real, name: str = name):
+            checked.append(name)
+            return real(*args)
+
+        monkeypatch.setattr(validator, name, counted)
+
+    assert validator.validate() == []
+    assert checked == []
+
+    _edit(package_dir / _SEARCH, lambda doc: doc.update(description="Edited."))
+    validator.validate()
+    assert checked == ["_schema_findings"]
 
 
 def _strict(pointer: str) -> Callable[[Any], None]:
@@ -2419,6 +2458,47 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
             ),
             "the exchanges do not fit the steps",
         ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0][
+                "asked"
+            ].update(window="latest"),
+            "step 1 changes untouched part(s) [0]",
+        ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0].update(
+                restatement={"variable_text": "GDP", "source_code": "NY.GDP.MKTP.CD"}
+            ),
+            "step 1 changes untouched part(s) [0]",
+        ),
+        (
+            _PICK,
+            _posted(0, lambda entry: entry.pop("asked", None)),
+            "the exchanges do not fit the steps",
+        ),
+        (
+            _OPTION_BESIDE,
+            lambda doc: doc["exchanges"][0]["response"]["json"].update(
+                status="definite"
+            ),
+            "the answer's status 'definite' is not 'mixed'",
+        ),
+        (
+            _PICK,
+            lambda doc: doc["exchanges"][1]["response"]["json"]["parts"][0].update(
+                asked={
+                    **doc["exchanges"][1]["response"]["json"]["parts"][0]["asked"],
+                    "window": "all",
+                }
+            ),
+            "does not keep the asked its posted ready entry supplied",
+        ),
+        (
+            _CANDIDATES_SIBLING,
+            _sibling_reading_asks_all,
+            "step 1 changes untouched part(s) [1]",
+        ),
     ],
     ids=[
         "strict-pointer-unresolved",
@@ -2741,6 +2821,12 @@ def _ends_in(error: dict[str, Any], keep: int) -> Callable[[Any], None]:
         "follow-source-retried-after-a-number-for-a-boolean",
         "follow-source-current-row-not-expected",
         "follow-source-row-without-request",
+        "choose-sibling-asked-changes",
+        "choose-sibling-series-code-changes",
+        "pick-posts-the-built-identity-beside-its-ready-entry",
+        "answer-status-not-its-parts",
+        "pick-drops-its-ready-entrys-asked",
+        "candidates-sibling-reading-asked-changes",
     ],
 )
 def test_a_broken_contract_is_reported(
@@ -3220,6 +3306,130 @@ def test_a_part_not_chosen_posts_its_entry(part: Any, posted: Any) -> None:
 
 def _answer(*parts: dict[str, Any]) -> Any:
     return validator.answer_from_body({"kind": "resolution", "parts": list(parts)})
+
+
+_READY_ENTRY = {
+    "entry_kind": "identity",
+    "variable_text": "mortality",
+    "identity": _IDENTITY,
+    "assumptions": [],
+    "asked": {"measure": [], "window": "named"},
+}
+_PICKED = {"spec_id": "spec_a", "definition": {"identity": _IDENTITY}}
+_CANDIDATES = {
+    "status": "candidates",
+    "variable_text": "mortality",
+    "candidates": {"specs": [_PICKED]},
+    "reading_assumptions": {"spec_a": []},
+}
+
+
+@pytest.mark.parametrize(
+    ("part", "posted"),
+    [
+        ({**_CANDIDATES, "reading_entries": {"spec_a": _READY_ENTRY}}, _READY_ENTRY),
+        (
+            _CANDIDATES,
+            {
+                "entry_kind": "identity",
+                "identity": _IDENTITY,
+                "assumptions": [],
+                "variable_text": "mortality",
+            },
+        ),
+        (
+            {**_CANDIDATES, "reading_entries": {"spec_b": _READY_ENTRY}},
+            {
+                "entry_kind": "identity",
+                "identity": _IDENTITY,
+                "assumptions": [],
+                "variable_text": "mortality",
+            },
+        ),
+    ],
+    ids=["ready-entry-verbatim", "no-ready-entries-builds", "other-reading-builds"],
+)
+def test_a_pick_posts_its_ready_entry(part: Any, posted: Any) -> None:
+    """The picked candidate posts its part's `reading_entries` item under its
+    spec_id unchanged, `asked` included, and builds its identity entry when
+    the part serves none for it."""
+    choice = validator.Choice(0, candidate=_PICKED)
+    assert validator.resubmit_entry(copy.deepcopy(part), choice) == posted
+
+
+_PLACES = {"Congo [DRC]": "country/COD", "Congo [Republic]": "country/COG"}
+
+
+def _ambiguous(
+    *labels: str,
+    source_code: str | None = None,
+    targets: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """A no_data part offering one place option per label, each posting the
+    place `targets`, else `_PLACES`, names for its label."""
+    places = {**_PLACES, **(targets or {})}
+    options = [
+        {
+            "label": label,
+            "mentions": ["Congo"],
+            "entity_choice": 0,
+            "data_query": {
+                "kind": "parsed",
+                "parts": [
+                    {
+                        "variable_text": "GDP",
+                        "entities": [{"text": "Congo", "dcid": places[label]}],
+                    }
+                ],
+            },
+        }
+        for label in labels
+    ]
+    part: dict[str, Any] = {
+        "status": "no_data",
+        "no_data": {"reason": "entity_ambiguous", "options": options},
+    }
+    if source_code is not None:
+        part["restatement"] = {"variable_text": "GDP", "source_code": source_code}
+    return part
+
+
+@pytest.mark.parametrize(
+    ("sibling", "changed_parts"),
+    [
+        (_ambiguous("Congo [DRC]", "Congo [Republic]"), []),
+        (_ambiguous(), [1]),
+        (_ambiguous("Congo [DRC]"), [1]),
+        (_ambiguous("Congo [Republic]", "Congo [DRC]"), [1]),
+        (_ambiguous("Congo [DRC]", "Congo [Republic]", source_code="X.Y"), [1]),
+        (
+            _ambiguous(
+                "Congo [DRC]",
+                "Congo [Republic]",
+                targets={"Congo [DRC]": "country/COG"},
+            ),
+            [1],
+        ),
+    ],
+    ids=[
+        "kept",
+        "options-lost",
+        "option-lost",
+        "options-reordered",
+        "series-code-gained",
+        "same-label-other-target",
+    ],
+)
+def test_a_choice_reports_a_sibling_that_lost_its_choices(
+    sibling: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A choice on part 0 leaves an ambiguous sibling changed when its option
+    keys, what each option submits, or its series code differ, so an option
+    that keeps its label and posts another place is a change."""
+    before = _answer(_offered("spec_s"), _ambiguous("Congo [DRC]", "Congo [Republic]"))
+    after = _answer(_read("definite", "spec_s"), sibling)
+    outcome = validator.chosen_outcome(before, after, 0, {})
+    assert outcome["answer"]["chosen"] == {"changed_parts": changed_parts}
 
 
 @pytest.mark.parametrize(
@@ -4516,3 +4726,140 @@ def test_an_unreadable_analysis_answer_is_a_contract_violation(body: Any) -> Non
     with pytest.raises(validator.ClientError) as raised:
         validator.analysis_outcome(body)
     assert raised.value.code == "contract_violation"
+
+
+def _coded(code: str | None, **members: Any) -> dict[str, Any]:
+    """A definite part on spec_s whose restatement names `code`, or which
+    carries no restatement when `code` is None."""
+    part = _read("definite", "spec_s", **members)
+    if code is not None:
+        part["restatement"] = {"variable_text": "debt", "source_code": code}
+    return part
+
+
+@pytest.mark.parametrize(
+    ("first", "rebuilt", "changed_parts"),
+    [
+        (_coded("DT.TDS.DEGG.CD"), _coded(None), []),
+        (_coded("DT.TDS.DEGG.CD"), _coded("DT.TDS.DEGG.CD"), []),
+        (_coded("DT.TDS.DEGG.CD"), _coded("DT.DOD.DECT.CD"), [1]),
+        (_coded(None), _coded("DT.DOD.DECT.CD"), [1]),
+    ],
+    ids=[
+        "identity-replay-drops-restatement",
+        "restated-same-code",
+        "restated-other-code",
+        "restated-code-where-none-was",
+    ],
+)
+def test_a_sibling_keeps_its_series_code_across_an_identity_resubmit(
+    first: dict[str, Any], rebuilt: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """Search answers an identity entry with no restatement, so a definite
+    sibling rebuilt from its entry keeps the code the client carried; one
+    whose answer restates another code is a change."""
+    before = _answer(_offered("spec_a"), first)
+    after = _answer(_read("definite", "spec_a"), rebuilt)
+    outcome = validator.chosen_outcome(before, after, 0, {})
+    assert outcome["answer"]["chosen"] == {"changed_parts": changed_parts}
+
+
+def test_a_carried_code_survives_a_second_step() -> None:
+    """A code carried into an answer by a choice is the one the next step
+    compares, though the part still carries no restatement."""
+    first = _answer(_offered("spec_a"), _coded("DT.TDS.DEGG.CD"))
+    second = _answer(_read("definite", "spec_a"), _coded(None))
+    carried = validator.carried_codes(first, second, 0, followed=False)
+    held = dataclasses.replace(second, codes=carried)
+    third = _answer(_read("definite", "spec_b"), _coded("DT.DOD.DECT.CD"))
+    assert validator.chosen_outcome(held, third, 0, {})["answer"]["chosen"] == {
+        "changed_parts": [1]
+    }
+
+
+def _ready_asks(window: str | None) -> dict[str, Any]:
+    """A candidates part a pick can post from, its ready entries asking
+    `window`, or asking nothing when `window` is None."""
+    part = _offered("spec_s", "spec_t")
+    part["variable_text"] = "debt"
+    for item in part["candidates"]["specs"]:
+        item["definition"]["identity"] = _IDENTITY
+    asked = {} if window is None else {"asked": {"window": window}}
+    part["reading_entries"] = {
+        "spec_s": {"entry_kind": "identity", **asked},
+        "spec_t": {"entry_kind": "identity", "asked": {"window": "named"}},
+    }
+    return part
+
+
+@pytest.mark.parametrize(
+    ("first", "sibling", "changed_parts"),
+    [
+        (_ready_asks("named"), _ready_asks("named"), []),
+        (_ready_asks("named"), _ready_asks("latest"), [1]),
+        (_ready_asks("named"), {**_ready_asks("named"), "reading_entries": {}}, [1]),
+        (
+            _ready_asks(None),
+            {
+                **_ready_asks(None),
+                "reading_entries": {
+                    "spec_t": {"entry_kind": "identity", "asked": {"window": "named"}}
+                },
+            },
+            [],
+        ),
+    ],
+    ids=["asked-kept", "asked-changed", "entry-lost", "entry-lost-asking-nothing"],
+)
+def test_a_candidates_sibling_keeps_each_readings_asked(
+    first: dict[str, Any], sibling: dict[str, Any], changed_parts: list[int]
+) -> None:
+    """A candidates sibling whose ready entry under a spec_id both answers
+    serve asks otherwise is a changed part, and so is one that loses a ready
+    entry whose `asked` the entry a pick posts without it does not carry."""
+    before = _answer(_offered("spec_a"), first)
+    after = _answer(_read("definite", "spec_a"), sibling)
+    outcome = validator.chosen_outcome(before, after, 0, {})
+    assert outcome["answer"]["chosen"] == {"changed_parts": changed_parts}
+
+
+@pytest.mark.parametrize(
+    ("answered", "dropped"),
+    [
+        ({"window": "named"}, False),
+        ({"window": "all"}, True),
+        (None, True),
+    ],
+    ids=["kept", "other-asked", "asked-dropped"],
+)
+def test_a_pick_keeps_the_asked_its_ready_entry_posted(
+    answered: Any, dropped: bool
+) -> None:
+    posts = {"entries": [{"entry_kind": "identity", "asked": {"window": "named"}}]}
+    part = _read("definite", "spec_a")
+    if answered is not None:
+        part["asked"] = answered
+    problem = validator.picked_asked_dropped(posts, _answer(part), 0)
+    assert bool(problem) == dropped
+
+
+@pytest.mark.parametrize(
+    ("statuses", "top", "problems"),
+    [
+        (["definite", "no_data"], "mixed", 0),
+        (["definite", "no_data"], "definite", 1),
+        ([7], "definite", 0),
+        (["deferred"], "definite", 0),
+    ],
+    ids=["agrees", "disagrees", "numeric-status", "unknown-status"],
+)
+def test_a_status_check_reads_only_known_part_statuses(
+    statuses: list[Any], top: str, problems: int
+) -> None:
+    body = {
+        "kind": "resolution",
+        "status": top,
+        "parts": [{"status": status} for status in statuses],
+    }
+    record = {"exchanges": [{"request": {}, "response": {"status": 200, "json": body}}]}
+    assert len(validator._status_problems("x.json", record)) == problems

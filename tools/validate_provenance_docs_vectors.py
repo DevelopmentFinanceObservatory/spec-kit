@@ -3,6 +3,8 @@
 # dependencies = [
 #     "jsonschema>=4.23",
 # ]
+# [tool.uv]
+# exclude-newer = "7 days"
 # ///
 """Validate every vector under
 `python/provenance-docs/src/dfo_provenance_docs/vectors/` against
