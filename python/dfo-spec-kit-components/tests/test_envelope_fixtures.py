@@ -857,13 +857,18 @@ def test_an_undescribed_stat_card_warns_of_a_left_out_change(
 
 
 @pytest.mark.parametrize(
-    ("code", "valid"),
-    [("revision_unavailable", True), ("Revision-Unavailable", False)],
+    ("code", "refused_by"),
+    [
+        ("revision_unavailable", None),
+        ("Revision-Unavailable", "pattern"),
+        ("revision_unavailable\n", "not"),
+    ],
 )
-def test_a_provenance_warning_may_name_its_code(code: str, valid: bool) -> None:
+def test_a_provenance_warning_may_name_its_code(code: str, refused_by: str | None) -> None:
     """A `provenance.warnings` item may carry the source's warning code, so a reader
     can choose by code which warnings it shows; the code is spelled as the code
-    registry spells codes."""
+    registry spells codes. Python's `re.search` lets the pattern's `$` match before
+    a final newline, so the code also refuses a newline, as the id patterns do."""
     payload = _load("fixtures/stat_card/payload.json")
     payload["provenance"]["warnings"] = [
         {
@@ -872,12 +877,12 @@ def test_a_provenance_warning_may_name_its_code(code: str, valid: bool) -> None:
             "detail": "The latest revision is unavailable.",
         }
     ]
-    if valid:
+    if refused_by is None:
         _VALIDATOR.validate(payload)
     else:
         with pytest.raises(ValidationError) as excinfo:
             _VALIDATOR.validate(payload)
-        assert excinfo.value.validator == "pattern"
+        assert excinfo.value.validator == refused_by
         assert list(excinfo.value.absolute_path) == [
             "provenance",
             "warnings",
