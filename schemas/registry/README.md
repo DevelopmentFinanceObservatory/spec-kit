@@ -111,7 +111,7 @@ The registry has no severity or message template. Each occurrence supplies them 
 
 ## Unit registry
 
-`unit-registry.schema.json` (draft 2020-12) validates `registries/units.json`, which `dfo_spec_kit.units` reads. Each row is closed to the members of its kind, and `format_version` is pinned to `1`. `registries/README.md` states the rules the file declares, and `uv run tools/validate_unit_registry.py` checks the schema, the sort order, uniqueness, the prefix rule and the package mirror.
+`unit-registry.schema.json` (draft 2020-12) validates `registries/units.json`, which `dfo_spec_kit.units` reads. Each row is closed to the members of its kind, and `format_version` is pinned to `2`. Version 2 added the required `currency_nouns`, so a version 1 file fails this schema and a version 2 file fails the version 1 schema. `registries/README.md` states the rules the file declares, and `uv run tools/validate_unit_registry.py` checks the schema, the sort order, uniqueness, the prefix rule and the package mirror.
 
 ## Limit-name registry
 

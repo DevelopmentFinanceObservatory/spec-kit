@@ -60,17 +60,37 @@ Rank totals: a rank's engine states `entities_summable` true when its ranked val
 add up to a total: the measure is additive across entities, no ranked entity is a whole
 total (a party total such as "DAC countries") and no two ranked parties overlap. The
 bound states it nowhere (`dropped`) and gives each shown block and each partition a
-block shows three members, over the ranks the block or partition holds:
+block shows four members, over the ranks the block or partition holds, those past
+`limit` included:
 
-- `ranked_total`: the correctly rounded sum (`math.fsum`) of the `value` of every rank,
-  those past `limit` included; null when `entities_summable` is false;
-- `kept_total`: the same sum over the ranks within `limit`; null when
-  `entities_summable` is false;
-- `negative_count`: how many ranks hold a negative `value`.
+- `ranked_total`: the correctly rounded sum (`math.fsum`) of the `value` of every rank;
+- `kept_total`: the same sum over the ranks within `limit`;
+- `ranked_count`: how many ranks `ranked_total` sums. A block's `count` counts its
+  ranks within `limit`, so `ranked_count` is at least `count`. A block's ranks are
+  (entity, partition) entries, so under `partition_by` one entity may appear in
+  several and count once in each;
+- `negative_count`: how many of those ranks hold a negative `value`.
 
-A share of `ranked_total` reads as a share of the whole only when `negative_count` is 0.
+Both totals are null when `entities_summable` is false, and both are null when either
+sum is not a finite number: past the float range, where `math.fsum` raises
+`OverflowError`, or over a non-finite value. The ranking is stated as when the totals
+are numbers.
+
+A share of `ranked_total` reads as a share of the whole only when `negative_count` is 0
+and `ranked_total` is greater than 0. The whole is the ranked population of the block or
+partition the total belongs to, every rank past `limit` included, and nothing outside
+it, so a share of a block's `ranked_total` is a share of that period's ranked values
+across all its partitions. `entities_summable` vouches for additivity and no overlap
+among exactly the values that enter that denominator: across partitions for a block's
+total, within the partition for a partition's. When `ranked_total` is 0, negative or
+null, or `negative_count` is above 0, a reader states the totals without shares.
+
 A result that does not state `entities_summable` gives no block or partition these
-members, so a reader takes an absent member as null.
+members, so a reader takes an absent member as null. `check_wire_summary` refuses
+(`rank_totals_invalid`) a block or partition stating some of the four members and not
+the others, a summary where some blocks or partitions state them and others do not,
+totals other than two finite numbers or two nulls, a count other than an integer of at
+least 0, and a `negative_count` or `count` above `ranked_count`.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -116,13 +136,15 @@ the two in turn.
 
 `check_wire_summary` validates a summary as served and changes nothing: its envelope,
 its stamps, the ceiling, and what `SUMMARY_TABLE` implies for a normal envelope's
-`bounded` (each list a rule cuts holds the entries the rule gives for its count, and
-each rank block shows the partitions and ranks `preview_counts` gives). A summary
+`bounded` (each list a rule cuts holds the entries the rule gives for its count,
+each rank block shows the partitions and ranks `preview_counts` gives, and its rank
+totals follow "Rank totals"). A summary
 `fit_summary` returns passes it by construction.
 
 `bound_result` reads only the field each cut ranks or groups on from the entries it
-leaves out, and a rank's `value` when it states totals, and copies only those it keeps. A list may be any sequence and an entry any
-mapping, so a producer can pass views that build an entry when it is read.
+leaves out, and a rank's `value` when it states totals, and copies only those it
+keeps. A list may be any sequence and an entry any mapping, so a producer can pass views
+that build an entry when it is read.
 """
 
 from __future__ import annotations
@@ -240,7 +262,9 @@ type EnvelopeKind = Literal["full", "normal", "omitted", "minimal"]
 # - `summary_too_large`: the summary passes `SUMMARY_MAX_BYTES`;
 # - `field_undeclared`: `bounded` states a field the table does not declare or drops;
 # - `list_cut_invalid`: a cut list holds other than the entries its rule gives;
-# - `partition_cut_invalid`: a rank block shows other partitions than its rule gives.
+# - `partition_cut_invalid`: a rank block shows other partitions than its rule gives;
+# - `rank_totals_invalid`: a rank block or partition states its totals in part, or
+#   out of their types (see "Rank totals" in the module docstring).
 type SummaryErrorCode = Literal[
     "summary_malformed",
     "envelope_invalid",
@@ -250,6 +274,7 @@ type SummaryErrorCode = Literal[
     "field_undeclared",
     "list_cut_invalid",
     "partition_cut_invalid",
+    "rank_totals_invalid",
 ]
 
 
@@ -812,8 +837,9 @@ def check_wire_summary(summary: Mapping[str, Any]) -> EnvelopeKind:
     each stamp its cap, `detail_omitted` its code, the byte ceiling, and what
     `SUMMARY_TABLE` implies for a normal envelope's `bounded` or a minimal envelope's
     warnings: no field the table does not state, each list a rule cuts holding the
-    entries the rule gives for its count, and each rank block showing the partitions
-    and ranks `preview_counts` gives.
+    entries the rule gives for its count, each rank block showing the partitions
+    and ranks `preview_counts` gives, and each rank block and shown partition stating
+    all four rank totals members or none, each of its type (`_check_rank_totals`).
 
     Raises:
         MalformedSummaryError: At the first member that breaks the rule, with its
@@ -1300,22 +1326,34 @@ class _Totals:
     values: Sequence[float]
     summable: bool
 
-    def stated(self, ranked: Iterable[int], kept: Iterable[int]) -> dict[str, Any]:
+    def stated(self, ranked: Sequence[int], kept: Iterable[int]) -> dict[str, Any]:
         """The totals of the ranks at `ranked`, those at `kept` within them, as
-        `ranked_total`, `kept_total` and `negative_count`."""
+        `ranked_total`, `kept_total`, `ranked_count` and `negative_count`. Both totals
+        are null unless the values are summable and both sums are finite numbers."""
         ranked_values = [self.values[position] for position in ranked]
-        negative_count = sum(1 for value in ranked_values if value < 0)
-        if not self.summable:
-            return {
-                "ranked_total": None,
-                "kept_total": None,
-                "negative_count": negative_count,
-            }
+        ranked_total = kept_total = None
+        if self.summable:
+            ranked_total = _finite_sum(ranked_values)
+            kept_total = _finite_sum([self.values[position] for position in kept])
+            if ranked_total is None or kept_total is None:
+                ranked_total = kept_total = None
         return {
-            "ranked_total": math.fsum(ranked_values),
-            "kept_total": math.fsum(self.values[position] for position in kept),
-            "negative_count": negative_count,
+            "ranked_total": ranked_total,
+            "kept_total": kept_total,
+            "ranked_count": len(ranked),
+            "negative_count": sum(1 for value in ranked_values if value < 0),
         }
+
+
+def _finite_sum(values: Sequence[float]) -> float | None:
+    """The correctly rounded sum of `values`, `None` when it is not a finite number:
+    a sum past the float range, which `math.fsum` raises on as `OverflowError`, or a
+    non-finite value among them, on which it returns one or raises `ValueError`."""
+    try:
+        total = math.fsum(values)
+    except (OverflowError, ValueError):
+        return None
+    return total if math.isfinite(total) else None
 
 
 def _rank_block(
@@ -1766,6 +1804,7 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
         )
         by_period.setdefault(period, []).append(position)
     shown = 0
+    totals_stated: bool | None = None
     for index, block in enumerate(blocks):
         loc = ("rank_blocks", index)
         if not isinstance(block, Mapping):
@@ -1777,6 +1816,7 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
         )
         positions = by_period.get(block_period, [])
         shown += len(positions)
+        totals_stated = _check_rank_totals(block, loc, totals_stated)
         stated = [name for name in _PARTITION_MEMBERS if name in block]
         if not within:
             if stated:
@@ -1795,6 +1835,11 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
                 )
             continue
         _check_partitions(block, loc)
+        for position, partition in enumerate(block["partitions"]):
+            if isinstance(partition, Mapping):
+                totals_stated = _check_rank_totals(
+                    partition, (*loc, "partitions", position), totals_stated
+                )
         _check_partition_ranks(ranks, positions, block, loc, within)
     if shown != len(ranks):
         raise _MalformedError(
@@ -1802,6 +1847,76 @@ def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> No
             f"{len(ranks) - shown} shown ranks fall in no shown block",
             "list_cut_invalid",
         )
+
+
+_RANK_TOTALS_MEMBERS = ("ranked_total", "kept_total", "ranked_count", "negative_count")
+
+
+def _check_rank_totals(
+    holder: Mapping[str, Any], loc: tuple[str | int, ...], stated: bool | None
+) -> bool:
+    """Whether `holder`, a rank block or a partition it shows, states its totals,
+    refused unless it states all of `_RANK_TOTALS_MEMBERS` or none, as every block and
+    partition before it did (`stated`, `None` for the first): both totals finite
+    numbers or both null, the counts integers of at least 0, `negative_count` and the
+    holder's `count` within `ranked_count`."""
+    present = [name for name in _RANK_TOTALS_MEMBERS if name in holder]
+    holds = bool(present)
+    if holds and len(present) != len(_RANK_TOTALS_MEMBERS):
+        missing = next(name for name in _RANK_TOTALS_MEMBERS if name not in holder)
+        raise _MalformedError(
+            (*loc, missing),
+            f"{', '.join(_RANK_TOTALS_MEMBERS)} are stated together",
+            "rank_totals_invalid",
+        )
+    if stated is not None and holds != stated:
+        raise _MalformedError(
+            (*loc, present[0]) if holds else loc,
+            "every rank block and shown partition states the rank totals, or none does",
+            "rank_totals_invalid",
+        )
+    if not holds:
+        return False
+    totals = [holder["ranked_total"], holder["kept_total"]]
+    for name, total in zip(("ranked_total", "kept_total"), totals, strict=True):
+        if total is not None and (
+            isinstance(total, bool)
+            or not isinstance(total, int | float)
+            or not math.isfinite(total)
+        ):
+            raise _MalformedError(
+                (*loc, name),
+                f"{name} is a finite number or null",
+                "rank_totals_invalid",
+            )
+    if (totals[0] is None) != (totals[1] is None):
+        raise _MalformedError(
+            (*loc, "kept_total"),
+            "ranked_total and kept_total are both numbers or both null",
+            "rank_totals_invalid",
+        )
+    counts: dict[str, int] = {}
+    for name in ("ranked_count", "negative_count"):
+        value = holder[name]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise _MalformedError(
+                (*loc, name),
+                f"{name} is an integer of at least 0",
+                "rank_totals_invalid",
+            )
+        counts[name] = value
+    count = holder.get("count")
+    for name, within in (
+        ("negative_count", counts["negative_count"]),
+        ("count", count),
+    ):
+        if isinstance(within, int) and within > counts["ranked_count"]:
+            raise _MalformedError(
+                (*loc, name),
+                f"{name} is at most ranked_count, {counts['ranked_count']}",
+                "rank_totals_invalid",
+            )
+    return True
 
 
 def _check_partitions(block: Mapping[str, Any], loc: tuple[str | int, ...]) -> None:

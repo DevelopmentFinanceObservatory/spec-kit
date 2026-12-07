@@ -55,7 +55,7 @@ def _add(row: dict[str, Any]) -> Callable[[dict[str, Any]], None]:
 @pytest.mark.parametrize(
     "mutate",
     [
-        pytest.param(lambda r: r.update(format_version=2), id="format-version"),
+        pytest.param(lambda r: r.update(format_version=1), id="format-version"),
         pytest.param(_set("Percent", currency="USD"), id="percent-extra-member"),
         pytest.param(_set("SDG_NUMBER", prices=None), id="count-extra-member"),
         pytest.param(_set("SDG_CU_USD", method=None), id="money-retired-member"),

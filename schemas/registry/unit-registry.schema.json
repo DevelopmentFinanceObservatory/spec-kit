@@ -14,8 +14,8 @@
   ],
   "properties": {
     "format_version": {
-      "description": "The registry format's own version, pinned to the version this schema validates.",
-      "const": 1
+      "description": "The registry format's own version, pinned to the version this schema validates. Version 2 added the required currency_nouns; a version 1 file has none and validates only against the version 1 schema.",
+      "const": 2
     },
     "currency_prefixes": {
       "description": "Prefixes that, followed by a currency code, make a ref money with prices unstated. After the empty prefix the code must be one of currency_codes.",

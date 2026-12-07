@@ -327,7 +327,7 @@ def _read_registry() -> dict[str, Any]:
         .read_text(encoding="utf-8")
     )
     data = json.loads(text)
-    if data["format_version"] != 1:
+    if data["format_version"] != 2:
         raise ValueError(
             f"unknown units.json format_version {data['format_version']!r}"
         )

@@ -104945,6 +104945,7 @@
               "count": 25,
               "ranked_total": 15787.5,
               "kept_total": 13886.0,
+              "ranked_count": 32,
               "negative_count": 1
             }
           ],
@@ -104961,13 +104962,13 @@
     },
     {
       "name": "rank-totals-partitioned-per-period",
-      "description": "A summable rank per period over 24 destinations with limit 1, one rank past the limit negative, states each block's totals and each shown partition's, the past-limit ranks in ranked_total only.",
+      "description": "A summable rank per period with limit 1 within 24 destinations, two reporters ranked in each, one rank past the limit negative, states each block's totals over its 48 ranks with 24 kept and each shown partition's over its 2 ranks with 1 kept.",
       "full": {
         "verb": "rank",
         "spec_id": "ops_ccd220f34dcd072137293d34121d0d29",
         "content_version": "ocv_3193a8bfbbaf98c922ed2bb99d20ddc3",
         "frame_content_version": "cv_6fc52a82a8342b6e5a18f8ff6a9724ea",
-        "rows": 96,
+        "rows": 48,
         "role_keys": [
           "destination",
           "reporter"
@@ -104975,14 +104976,27 @@
         "stat_var_count": 1,
         "dropped_key_count": 0,
         "right_dropped_key_count": 0,
-        "ranked_before_limit": null,
-        "exclusions": [],
+        "ranked_before_limit": 96,
+        "exclusions": [
+          {
+            "reason": "beyond_limit",
+            "rows": 96,
+            "entities": {
+              "reporter": [
+                "dcid:R00",
+                "dcid:R01"
+              ]
+            },
+            "entities_truncated": false,
+            "side": null
+          }
+        ],
         "time": {
           "kind": "observation"
         },
         "move_facts": {
           "version": 2,
-          "rows": 96,
+          "rows": 48,
           "periods": {
             "count": 2,
             "first": "2020",
@@ -104992,9 +105006,9 @@
           "units": 0,
           "stat_vars": 1,
           "facets_uniform": true,
-          "additive_across_entities": false,
+          "additive_across_entities": null,
           "dimensionless": null,
-          "ordinal": true,
+          "ordinal": false,
           "composed_unit": false,
           "summed_read": null,
           "sum_all": null,
@@ -105032,9 +105046,7 @@
           "frame_grammar_version": "1.3.0",
           "reduction_policy_version": "0.3.0"
         },
-        "derived": {
-          "ordinal": true
-        },
+        "derived": null,
         "result": {
           "resolved_unit": "USD",
           "facet_selections": [],
@@ -106782,7 +106794,21 @@
           "per_period": true,
           "limit": 1,
           "exclusions": {
-            "records": []
+            "records": [
+              {
+                "reason": "beyond_limit",
+                "row_count": 96,
+                "entities": {
+                  "reporter": [
+                    "dcid:R00",
+                    "dcid:R01"
+                  ]
+                },
+                "entities_truncated": false,
+                "side": null,
+                "parties": null
+              }
+            ]
           },
           "window_period_count": 2,
           "private_parties": [],
@@ -106794,7 +106820,7 @@
         "spec_id": "ops_ccd220f34dcd072137293d34121d0d29",
         "content_version": "ocv_3193a8bfbbaf98c922ed2bb99d20ddc3",
         "frame_content_version": "cv_6fc52a82a8342b6e5a18f8ff6a9724ea",
-        "rows": 96,
+        "rows": 48,
         "role_keys": [
           "destination",
           "reporter"
@@ -106802,14 +106828,27 @@
         "stat_var_count": 1,
         "dropped_key_count": 0,
         "right_dropped_key_count": 0,
-        "ranked_before_limit": null,
-        "exclusions": [],
+        "ranked_before_limit": 96,
+        "exclusions": [
+          {
+            "reason": "beyond_limit",
+            "rows": 96,
+            "entities": {
+              "reporter": [
+                "dcid:R00",
+                "dcid:R01"
+              ]
+            },
+            "entities_truncated": false,
+            "side": null
+          }
+        ],
         "time": {
           "kind": "observation"
         },
         "move_facts": {
           "version": 2,
-          "rows": 96,
+          "rows": 48,
           "periods": {
             "count": 2,
             "first": "2020",
@@ -106819,9 +106858,9 @@
           "units": 0,
           "stat_vars": 1,
           "facets_uniform": true,
-          "additive_across_entities": false,
+          "additive_across_entities": null,
           "dimensionless": null,
-          "ordinal": true,
+          "ordinal": false,
           "composed_unit": false,
           "summed_read": null,
           "sum_all": null,
@@ -106859,9 +106898,7 @@
           "frame_grammar_version": "1.3.0",
           "reduction_policy_version": "0.3.0"
         },
-        "derived": {
-          "ordinal": true
-        },
+        "derived": null,
         "bounded": {
           "resolved_unit": "USD",
           "facet_selections": [],
@@ -107608,6 +107645,7 @@
               "count": 24,
               "ranked_total": 286.0,
               "kept_total": 195.0,
+              "ranked_count": 48,
               "negative_count": 1,
               "partition_count": 24,
               "partitions": [
@@ -107621,6 +107659,7 @@
                   "count": 1,
                   "ranked_total": 3.0,
                   "kept_total": 4.0,
+                  "ranked_count": 2,
                   "negative_count": 1
                 },
                 {
@@ -107633,6 +107672,7 @@
                   "count": 1,
                   "ranked_total": 19.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107645,6 +107685,7 @@
                   "count": 1,
                   "ranked_total": 11.0,
                   "kept_total": 7.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107657,6 +107698,7 @@
                   "count": 1,
                   "ranked_total": 14.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107669,6 +107711,7 @@
                   "count": 1,
                   "ranked_total": 17.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107681,6 +107724,7 @@
                   "count": 1,
                   "ranked_total": 9.0,
                   "kept_total": 6.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107693,6 +107737,7 @@
                   "count": 1,
                   "ranked_total": 12.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107705,6 +107750,7 @@
                   "count": 1,
                   "ranked_total": 15.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107717,6 +107763,7 @@
                   "count": 1,
                   "ranked_total": 7.0,
                   "kept_total": 5.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107729,6 +107776,7 @@
                   "count": 1,
                   "ranked_total": 10.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107741,6 +107789,7 @@
                   "count": 1,
                   "ranked_total": 13.0,
                   "kept_total": 8.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107753,6 +107802,7 @@
                   "count": 1,
                   "ranked_total": 5.0,
                   "kept_total": 4.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107765,6 +107815,7 @@
                   "count": 1,
                   "ranked_total": 19.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107777,6 +107828,7 @@
                   "count": 1,
                   "ranked_total": 11.0,
                   "kept_total": 7.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107789,6 +107841,7 @@
                   "count": 1,
                   "ranked_total": 14.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107801,6 +107854,7 @@
                   "count": 1,
                   "ranked_total": 17.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107813,6 +107867,7 @@
                   "count": 1,
                   "ranked_total": 9.0,
                   "kept_total": 6.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107825,6 +107880,7 @@
                   "count": 1,
                   "ranked_total": 12.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107837,6 +107893,7 @@
                   "count": 1,
                   "ranked_total": 15.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107849,6 +107906,7 @@
                   "count": 1,
                   "ranked_total": 7.0,
                   "kept_total": 5.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 }
               ],
@@ -107897,6 +107955,7 @@
               "count": 24,
               "ranked_total": 288.0,
               "kept_total": 195.0,
+              "ranked_count": 48,
               "negative_count": 0,
               "partition_count": 24,
               "partitions": [
@@ -107910,6 +107969,7 @@
                   "count": 1,
                   "ranked_total": 5.0,
                   "kept_total": 4.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107922,6 +107982,7 @@
                   "count": 1,
                   "ranked_total": 19.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107934,6 +107995,7 @@
                   "count": 1,
                   "ranked_total": 11.0,
                   "kept_total": 7.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107946,6 +108008,7 @@
                   "count": 1,
                   "ranked_total": 14.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107958,6 +108021,7 @@
                   "count": 1,
                   "ranked_total": 17.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107970,6 +108034,7 @@
                   "count": 1,
                   "ranked_total": 9.0,
                   "kept_total": 6.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107982,6 +108047,7 @@
                   "count": 1,
                   "ranked_total": 12.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -107994,6 +108060,7 @@
                   "count": 1,
                   "ranked_total": 15.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108006,6 +108073,7 @@
                   "count": 1,
                   "ranked_total": 7.0,
                   "kept_total": 5.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108018,6 +108086,7 @@
                   "count": 1,
                   "ranked_total": 10.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108030,6 +108099,7 @@
                   "count": 1,
                   "ranked_total": 13.0,
                   "kept_total": 8.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108042,6 +108112,7 @@
                   "count": 1,
                   "ranked_total": 5.0,
                   "kept_total": 4.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108054,6 +108125,7 @@
                   "count": 1,
                   "ranked_total": 19.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108066,6 +108138,7 @@
                   "count": 1,
                   "ranked_total": 11.0,
                   "kept_total": 7.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108078,6 +108151,7 @@
                   "count": 1,
                   "ranked_total": 14.0,
                   "kept_total": 11.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108090,6 +108164,7 @@
                   "count": 1,
                   "ranked_total": 17.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108102,6 +108177,7 @@
                   "count": 1,
                   "ranked_total": 9.0,
                   "kept_total": 6.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108114,6 +108190,7 @@
                   "count": 1,
                   "ranked_total": 12.0,
                   "kept_total": 10.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108126,6 +108203,7 @@
                   "count": 1,
                   "ranked_total": 15.0,
                   "kept_total": 9.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 },
                 {
@@ -108138,6 +108216,7 @@
                   "count": 1,
                   "ranked_total": 7.0,
                   "kept_total": 5.0,
+                  "ranked_count": 2,
                   "negative_count": 0
                 }
               ],
@@ -108477,6 +108556,629 @@
               "count": 3,
               "ranked_total": null,
               "kept_total": null,
+              "ranked_count": 3,
+              "negative_count": 0
+            }
+          ],
+          "rank_block_count": 1,
+          "per_period": false,
+          "limit": null,
+          "window_period_count": 2,
+          "private_parties": [],
+          "pooled_parties": [
+            {
+              "role": "financingRecipient",
+              "count": 3,
+              "total_count": 0,
+              "periods": 2,
+              "private_count": null,
+              "private_total_count": null,
+              "private_value": null
+            }
+          ],
+          "pooled_parties_count": 1
+        },
+        "list_cap": 20,
+        "named_cap": 5,
+        "period_cap": 100
+      }
+    },
+    {
+      "name": "rank-totals-all-zero",
+      "description": "A summable rank whose three values are all 0 states a ranked_total of 0 and no negative rank, a total no share reads against.",
+      "full": {
+        "verb": "rank",
+        "spec_id": "ops_5d0c2a7e91b34f6a8c0e7d2b4a6f8e10",
+        "content_version": "ocv_01e8f6a4b2d7e0c8a6f43b19e7a2c0d5",
+        "frame_content_version": "cv_2568b3bcfba3f993d80542e940cb8aa5",
+        "rows": 3,
+        "role_keys": [
+          "financingProvider",
+          "financingProvider_party_kind"
+        ],
+        "stat_var_count": 1,
+        "dropped_key_count": 0,
+        "right_dropped_key_count": 0,
+        "ranked_before_limit": null,
+        "exclusions": [],
+        "time": {
+          "kind": "interval",
+          "start": "2022",
+          "end": "2023",
+          "contiguous": true,
+          "absent": [],
+          "absent_count": 0
+        },
+        "move_facts": {
+          "version": 2,
+          "rows": 3,
+          "periods": {
+            "count": 1,
+            "first": "2022/2023",
+            "last": "2022/2023",
+            "complete_through": null
+          },
+          "units": 1,
+          "stat_vars": 1,
+          "facets_uniform": true,
+          "additive_across_entities": null,
+          "dimensionless": null,
+          "ordinal": false,
+          "composed_unit": false,
+          "summed_read": null,
+          "sum_all": null,
+          "roles": [
+            {
+              "column": "financingProvider",
+              "count": 3,
+              "sum_over": null
+            }
+          ],
+          "calls": []
+        },
+        "parameters": {
+          "aggregation": "sum",
+          "ascending": false,
+          "per_period": false,
+          "rank_by": [
+            "financingProvider"
+          ],
+          "unit": null,
+          "window_end": null,
+          "window_start": null
+        },
+        "execution_identity": {
+          "engine_version": "0.9.2",
+          "frame_grammar_version": "1.3.0",
+          "reduction_policy_version": "0.3.0"
+        },
+        "derived": null,
+        "result": {
+          "resolved_unit": "USD",
+          "facet_selections": [],
+          "warnings": [],
+          "aggregation": "sum",
+          "window_start": null,
+          "window_end": null,
+          "periods_in_window": [
+            "2022",
+            "2023"
+          ],
+          "expected_cell_count": 6,
+          "present_cell_count": 6,
+          "overall_coverage_fraction": 1.0,
+          "entity_ranks": [
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P2"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 1,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P1"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 2,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P0"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 3,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            }
+          ],
+          "per_period": false,
+          "limit": null,
+          "exclusions": {
+            "records": []
+          },
+          "window_period_count": 2,
+          "private_parties": [],
+          "pooled_parties": [
+            {
+              "role": "financingRecipient",
+              "count": 3,
+              "total_count": 0,
+              "periods": 2,
+              "private_count": null,
+              "private_total_count": null,
+              "private_value": null
+            }
+          ],
+          "entities_summable": true
+        }
+      },
+      "bounded": {
+        "verb": "rank",
+        "spec_id": "ops_5d0c2a7e91b34f6a8c0e7d2b4a6f8e10",
+        "content_version": "ocv_01e8f6a4b2d7e0c8a6f43b19e7a2c0d5",
+        "frame_content_version": "cv_2568b3bcfba3f993d80542e940cb8aa5",
+        "rows": 3,
+        "role_keys": [
+          "financingProvider",
+          "financingProvider_party_kind"
+        ],
+        "stat_var_count": 1,
+        "dropped_key_count": 0,
+        "right_dropped_key_count": 0,
+        "ranked_before_limit": null,
+        "exclusions": [],
+        "time": {
+          "kind": "interval",
+          "start": "2022",
+          "end": "2023",
+          "contiguous": true,
+          "absent": [],
+          "absent_count": 0
+        },
+        "move_facts": {
+          "version": 2,
+          "rows": 3,
+          "periods": {
+            "count": 1,
+            "first": "2022/2023",
+            "last": "2022/2023",
+            "complete_through": null
+          },
+          "units": 1,
+          "stat_vars": 1,
+          "facets_uniform": true,
+          "additive_across_entities": null,
+          "dimensionless": null,
+          "ordinal": false,
+          "composed_unit": false,
+          "summed_read": null,
+          "sum_all": null,
+          "roles": [
+            {
+              "column": "financingProvider",
+              "count": 3,
+              "sum_over": null
+            }
+          ],
+          "calls": []
+        },
+        "parameters": {
+          "aggregation": "sum",
+          "ascending": false,
+          "per_period": false,
+          "rank_by": [
+            "financingProvider"
+          ],
+          "unit": null,
+          "window_end": null,
+          "window_start": null
+        },
+        "execution_identity": {
+          "engine_version": "0.9.2",
+          "frame_grammar_version": "1.3.0",
+          "reduction_policy_version": "0.3.0"
+        },
+        "derived": null,
+        "bounded": {
+          "resolved_unit": "USD",
+          "facet_selections": [],
+          "facet_selections_count": 0,
+          "warnings": [],
+          "aggregation": "sum",
+          "window_start": null,
+          "window_end": null,
+          "periods_in_window": [
+            "2022",
+            "2023"
+          ],
+          "periods_in_window_count": 2,
+          "expected_cell_count": 6,
+          "present_cell_count": 6,
+          "overall_coverage_fraction": 1.0,
+          "entity_ranks": [
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P2"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 1,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P1"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 2,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P0"
+                ]
+              ],
+              "value": 0.0,
+              "rank": 3,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            }
+          ],
+          "entity_rank_count": 3,
+          "kept_rank_count": 3,
+          "rank_blocks": [
+            {
+              "time_period": null,
+              "count": 3,
+              "ranked_total": 0.0,
+              "kept_total": 0.0,
+              "ranked_count": 3,
+              "negative_count": 0
+            }
+          ],
+          "rank_block_count": 1,
+          "per_period": false,
+          "limit": null,
+          "window_period_count": 2,
+          "private_parties": [],
+          "pooled_parties": [
+            {
+              "role": "financingRecipient",
+              "count": 3,
+              "total_count": 0,
+              "periods": 2,
+              "private_count": null,
+              "private_total_count": null,
+              "private_value": null
+            }
+          ],
+          "pooled_parties_count": 1
+        },
+        "list_cap": 20,
+        "named_cap": 5,
+        "period_cap": 100
+      }
+    },
+    {
+      "name": "rank-totals-overflow",
+      "description": "A summable rank whose values are finite but sum past the float range states null totals, as math.fsum raises OverflowError, and its ranking unchanged.",
+      "full": {
+        "verb": "rank",
+        "spec_id": "ops_7a1e9c3b5d2f4e6a8b0c1d3e5f7a9b20",
+        "content_version": "ocv_02b9a7f5e3d1c0b8a6e4f2d5b3c9e1a7",
+        "frame_content_version": "cv_2568b3bcfba3f993d80542e940cb8aa5",
+        "rows": 3,
+        "role_keys": [
+          "financingProvider",
+          "financingProvider_party_kind"
+        ],
+        "stat_var_count": 1,
+        "dropped_key_count": 0,
+        "right_dropped_key_count": 0,
+        "ranked_before_limit": null,
+        "exclusions": [],
+        "time": {
+          "kind": "interval",
+          "start": "2022",
+          "end": "2023",
+          "contiguous": true,
+          "absent": [],
+          "absent_count": 0
+        },
+        "move_facts": {
+          "version": 2,
+          "rows": 3,
+          "periods": {
+            "count": 1,
+            "first": "2022/2023",
+            "last": "2022/2023",
+            "complete_through": null
+          },
+          "units": 1,
+          "stat_vars": 1,
+          "facets_uniform": true,
+          "additive_across_entities": null,
+          "dimensionless": null,
+          "ordinal": false,
+          "composed_unit": false,
+          "summed_read": null,
+          "sum_all": null,
+          "roles": [
+            {
+              "column": "financingProvider",
+              "count": 3,
+              "sum_over": null
+            }
+          ],
+          "calls": []
+        },
+        "parameters": {
+          "aggregation": "sum",
+          "ascending": false,
+          "per_period": false,
+          "rank_by": [
+            "financingProvider"
+          ],
+          "unit": null,
+          "window_end": null,
+          "window_start": null
+        },
+        "execution_identity": {
+          "engine_version": "0.9.2",
+          "frame_grammar_version": "1.3.0",
+          "reduction_policy_version": "0.3.0"
+        },
+        "derived": null,
+        "result": {
+          "resolved_unit": "USD",
+          "facet_selections": [],
+          "warnings": [],
+          "aggregation": "sum",
+          "window_start": null,
+          "window_end": null,
+          "periods_in_window": [
+            "2022",
+            "2023"
+          ],
+          "expected_cell_count": 6,
+          "present_cell_count": 6,
+          "overall_coverage_fraction": 1.0,
+          "entity_ranks": [
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P2"
+                ]
+              ],
+              "value": 1.5e+308,
+              "rank": 1,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P1"
+                ]
+              ],
+              "value": 1.5e+308,
+              "rank": 2,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P0"
+                ]
+              ],
+              "value": 1e+308,
+              "rank": 3,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            }
+          ],
+          "per_period": false,
+          "limit": null,
+          "exclusions": {
+            "records": []
+          },
+          "window_period_count": 2,
+          "private_parties": [],
+          "pooled_parties": [
+            {
+              "role": "financingRecipient",
+              "count": 3,
+              "total_count": 0,
+              "periods": 2,
+              "private_count": null,
+              "private_total_count": null,
+              "private_value": null
+            }
+          ],
+          "entities_summable": true
+        }
+      },
+      "bounded": {
+        "verb": "rank",
+        "spec_id": "ops_7a1e9c3b5d2f4e6a8b0c1d3e5f7a9b20",
+        "content_version": "ocv_02b9a7f5e3d1c0b8a6e4f2d5b3c9e1a7",
+        "frame_content_version": "cv_2568b3bcfba3f993d80542e940cb8aa5",
+        "rows": 3,
+        "role_keys": [
+          "financingProvider",
+          "financingProvider_party_kind"
+        ],
+        "stat_var_count": 1,
+        "dropped_key_count": 0,
+        "right_dropped_key_count": 0,
+        "ranked_before_limit": null,
+        "exclusions": [],
+        "time": {
+          "kind": "interval",
+          "start": "2022",
+          "end": "2023",
+          "contiguous": true,
+          "absent": [],
+          "absent_count": 0
+        },
+        "move_facts": {
+          "version": 2,
+          "rows": 3,
+          "periods": {
+            "count": 1,
+            "first": "2022/2023",
+            "last": "2022/2023",
+            "complete_through": null
+          },
+          "units": 1,
+          "stat_vars": 1,
+          "facets_uniform": true,
+          "additive_across_entities": null,
+          "dimensionless": null,
+          "ordinal": false,
+          "composed_unit": false,
+          "summed_read": null,
+          "sum_all": null,
+          "roles": [
+            {
+              "column": "financingProvider",
+              "count": 3,
+              "sum_over": null
+            }
+          ],
+          "calls": []
+        },
+        "parameters": {
+          "aggregation": "sum",
+          "ascending": false,
+          "per_period": false,
+          "rank_by": [
+            "financingProvider"
+          ],
+          "unit": null,
+          "window_end": null,
+          "window_start": null
+        },
+        "execution_identity": {
+          "engine_version": "0.9.2",
+          "frame_grammar_version": "1.3.0",
+          "reduction_policy_version": "0.3.0"
+        },
+        "derived": null,
+        "bounded": {
+          "resolved_unit": "USD",
+          "facet_selections": [],
+          "facet_selections_count": 0,
+          "warnings": [],
+          "aggregation": "sum",
+          "window_start": null,
+          "window_end": null,
+          "periods_in_window": [
+            "2022",
+            "2023"
+          ],
+          "periods_in_window_count": 2,
+          "expected_cell_count": 6,
+          "present_cell_count": 6,
+          "overall_coverage_fraction": 1.0,
+          "entity_ranks": [
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P2"
+                ]
+              ],
+              "value": 1.5e+308,
+              "rank": 1,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P1"
+                ]
+              ],
+              "value": 1.5e+308,
+              "rank": 2,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "financingProvider",
+                  "country/P0"
+                ]
+              ],
+              "value": 1e+308,
+              "rank": 3,
+              "row_count": 6,
+              "coverage_fraction": 1.0,
+              "time_period": "2022/2023",
+              "period_count": 2
+            }
+          ],
+          "entity_rank_count": 3,
+          "kept_rank_count": 3,
+          "rank_blocks": [
+            {
+              "time_period": null,
+              "count": 3,
+              "ranked_total": null,
+              "kept_total": null,
+              "ranked_count": 3,
               "negative_count": 0
             }
           ],
@@ -111321,6 +112023,421 @@
         "rank_blocks",
         0,
         "partitions"
+      ]
+    },
+    {
+      "name": "rank-totals-in-part",
+      "description": "A summable rank whose block states ranked_total, ranked_count and negative_count without kept_total, where the four are stated together.",
+      "summary": {
+        "verb": "rank",
+        "spec_id": "ops_128de76d59d13f2361f0bd9e24b703c6",
+        "content_version": "ocv_47713a59c12d9c8dabcc83e96df56d45",
+        "frame_content_version": "cv_3576db4911cd9eb242ef368dce2fa14b",
+        "rows": 25,
+        "role_keys": [
+          "reporter"
+        ],
+        "stat_var_count": 1,
+        "dropped_key_count": 0,
+        "right_dropped_key_count": 0,
+        "ranked_before_limit": 32,
+        "exclusions": [
+          {
+            "reason": "beyond_limit",
+            "rows": 14,
+            "entities": {
+              "reporter": [
+                "dcid:R16",
+                "dcid:R18",
+                "dcid:R20",
+                "dcid:R22",
+                "dcid:R24",
+                "dcid:R26",
+                "dcid:R27"
+              ]
+            },
+            "entities_truncated": false,
+            "side": null
+          }
+        ],
+        "time": {
+          "kind": "interval",
+          "start": "2020",
+          "end": "2021",
+          "contiguous": true,
+          "absent": [],
+          "absent_count": 0
+        },
+        "move_facts": {
+          "version": 2,
+          "rows": 25,
+          "periods": {
+            "count": 1,
+            "first": "2020/2021",
+            "last": "2020/2021",
+            "complete_through": null
+          },
+          "units": 1,
+          "stat_vars": 1,
+          "facets_uniform": true,
+          "additive_across_entities": null,
+          "dimensionless": null,
+          "ordinal": false,
+          "composed_unit": false,
+          "summed_read": null,
+          "sum_all": null,
+          "roles": [
+            {
+              "column": "reporter",
+              "count": 25,
+              "sum_over": null
+            }
+          ],
+          "calls": []
+        },
+        "parameters": {
+          "aggregation": "sum",
+          "ascending": false,
+          "limit": 25,
+          "per_period": false,
+          "rank_by": [
+            "reporter"
+          ],
+          "unit": null,
+          "window_end": null,
+          "window_start": null
+        },
+        "execution_identity": {
+          "engine_version": "0.9.2",
+          "frame_grammar_version": "1.3.0",
+          "reduction_policy_version": "0.3.0"
+        },
+        "derived": null,
+        "bounded": {
+          "resolved_unit": "USD",
+          "facet_selections": [],
+          "facet_selections_count": 0,
+          "warnings": [],
+          "aggregation": "sum",
+          "window_start": null,
+          "window_end": null,
+          "periods_in_window": [
+            "2020",
+            "2021"
+          ],
+          "periods_in_window_count": 2,
+          "expected_cell_count": 64,
+          "present_cell_count": 64,
+          "overall_coverage_fraction": 1.0,
+          "entity_ranks": [
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R14"
+                ]
+              ],
+              "value": 628.0,
+              "rank": 1,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R13"
+                ]
+              ],
+              "value": 626.0,
+              "rank": 2,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R12"
+                ]
+              ],
+              "value": 624.0,
+              "rank": 3,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R11"
+                ]
+              ],
+              "value": 622.0,
+              "rank": 4,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R10"
+                ]
+              ],
+              "value": 620.0,
+              "rank": 5,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R09"
+                ]
+              ],
+              "value": 618.0,
+              "rank": 6,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R08"
+                ]
+              ],
+              "value": 616.0,
+              "rank": 7,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R07"
+                ]
+              ],
+              "value": 614.0,
+              "rank": 8,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R06"
+                ]
+              ],
+              "value": 612.0,
+              "rank": 9,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R05"
+                ]
+              ],
+              "value": 610.0,
+              "rank": 10,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R04"
+                ]
+              ],
+              "value": 608.0,
+              "rank": 11,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R03"
+                ]
+              ],
+              "value": 606.0,
+              "rank": 12,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R02"
+                ]
+              ],
+              "value": 604.0,
+              "rank": 13,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R01"
+                ]
+              ],
+              "value": 602.0,
+              "rank": 14,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R00"
+                ]
+              ],
+              "value": 600.0,
+              "rank": 15,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R15"
+                ]
+              ],
+              "value": 500.0,
+              "rank": 16,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R17"
+                ]
+              ],
+              "value": 500.0,
+              "rank": 16,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R19"
+                ]
+              ],
+              "value": 500.0,
+              "rank": 16,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R21"
+                ]
+              ],
+              "value": 500.0,
+              "rank": 16,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            },
+            {
+              "entity_key": [
+                [
+                  "reporter",
+                  "dcid:R23"
+                ]
+              ],
+              "value": 500.0,
+              "rank": 16,
+              "row_count": 2,
+              "coverage_fraction": 1.0,
+              "time_period": "2020/2021",
+              "period_count": 2
+            }
+          ],
+          "entity_rank_count": 32,
+          "kept_rank_count": 25,
+          "rank_blocks": [
+            {
+              "time_period": null,
+              "count": 25,
+              "ranked_total": 15787.5,
+              "ranked_count": 32,
+              "negative_count": 1
+            }
+          ],
+          "rank_block_count": 1,
+          "per_period": false,
+          "limit": 25,
+          "window_period_count": 2,
+          "private_parties": []
+        },
+        "list_cap": 20,
+        "named_cap": 5,
+        "period_cap": 100
+      },
+      "code": "rank_totals_invalid",
+      "loc": [
+        "bounded",
+        "rank_blocks",
+        0,
+        "kept_total"
       ]
     },
     {
