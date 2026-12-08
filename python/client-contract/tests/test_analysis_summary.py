@@ -259,8 +259,8 @@ def test_a_growth_states_whether_its_measure_is_a_count(
     measure_is_count: bool | None, fulls: dict[str, dict[str, Any]]
 ) -> None:
     """A growth's full result stating `measure_is_count` is bounded with it, and the
-    served summary passes the wire check; one that does not state it is bounded
-    without it."""
+    served summary passes the wire check; one that does not state it, as a producer
+    that predates the fact, is bounded without it and passes too."""
     full = _vector_full("growth", fulls)
     full["result"][MEASURE_IS_COUNT_MEMBER] = measure_is_count
 
@@ -268,7 +268,29 @@ def test_a_growth_states_whether_its_measure_is_a_count(
 
     assert bounded[BOUNDED_MEMBER][MEASURE_IS_COUNT_MEMBER] is measure_is_count
     assert check_wire_summary(bounded) == "normal"
-    assert MEASURE_IS_COUNT_MEMBER not in _vector_bounded("growth")[BOUNDED_MEMBER]
+
+    del full["result"][MEASURE_IS_COUNT_MEMBER]
+    unstated = bound_summary(full)
+
+    assert MEASURE_IS_COUNT_MEMBER not in unstated[BOUNDED_MEMBER]
+    assert check_wire_summary(unstated) == "normal"
+
+
+def test_the_vectors_cover_each_count_measure_state() -> None:
+    """The growth vectors, recorded from the engine, state the count fact true, false
+    and null."""
+    states = {
+        vector["name"]: vector["bounded"][BOUNDED_MEMBER][MEASURE_IS_COUNT_MEMBER]
+        for vector in _VECTORS
+        if vector["bounded"]["verb"] == "growth"
+    }
+
+    assert states == {
+        "growth": None,
+        "growth-annual": None,
+        "growth-count-measure": True,
+        "growth-rate-measure": False,
+    }
 
 
 @pytest.mark.parametrize(
