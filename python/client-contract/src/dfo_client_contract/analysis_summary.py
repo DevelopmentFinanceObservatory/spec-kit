@@ -142,9 +142,12 @@ a shown entry of a key the points do not name, of another shape than the points'
 entries, or outside its key's `first` and `latest` periods or its `lowest` and
 `highest` measures; a largest measure in magnitude among the points other than the
 largest shown, which a `largest` cut always keeps, per key for a `share_of`'s
-`key_periods` cut; and, when the list is whole, points other than those the list
-gives. A cut list hides how many entries each key holds beyond those it shows, so
-counts moved between keys within those bounds pass.
+`key_periods` cut; for a keyed `share_of`, a `count` other than the key's
+`key_share_counts` count and a `latest` other than the share of the key's latest
+period that the list shows, which the cut always keeps; and, when the list is whole,
+points other than those the list gives. A cut list other than a keyed `share_of`'s
+hides how many entries each key holds beyond those it shows, so counts moved between
+keys within those bounds pass.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -2012,11 +2015,71 @@ def _check_series_points(bounded: Mapping[str, Any], bound: FieldBound) -> None:
             (name,), f"{name} name the key of every entry {bound.name} shows"
         )
     _check_points_hold_shown(listed, cells, read, bound)
+    if bound.rule == "key_periods":
+        _check_keyed_share_points(bounded, listed, cells, read)
     if len(listed) == whole:
         stated = _series_points(listed, cells)
         if stated.get(name) != _plain(points):
             raise _MalformedError(
                 (name,), f"{name} are the points the whole {bound.name} gives"
+            )
+
+
+def _check_keyed_share_points(
+    bounded: Mapping[str, Any],
+    listed: Sequence[Any],
+    cells: Sequence[_Cell],
+    read: Mapping[KeyPairs, _Point],
+) -> None:
+    """Refuse a keyed share_of's points that contradict its cut: a point for a key
+    `key_share_counts` does not name, or no point for one it names, while every key is
+    counted (`key_count` within `LIST_CAP`); a point whose count is not its key's
+    `key_share_counts` count; and a `latest` that is not a share shown for the key at
+    its period, when the key's shown shares reach that period. A `key_periods` cut
+    keeps a key's last share, which is its latest in period order, but a list out of
+    period order may cut the latest, and its shown shares then say nothing of it."""
+    counts = _cut_list(bounded.get("key_share_counts", []), ("key_share_counts",))
+    if not counts:
+        return
+    counted: set[KeyPairs] = set()
+    for position, entry in enumerate(counts):
+        loc = ("key_share_counts", position)
+        if not isinstance(entry, Mapping):
+            raise _MalformedError(loc, "a key's share count is an object")
+        key = _key(entry.get("key"), (*loc, "key"))
+        counted.add(key)
+        point = read.get(key)
+        if point is None:
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER,), "series_points name every key counted"
+            )
+        if point.count != _count(entry.get("count"), (*loc, "count")):
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER, point.position, "count"),
+                "a key's count is its key_share_counts count",
+            )
+    if _count(bounded.get("key_count"), ("key_count",)) <= LIST_CAP:
+        for key, point in read.items():
+            if key not in counted:
+                raise _MalformedError(
+                    (SERIES_POINTS_MEMBER, point.position, "key"),
+                    "series_points name only keys key_share_counts counts",
+                )
+    shown: dict[KeyPairs, list[int]] = {}
+    for position, (key, period, _) in enumerate(cells):
+        at = shown.setdefault(key, [])
+        if not at or period > cells[at[0]][1]:
+            at[:] = [position]
+        elif period == cells[at[0]][1]:
+            at.append(position)
+    for key, positions in shown.items():
+        point = read[key]
+        if cells[positions[0]][1] != point.cells[1][1]:
+            continue
+        if _plain(point.entries[1]) not in [_plain(listed[at]) for at in positions]:
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER, point.position, "latest"),
+                "a key's latest is its latest share shown",
             )
 
 
