@@ -146,6 +146,22 @@ largest shown, which a `largest` cut always keeps, per key for a `share_of`'s
 gives. A cut list hides how many entries each key holds beyond those it shows, so
 counts moved between keys within those bounds pass.
 
+Count measure: a `growth` states `measure_is_count` (`MEASURE_IS_COUNT_MEMBER`) whole,
+beside `resolved_unit`. It says whether the measure the growth read, the one whose
+values `resolved_unit` names and whose first and last values the growth compares, is a
+count: true when every StatVar the input reads has `measuredProperty` `count`,
+`statType` `measuredValue` and no `measurementDenominator`, as Data Commons states a
+count; false when any StatVar has another property, another `statType` or a
+denominator; null when no root of the input states it. The fact describes the input's
+measure; the growth rate itself is no count. A reader that compounds a change
+over a window reads a measure with no unit (`resolved_unit` null) as a count only when
+`measure_is_count` is true.
+
+`check_wire_summary` accepts a growth with or without `measure_is_count`, so a summary
+from a producer that predates it stays valid. A checker that predates it refuses every
+growth stating it (`field_undeclared`), so a consumer that runs `check_wire_summary`
+takes this rule before any producer it reads states the fact.
+
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
 is one result row, a period of an un-keyed call or a (member, period) of a paired one, so
@@ -217,6 +233,7 @@ __all__ = [
     "DETAIL_OMITTED_MEMBER",
     "FULL_MEMBER",
     "LIST_CAP",
+    "MEASURE_IS_COUNT_MEMBER",
     "MINIMAL_HEADER_MEMBERS",
     "NAMED_CAP",
     "OVER_BUDGET_CODE",
@@ -264,6 +281,10 @@ BOUNDED_MEMBER = "bounded"
 # The member of a full rank result that says whether its ranked values add up, from
 # which each rank block's totals are stated (see "Rank totals" in the module docstring).
 SUMMABLE_MEMBER = "entities_summable"
+
+# The member of a growth result stating whether the measure it read is a count (see
+# "Count measure" in the module docstring).
+MEASURE_IS_COUNT_MEMBER = "measure_is_count"
 
 # The member stating the series points of a per-period list (see "Series points" in
 # the module docstring), and the four entries each point names.
@@ -476,7 +497,7 @@ _AGGREGATE = (
 )
 
 _GROWTH = (
-    *_whole("resolved_unit"),
+    *_whole("resolved_unit", MEASURE_IS_COUNT_MEMBER),
     _head("facet_selections"),
     _WARNINGS,
     *_whole("window_start", "window_end"),
