@@ -488,6 +488,26 @@ def test_series_points_tie_to_the_earliest_period() -> None:
     )
 
 
+def test_a_latest_share_the_cut_drops_from_an_unordered_key_passes(
+    fulls: dict[str, dict[str, Any]],
+) -> None:
+    """A key whose shares are out of period order may lose its latest period to the
+    cut, and its points still state it."""
+    full = copy.deepcopy(fulls["share-of-keyed-monthly"])
+    shares = full["result"]["period_shares"]
+    first_key = shares[0]["key"]
+    run = [at for at, share in enumerate(shares) if share["key"] == first_key]
+    latest = max(run, key=lambda at: shares[at]["time_period"])
+    moved = shares.pop(latest)
+    shares.insert(run[2], moved)
+
+    bounded = bound_summary(full)
+    shown = bounded[BOUNDED_MEMBER]["period_shares"]
+
+    assert moved not in shown
+    assert check_wire_summary(bounded) == "normal"
+
+
 @pytest.mark.parametrize("vector", _FITTED, ids=[v["name"] for v in _FITTED])
 def test_a_stamped_summary_past_the_ceiling_is_fitted(vector: dict[str, Any]) -> None:
     stamped = expand(vector["stamped"])

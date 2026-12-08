@@ -2031,15 +2031,24 @@ def _check_keyed_share_points(
     cells: Sequence[_Cell],
     read: Mapping[KeyPairs, _Point],
 ) -> None:
-    """Refuse a keyed share_of's points that contradict its cut: a key whose count is
-    not its `key_share_counts` count, and a key whose `latest` is not the entry of its
-    latest period among the shares shown, which a `key_periods` cut always keeps."""
+    """Refuse a keyed share_of's points that contradict its cut: a point for a key
+    `key_share_counts` does not name, or no point for one it names, while every key is
+    counted (`key_count` within `LIST_CAP`); a point whose count is not its key's
+    `key_share_counts` count; and a `latest` that is not a share shown for the key at
+    its period, when the key's shown shares reach that period. A `key_periods` cut
+    keeps a key's last share, which is its latest in period order, but a list out of
+    period order may cut the latest, and its shown shares then say nothing of it."""
     counts = _cut_list(bounded.get("key_share_counts", []), ("key_share_counts",))
+    if not counts:
+        return
+    counted: set[KeyPairs] = set()
     for position, entry in enumerate(counts):
         loc = ("key_share_counts", position)
         if not isinstance(entry, Mapping):
             raise _MalformedError(loc, "a key's share count is an object")
-        point = read.get(_key(entry.get("key"), (*loc, "key")))
+        key = _key(entry.get("key"), (*loc, "key"))
+        counted.add(key)
+        point = read.get(key)
         if point is None:
             raise _MalformedError(
                 (SERIES_POINTS_MEMBER,), "series_points name every key counted"
@@ -2049,20 +2058,25 @@ def _check_keyed_share_points(
                 (SERIES_POINTS_MEMBER, point.position, "count"),
                 "a key's count is its key_share_counts count",
             )
-    if not counts:
-        return
-    latest: dict[KeyPairs, int] = {}
+    if _count(bounded.get("key_count"), ("key_count",)) <= LIST_CAP:
+        for key, point in read.items():
+            if key not in counted:
+                raise _MalformedError(
+                    (SERIES_POINTS_MEMBER, point.position, "key"),
+                    "series_points name only keys key_share_counts counts",
+                )
+    shown: dict[KeyPairs, list[int]] = {}
     for position, (key, period, _) in enumerate(cells):
-        if key not in latest or period > cells[latest[key]][1]:
-            latest[key] = position
-    for key, position in latest.items():
+        at = shown.setdefault(key, [])
+        if not at or period > cells[at[0]][1]:
+            at[:] = [position]
+        elif period == cells[at[0]][1]:
+            at.append(position)
+    for key, positions in shown.items():
         point = read[key]
-        kept = [
-            _plain(listed[at])
-            for at, cell in enumerate(cells)
-            if cell[0] == key and cell[1] == cells[position][1]
-        ]
-        if _plain(point.entries[1]) not in kept:
+        if cells[positions[0]][1] != point.cells[1][1]:
+            continue
+        if _plain(point.entries[1]) not in [_plain(listed[at]) for at in positions]:
             raise _MalformedError(
                 (SERIES_POINTS_MEMBER, point.position, "latest"),
                 "a key's latest is its latest share shown",
