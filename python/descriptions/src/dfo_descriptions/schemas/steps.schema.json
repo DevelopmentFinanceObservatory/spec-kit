@@ -347,7 +347,7 @@
       "$ref": "#/$defs/one_line"
     },
     "left_out": {
-      "description": "One data gap: why some data was left out, how many, and of what. The caller's own selection is a parameter and never appears here. `pooled_entities` counts the distinct parties of one pooled role, named in `role`, across all the step's inputs; they are never among the entities the step kept, so a reader keeps them out of the kept entities' total. `role` is required with `pooled_entities` and refused with any other `of`.",
+      "description": "One data gap: why some data was left out, how many, and of what. The caller's own selection is a parameter and never appears here. `pooled_entities` counts the distinct parties of one pooled role, named in `role`, across all the step's inputs; they are never among the entities the step kept, so a reader keeps them out of the kept entities' total. `role` is required with `pooled_entities` and refused with any other `of`. On a `rank` step, a `party_total` entry for a role the rank ranks may state `unranked_members` and `undeclared_totals`, both or neither.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -372,6 +372,44 @@
         },
         "role": {
           "$ref": "#/$defs/role"
+        },
+        "unranked_members": {
+          "description": "On a `rank` step's `party_total` entry for a role in the step's `params.rank_by`: how many distinct members of the totals it counts whose groups are declared, among those the ranked data may lack, hold no rank in that role. It counts members only, never totals: `undeclared_totals` counts the totals whose members are unknown. The data may lack a member that publishes in it and that its scope on the role leaves out; data covering every party of the role, such as every donor to one recipient, lacks none, since a member with no row gave nothing. A rank `limit` cuts no member from this count: a member ranked beyond the limit is ranked. Stated with `undeclared_totals`, both or neither. Absent, the producer did not count, and the entry is a gap like any other, since its members' coverage is unknown. `check_steps` refuses it on a role the step's `params.rank_by` does not hold, which this schema cannot compare.",
+          "$ref": "#/$defs/count"
+        },
+        "undeclared_totals": {
+          "description": "On a `rank` step's `party_total` entry for a role in the step's `params.rank_by`: how many of the totals it counts declare no group, so their members are unknown and some of their amounts may appear in no ranked figure. Stated with `unranked_members`, both or neither. Absent, the producer did not count, and the entry is a gap like any other, since its members' coverage is unknown. Leaving the totals out loses no member's rows only when both counts are `0`. `check_steps` refuses it on a role the step's `params.rank_by` does not hold, which this schema cannot compare.",
+          "$ref": "#/$defs/count"
+        }
+      },
+      "dependentRequired": {
+        "unranked_members": [
+          "undeclared_totals"
+        ],
+        "undeclared_totals": [
+          "unranked_members"
+        ]
+      },
+      "dependentSchemas": {
+        "unranked_members": {
+          "properties": {
+            "reason": {
+              "const": "party_total"
+            },
+            "of": {
+              "const": "pooled_entities"
+            }
+          }
+        },
+        "undeclared_totals": {
+          "properties": {
+            "reason": {
+              "const": "party_total"
+            },
+            "of": {
+              "const": "pooled_entities"
+            }
+          }
         }
       },
       "if": {
@@ -411,6 +449,40 @@
           "input",
           "inputs"
         ]
+      },
+      "if": {
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "not": {
+              "const": "rank"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "left_out": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "unranked_members"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "undeclared_totals"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
       },
       "properties": {
         "id": {
