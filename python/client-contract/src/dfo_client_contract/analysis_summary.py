@@ -142,9 +142,12 @@ a shown entry of a key the points do not name, of another shape than the points'
 entries, or outside its key's `first` and `latest` periods or its `lowest` and
 `highest` measures; a largest measure in magnitude among the points other than the
 largest shown, which a `largest` cut always keeps, per key for a `share_of`'s
-`key_periods` cut; and, when the list is whole, points other than those the list
-gives. A cut list hides how many entries each key holds beyond those it shows, so
-counts moved between keys within those bounds pass.
+`key_periods` cut; for a keyed `share_of`, a `count` other than the key's
+`key_share_counts` count and a `latest` other than the share of the key's latest
+period that the list shows, which the cut always keeps; and, when the list is whole,
+points other than those the list gives. A cut list other than a keyed `share_of`'s
+hides how many entries each key holds beyond those it shows, so counts moved between
+keys within those bounds pass.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -2012,11 +2015,57 @@ def _check_series_points(bounded: Mapping[str, Any], bound: FieldBound) -> None:
             (name,), f"{name} name the key of every entry {bound.name} shows"
         )
     _check_points_hold_shown(listed, cells, read, bound)
+    if bound.rule == "key_periods":
+        _check_keyed_share_points(bounded, listed, cells, read)
     if len(listed) == whole:
         stated = _series_points(listed, cells)
         if stated.get(name) != _plain(points):
             raise _MalformedError(
                 (name,), f"{name} are the points the whole {bound.name} gives"
+            )
+
+
+def _check_keyed_share_points(
+    bounded: Mapping[str, Any],
+    listed: Sequence[Any],
+    cells: Sequence[_Cell],
+    read: Mapping[KeyPairs, _Point],
+) -> None:
+    """Refuse a keyed share_of's points that contradict its cut: a key whose count is
+    not its `key_share_counts` count, and a key whose `latest` is not the entry of its
+    latest period among the shares shown, which a `key_periods` cut always keeps."""
+    counts = _cut_list(bounded.get("key_share_counts", []), ("key_share_counts",))
+    for position, entry in enumerate(counts):
+        loc = ("key_share_counts", position)
+        if not isinstance(entry, Mapping):
+            raise _MalformedError(loc, "a key's share count is an object")
+        point = read.get(_key(entry.get("key"), (*loc, "key")))
+        if point is None:
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER,), "series_points name every key counted"
+            )
+        if point.count != _count(entry.get("count"), (*loc, "count")):
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER, point.position, "count"),
+                "a key's count is its key_share_counts count",
+            )
+    if not counts:
+        return
+    latest: dict[KeyPairs, int] = {}
+    for position, (key, period, _) in enumerate(cells):
+        if key not in latest or period > cells[latest[key]][1]:
+            latest[key] = position
+    for key, position in latest.items():
+        point = read[key]
+        kept = [
+            _plain(listed[at])
+            for at, cell in enumerate(cells)
+            if cell[0] == key and cell[1] == cells[position][1]
+        ]
+        if _plain(point.entries[1]) not in kept:
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER, point.position, "latest"),
+                "a key's latest is its latest share shown",
             )
 
 
