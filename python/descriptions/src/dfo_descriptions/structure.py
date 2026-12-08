@@ -38,6 +38,10 @@ FLOW_ROLES = frozenset(
 # for any two-sided operation, and only these require it.
 _SIDES_OPS = frozenset({"compare"})
 
+# The `left_out` members that count a rank's left-out group totals on a role
+# the rank ranks.
+_RANK_COUNTS = ("unranked_members", "undeclared_totals")
+
 
 class StepsErrorReason(StrEnum):
     """Why a schema-valid step list or description breaks the structure rules.
@@ -114,6 +118,10 @@ class StepsErrorReason(StrEnum):
     """An open dimension states `party_kinds` on a property the flow
     role-axis registry (`registries/flow-role-axes.json`) does not list."""
 
+    UNRANKED_ROLE_NOT_RANKED = "unranked_role_not_ranked"
+    """A rank step's `left_out` entry states `unranked_members` or
+    `undeclared_totals` on a role its `params.rank_by` does not hold."""
+
 
 class StepsError(ValueError):
     """A step list or description breaks the structure rules.
@@ -162,8 +170,10 @@ def check_steps(steps: Sequence[Mapping[str, Any]]) -> None:
     The bound is on the stored list, so this is where it is checked. The
     bounds come first, so an oversized list costs one serialisation. Then
     each step in order: its id must be new, every input that names a step
-    must name an earlier one, and a compare step must carry `sides` keyed by
-    exactly its input roles. An input that is a version reference always
+    must name an earlier one, a compare step must carry `sides` keyed by
+    exactly its input roles, and a `left_out` entry stating
+    `unranked_members` or `undeclared_totals` must name a role in the step's
+    `params.rank_by`. An input that is a version reference always
     passes. A step's `reporters_combined` may sit on the last step alone, and
     no step of the list may then state `reporters_summed`.
 
@@ -191,7 +201,7 @@ def check_description(description: Mapping[str, Any]) -> None:
     """Check a description against the structure rules.
 
     Its `steps`, when they are a list, must meet the count bound, carry only
-    values I-JSON can hold and meet the id and input rules of `check_steps`.
+    values I-JSON can hold and meet the per-step rules of `check_steps`.
     The byte bound is not checked: served labels come from the vocabulary,
     so served bytes differ from the stored list's, and the bound is checked
     where the list is written. Then every
@@ -278,6 +288,7 @@ def _check_each_step(steps: Sequence[Mapping[str, Any]]) -> None:
             )
         if step["op"] in _SIDES_OPS:
             _check_sides(step, position)
+        _check_rank_counts(step, position)
         seen.add(step_id)
 
 
@@ -336,6 +347,26 @@ def _check_sides(step: Mapping[str, Any], position: int) -> None:
             step=position,
             detail=f"sides {sorted(step['sides'])} are not the input roles {sorted(roles)}",
         )
+
+
+def _check_rank_counts(step: Mapping[str, Any], position: int) -> None:
+    """A `left_out` entry counting unranked members names a ranked role.
+
+    The schema allows the counts on a `rank` step alone but cannot compare an
+    entry's `role` with `params.rank_by`, an open member it does not type.
+    """
+    rank_by = step.get("params", {}).get("rank_by")
+    ranked = rank_by if isinstance(rank_by, list) else []
+    for entry in step.get("left_out", []):
+        if any(name in entry for name in _RANK_COUNTS) and entry["role"] not in ranked:
+            raise StepsError(
+                reason=StepsErrorReason.UNRANKED_ROLE_NOT_RANKED,
+                step=position,
+                detail=(
+                    f"left_out counts unranked members on {entry['role']!r}, "
+                    f"which rank_by {ranked} does not hold"
+                ),
+            )
 
 
 def _step_inputs(step: Mapping[str, Any]) -> list[tuple[str, str]]:
