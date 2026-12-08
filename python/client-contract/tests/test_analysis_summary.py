@@ -25,7 +25,9 @@ from dfo_client_contract.analysis_summary import (
     CAP_STAMPS,
     DETAIL_OMITTED_MEMBER,
     LIST_CAP,
+    PAIRED,
     PERIOD_CAP,
+    SERIES_POINTS_MEMBER,
     SUMMARY_MAX_BYTES,
     SUMMARY_TABLE,
     FieldBound,
@@ -284,6 +286,16 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
             lambda result: result["entity_ranks"][30].update(value=None),
             ("result", "entity_ranks", 30, "value"),
         ),
+        (
+            "aggregate-by-year",
+            lambda result: result["group_summaries"][0].update(value=math.nan),
+            ("result", "group_summaries", 0, "value"),
+        ),
+        (
+            "compare-one-period",
+            lambda result: result["period_comparisons"][0].update(delta=None),
+            ("result", "period_comparisons", 0, "delta"),
+        ),
     ],
     ids=[
         "states-a-count",
@@ -292,6 +304,8 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
         "rank-not-int",
         "summable-not-a-boolean",
         "ranked-value-past-limit-not-a-number",
+        "series-measure-not-finite",
+        "short-series-measure-null",
     ],
 )
 def test_a_malformed_full_result_is_refused_at_its_field(
@@ -378,23 +392,100 @@ class _Entry(Mapping[str, Any]):
         return len(self._entry)
 
 
-def test_an_entry_left_out_is_read_only_for_its_measure(
-    fulls: dict[str, dict[str, Any]],
+@pytest.mark.parametrize(
+    ("name", "field", "fields"),
+    [
+        ("aggregate-ties", "group_summaries", {"value"}),
+        ("aggregate-by-year-long", "group_summaries", {"group_key", "value"}),
+        ("sum-of-long", "period_sums", {"key", "time_period", "value"}),
+        ("paired-compare-series", "cells", {"key", "time_period", "value"}),
+    ],
+    ids=["no-series", "period-groups", "per-period-list", "keyed-cells"],
+)
+def test_an_entry_left_out_is_read_only_for_its_measure_and_period(
+    name: str, field: str, fields: set[str], fulls: dict[str, dict[str, Any]]
 ) -> None:
-    full = _vector_full("aggregate-ties", fulls)
-    entries = full["result"]["group_summaries"]
+    """An entry the cut leaves out is read for its measure and, in a per-period list,
+    for its key and period, which the series points read."""
+    full = _vector_full(name, fulls)
+    entries = full["result"][field]
     reads: list[set[str]] = [set() for _ in entries]
-    full["result"]["group_summaries"] = tuple(
+    full["result"][field] = tuple(
         _Entry(entry, read) for entry, read in zip(entries, reads, strict=True)
     )
 
-    shown = bound_summary(full)[BOUNDED_MEMBER]["group_summaries"]
+    bounded = bound_summary(full)[BOUNDED_MEMBER]
+    shown = bounded[field]
+    pointed = [
+        point[entry]
+        for point in bounded.get(SERIES_POINTS_MEMBER, [])
+        for entry in ("first", "latest", "lowest", "highest")
+    ]
     left_out = [
-        read for entry, read in zip(entries, reads, strict=True) if entry not in shown
+        read
+        for entry, read in zip(entries, reads, strict=True)
+        if entry not in shown and entry not in pointed
     ]
 
-    assert len(left_out) == len(entries) - LIST_CAP
-    assert all(read <= {"value"} for read in left_out)
+    assert len(left_out) >= len(entries) - LIST_CAP - len(pointed) > 0
+    assert all(read <= fields for read in left_out)
+
+
+_SERIES_VECTORS = [
+    vector
+    for vector in _VECTORS
+    if SERIES_POINTS_MEMBER in vector["bounded"].get(BOUNDED_MEMBER, {})
+]
+
+
+@pytest.mark.parametrize(
+    "vector", _SERIES_VECTORS, ids=[vector["name"] for vector in _SERIES_VECTORS]
+)
+def test_a_summary_without_series_points_passes(vector: dict[str, Any]) -> None:
+    """A producer that predates the series points states none, and its summaries
+    stay valid."""
+    summary = _vector_bounded(vector["name"])
+    del summary[BOUNDED_MEMBER][SERIES_POINTS_MEMBER]
+
+    assert check_wire_summary(summary) == "normal"
+
+
+def test_the_vectors_cover_the_series_points() -> None:
+    """The vectors state series points for every kind with a per-period list, cut and
+    whole, keyed and not, and leave them out past the key cap and with no period."""
+    stated = {summary_kind(vector["bounded"]) for vector in _SERIES_VECTORS}
+    keyed = {
+        summary_kind(vector["bounded"])
+        for vector in _SERIES_VECTORS
+        if len(vector["bounded"][BOUNDED_MEMBER][SERIES_POINTS_MEMBER]) > 1
+    }
+
+    assert stated == {
+        "aggregate",
+        "compare",
+        "sum_of",
+        "share_of",
+        "quotient_of",
+        PAIRED,
+    }
+    assert keyed >= {"aggregate", "quotient_of", PAIRED}
+    for name in ("aggregate-by-reporter", "aggregate-by-reporter-and-year-wide"):
+        assert SERIES_POINTS_MEMBER not in _vector_bounded(name)[BOUNDED_MEMBER]
+
+
+def test_series_points_tie_to_the_earliest_period() -> None:
+    (point,) = _vector_bounded("aggregate-by-year-ties")[BOUNDED_MEMBER][
+        SERIES_POINTS_MEMBER
+    ]
+
+    assert (point["lowest"]["value"], point["lowest"]["group_key"]) == (
+        50.0,
+        [["time_period", "1995"]],
+    )
+    assert (point["highest"]["value"], point["highest"]["group_key"]) == (
+        200.0,
+        [["time_period", "1992"]],
+    )
 
 
 @pytest.mark.parametrize("vector", _FITTED, ids=[v["name"] for v in _FITTED])
@@ -438,6 +529,10 @@ def _set(summary: dict[str, Any], value: Any, *path: str | int) -> None:
     for step in head:
         summary = summary[step]
     summary[last] = value
+
+
+def _swap_extremes(point: dict[str, Any]) -> None:
+    point["lowest"], point["highest"] = point["highest"], point["lowest"]
 
 
 def _skew_shares(summary: dict[str, Any]) -> None:
@@ -629,6 +724,83 @@ def _skew_shares(summary: dict[str, Any]) -> None:
             "rank_totals_invalid",
             (BOUNDED_MEMBER, "rank_blocks", 1, "kept_total"),
         ),
+        (
+            "aggregate-by-reporter",
+            lambda s: _set(
+                s,
+                _vector_bounded("aggregate-by-year")[BOUNDED_MEMBER][
+                    SERIES_POINTS_MEMBER
+                ],
+                BOUNDED_MEMBER,
+                SERIES_POINTS_MEMBER,
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER),
+        ),
+        (
+            "quotient-of-keyed-series",
+            lambda s: s[BOUNDED_MEMBER][SERIES_POINTS_MEMBER].append(
+                s[BOUNDED_MEMBER][SERIES_POINTS_MEMBER][0]
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 3, "key"),
+        ),
+        (
+            "aggregate-by-year-long",
+            lambda s: _swap_extremes(s[BOUNDED_MEMBER][SERIES_POINTS_MEMBER][0]),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0),
+        ),
+        (
+            "paired-compare-series",
+            lambda s: _set(
+                s,
+                [["financingRecipient", "country/C01"]],
+                BOUNDED_MEMBER,
+                SERIES_POINTS_MEMBER,
+                0,
+                "key",
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0),
+        ),
+        (
+            "sum-of-long",
+            lambda s: [
+                _drop(s, BOUNDED_MEMBER, name)
+                for name in ("period_sums", "period_sum_count")
+            ],
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER),
+        ),
+        (
+            "compare-one-period",
+            lambda s: _drop(s, BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0, "latest"),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0),
+        ),
+        (
+            "compare-one-period",
+            lambda s: _set(
+                s,
+                2020,
+                BOUNDED_MEMBER,
+                SERIES_POINTS_MEMBER,
+                0,
+                "lowest",
+                "time_period",
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0, "lowest", "time_period"),
+        ),
+        (
+            "aggregate-by-year-long",
+            lambda s: s[BOUNDED_MEMBER][SERIES_POINTS_MEMBER][0]["highest"].update(
+                value=1e9
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER),
+        ),
     ],
     ids=[
         "normal-states-warning-count",
@@ -658,6 +830,14 @@ def _skew_shares(summary: dict[str, Any]) -> None:
         "kept-total-short-of-ranked-total-with-every-rank-kept",
         "kept-total-past-ranked-total-without-negatives",
         "kept-total-below-zero-without-negatives",
+        "series-points-of-a-list-with-no-period",
+        "series-points-name-a-key-twice",
+        "series-points-lowest-above-highest",
+        "series-points-of-another-key",
+        "series-points-without-their-list",
+        "series-points-miss-an-entry",
+        "series-points-period-not-a-string",
+        "series-points-highest-past-the-largest-shown",
     ],
 )
 def test_a_summary_off_the_rule_is_refused_at_its_member(

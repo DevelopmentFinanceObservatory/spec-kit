@@ -411,6 +411,15 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500
+              },
+              "code": {
+                "description": "The permanent warning code the source stated, a code of the platform's code registry (`registries/codes.json`), so a reader can choose by code which warnings it shows. Absent where the source stated none.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+                "not": {
+                  "pattern": "\\n"
+                },
+                "maxLength": 64
               }
             }
           }
