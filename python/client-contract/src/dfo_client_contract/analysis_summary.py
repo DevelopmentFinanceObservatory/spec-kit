@@ -123,15 +123,28 @@ groups by no period. An un-keyed `share_of` states `first_share` and `latest_sha
 well, its list's first and last entries, which are the points' `first` and `latest`
 when the shares are in period order, as the engine lists them.
 
+A list's entries state a string `time_period` (or a `time_period` pair in an
+aggregate's `group_key`) and a finite measure, as the engine types them, so the bound
+refuses (`summary_malformed`) a per-period entry without them, a list of 20 entries or
+fewer included.
+
 `check_wire_summary` accepts a summary with or without `series_points`, so a
-summary from a producer that predates them stays valid. It refuses
-(`series_points_invalid`) points stated beside no list; an empty list of points, one
-of more than `LIST_CAP` keys or one naming a key twice; a point missing a member or
-holding an entry of another key; counts that do not add up to the list's count; a
-point whose `first` and `latest` periods do not bound its four periods, or whose
-`lowest` and `highest` measures do not bound its four measures; a shown entry of a key
-the points do not name; and, when the list is whole, points other than those the list
-gives.
+summary from a producer that predates them stays valid. A checker that predates them
+refuses every summary stating them (`field_undeclared`), so a consumer that runs
+`check_wire_summary` takes this rule before any producer it reads states the points.
+It refuses (`series_points_invalid`) points stated beside no list; an empty list of
+points, one of more than `LIST_CAP` keys or one naming a key twice; a point missing a
+member or holding an entry of another key; a count below the distinct entries its
+point names or below the entries the list shows of its key, and counts that do not add
+up to the list's count; a point whose `first` and `latest` periods do not bound its
+four periods, or whose `lowest` and `highest` measures do not bound its four measures;
+a shown entry of a key the points do not name, of another shape than the points'
+entries, or outside its key's `first` and `latest` periods or its `lowest` and
+`highest` measures; a largest measure in magnitude among the points other than the
+largest shown, which a `largest` cut always keeps, per key for a `share_of`'s
+`key_periods` cut; and, when the list is whole, points other than those the list
+gives. A cut list hides how many entries each key holds beyond those it shows, so
+counts moved between keys within those bounds pass.
 
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
@@ -1300,6 +1313,10 @@ def _series_cells(
             key = _key(entry.get("key", ()), (name, position, "key"))
             period = _text(entry.get("time_period"), (name, position, "time_period"))
         value = _number(entry.get(measure), (name, position, measure))
+        if not math.isfinite(value):
+            raise _MalformedError(
+                (name, position, measure), "a series' measure is a finite number"
+            )
         cells.append((key, period, value))
     return cells
 
@@ -1950,12 +1967,21 @@ def _check_key_periods(bounded: Mapping[str, Any], bound: FieldBound) -> None:
 _SERIES_POINT_MEMBERS = frozenset({"key", "count", *SERIES_POINT_ENTRIES})
 
 
+@dataclass(frozen=True, kw_only=True)
+class _Point:
+    """One key's stated series points as the check reads them: its position in
+    `series_points`, its count, its four entries and their cells."""
+
+    position: int
+    count: int
+    entries: list[Any]
+    cells: list[_Cell]
+
+
 def _check_series_points(bounded: Mapping[str, Any], bound: FieldBound) -> None:
-    """Refuse `series_points` unless it states, for at most `LIST_CAP` distinct keys,
-    each key's entry count and its four entries, each entry of its key, the counts
-    adding up to the list's count, the first and latest periods bounding the four and
-    the lowest and highest measures bounding them, and, when the list is whole, unless
-    it is the points the list gives."""
+    """Refuse `series_points` unless they are points some cut of the list gives (see
+    "Series points" in the module docstring) and, when the list is whole, the points
+    the list gives."""
     assert bound.series is not None and bound.measure is not None
     assert bound.count is not None
     name = SERIES_POINTS_MEMBER
@@ -1966,60 +1992,127 @@ def _check_series_points(bounded: Mapping[str, Any], bound: FieldBound) -> None:
         raise _MalformedError(
             (name,), f"{name} is an array of 1 to {LIST_CAP} keys' points"
         )
-    total = 0
-    keys: set[KeyPairs] = set()
+    read: dict[KeyPairs, _Point] = {}
     for position, point in enumerate(points):
-        loc = (name, position)
-        if not isinstance(point, Mapping) or set(point) != _SERIES_POINT_MEMBERS:
+        key, read_point = _read_point(point, position, bound)
+        if key in read:
             raise _MalformedError(
-                loc, f"a key's points state {', '.join(sorted(_SERIES_POINT_MEMBERS))}"
+                (name, position, "key"), f"{name} names each key once"
             )
-        key = _key(point["key"], (*loc, "key"))
-        if key in keys:
-            raise _MalformedError((*loc, "key"), f"{name} names each key once")
-        keys.add(key)
-        count = _count(point["count"], (*loc, "count"))
-        if count < 1:
-            raise _MalformedError((*loc, "count"), "a key's points count its entries")
-        total += count
-        entries = [point[entry] for entry in SERIES_POINT_ENTRIES]
-        try:
-            cells = _series_cells(entries, name, bound.measure, bound.series)
-        except _MalformedError as exc:
-            _, at, *rest = exc.loc
-            assert isinstance(at, int)
-            raise _MalformedError(
-                (*loc, SERIES_POINT_ENTRIES[at], *rest), exc.message
-            ) from None
-        if cells is None or any(cell[0] != key for cell in cells):
-            raise _MalformedError(loc, "a key's points are entries of that key")
-        periods = [cell[1] for cell in cells]
-        values = [cell[2] for cell in cells]
-        if min(periods) != periods[0] or max(periods) != periods[1]:
-            raise _MalformedError(
-                loc, "a key's first and latest periods bound its points' periods"
-            )
-        if min(values) != values[2] or max(values) != values[3]:
-            raise _MalformedError(
-                loc, "a key's lowest and highest measures bound its points' measures"
-            )
+        read[key] = read_point
     listed = _cut_list(bounded[bound.name], (bound.name,))
     whole = _count(bounded.get(bound.count), (bound.count,))
-    if total != whole:
+    if (total := sum(point.count for point in read.values())) != whole:
         raise _MalformedError(
             (name,), f"{name} counts {total} entries of a list of {whole}"
         )
     cells = _series_cells(listed, bound.name, bound.measure, bound.series)
-    if cells is None or any(cell[0] not in keys for cell in cells):
+    if cells is None or any(cell[0] not in read for cell in cells):
         raise _MalformedError(
             (name,), f"{name} name the key of every entry {bound.name} shows"
         )
+    _check_points_hold_shown(listed, cells, read, bound)
     if len(listed) == whole:
         stated = _series_points(listed, cells)
         if stated.get(name) != _plain(points):
             raise _MalformedError(
                 (name,), f"{name} are the points the whole {bound.name} gives"
             )
+
+
+def _read_point(
+    point: object, position: int, bound: FieldBound
+) -> tuple[KeyPairs, _Point]:
+    """One key's points read and checked on their own: its members, its count, four
+    entries of its key, its first and latest periods bounding the four periods and its
+    lowest and highest measures bounding the four measures."""
+    assert bound.series is not None and bound.measure is not None
+    loc = (SERIES_POINTS_MEMBER, position)
+    if not isinstance(point, Mapping) or set(point) != _SERIES_POINT_MEMBERS:
+        raise _MalformedError(
+            loc, f"a key's points state {', '.join(sorted(_SERIES_POINT_MEMBERS))}"
+        )
+    key = _key(point["key"], (*loc, "key"))
+    count = _count(point["count"], (*loc, "count"))
+    entries = [point[entry] for entry in SERIES_POINT_ENTRIES]
+    try:
+        cells = _series_cells(
+            entries, SERIES_POINTS_MEMBER, bound.measure, bound.series
+        )
+    except _MalformedError as exc:
+        _, at, *rest = exc.loc
+        assert isinstance(at, int)
+        raise _MalformedError(
+            (*loc, SERIES_POINT_ENTRIES[at], *rest), exc.message
+        ) from None
+    if cells is None or any(cell[0] != key for cell in cells):
+        raise _MalformedError(loc, "a key's points are entries of that key")
+    if count < len({_key_token(entry) for entry in entries}):
+        raise _MalformedError(
+            (*loc, "count"), "a key's count is at least its distinct points"
+        )
+    periods = [cell[1] for cell in cells]
+    values = [cell[2] for cell in cells]
+    if min(periods) != periods[0] or max(periods) != periods[1]:
+        raise _MalformedError(
+            loc, "a key's first and latest periods bound its points' periods"
+        )
+    if min(values) != values[2] or max(values) != values[3]:
+        raise _MalformedError(
+            loc, "a key's lowest and highest measures bound its points' measures"
+        )
+    return key, _Point(position=position, count=count, entries=entries, cells=cells)
+
+
+def _check_points_hold_shown(
+    listed: Sequence[Any],
+    cells: Sequence[_Cell],
+    read: Mapping[KeyPairs, _Point],
+    bound: FieldBound,
+) -> None:
+    """Refuse points no cut of the list could give, in one pass over the shown
+    entries: a shown entry of another shape than the points' entries, or outside its
+    key's first and latest periods or its lowest and highest measures; a key counting
+    fewer entries than it shows; and a largest measure in magnitude among the points
+    other than the largest shown, which a `largest` cut keeps for the list and a
+    `key_periods` cut for each key."""
+    shown: dict[KeyPairs, int] = {}
+    largest: dict[KeyPairs, float] = {}
+    for position, (key, period, value) in enumerate(cells):
+        point = read[key]
+        loc = (SERIES_POINTS_MEMBER, point.position)
+        entry = _entry(listed, bound.name, position)
+        if any(set(stated) != set(entry) for stated in point.entries):
+            raise _MalformedError(loc, f"a key's points are entries of {bound.name}")
+        first, latest, lowest, highest = point.cells
+        if not (first[1] <= period <= latest[1] and lowest[2] <= value <= highest[2]):
+            raise _MalformedError(
+                loc, f"a key's points bound every entry {bound.name} shows of it"
+            )
+        shown[key] = shown.get(key, 0) + 1
+        largest[key] = max(largest.get(key, 0.0), abs(value))
+    for key, count in shown.items():
+        if read[key].count < count:
+            raise _MalformedError(
+                (SERIES_POINTS_MEMBER, read[key].position, "count"),
+                "a key's count is at least the entries shown of it",
+            )
+    pointed = {
+        key: max(abs(point.cells[2][2]), abs(point.cells[3][2]))
+        for key, point in read.items()
+    }
+    if bound.rule == "key_periods":
+        for key, size in largest.items():
+            if pointed[key] != size:
+                raise _MalformedError(
+                    (SERIES_POINTS_MEMBER, read[key].position),
+                    "a key's largest point in magnitude is its largest share shown",
+                )
+    elif largest and max(pointed.values()) != max(largest.values()):
+        raise _MalformedError(
+            (SERIES_POINTS_MEMBER,),
+            f"the largest point in magnitude is the largest entry {bound.name} shows",
+        )
 
 
 def _check_rank_blocks(bounded: Mapping[str, Any], within: frozenset[str]) -> None:

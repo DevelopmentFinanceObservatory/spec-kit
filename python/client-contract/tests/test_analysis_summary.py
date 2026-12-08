@@ -286,6 +286,16 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
             lambda result: result["entity_ranks"][30].update(value=None),
             ("result", "entity_ranks", 30, "value"),
         ),
+        (
+            "aggregate-by-year",
+            lambda result: result["group_summaries"][0].update(value=math.nan),
+            ("result", "group_summaries", 0, "value"),
+        ),
+        (
+            "compare-one-period",
+            lambda result: result["period_comparisons"][0].update(delta=None),
+            ("result", "period_comparisons", 0, "delta"),
+        ),
     ],
     ids=[
         "states-a-count",
@@ -294,6 +304,8 @@ def test_a_field_the_table_does_not_declare_is_not_stated(
         "rank-not-int",
         "summable-not-a-boolean",
         "ranked-value-past-limit-not-a-number",
+        "series-measure-not-finite",
+        "short-series-measure-null",
     ],
 )
 def test_a_malformed_full_result_is_refused_at_its_field(
@@ -781,6 +793,14 @@ def _skew_shares(summary: dict[str, Any]) -> None:
             "series_points_invalid",
             (BOUNDED_MEMBER, SERIES_POINTS_MEMBER, 0, "lowest", "time_period"),
         ),
+        (
+            "aggregate-by-year-long",
+            lambda s: s[BOUNDED_MEMBER][SERIES_POINTS_MEMBER][0]["highest"].update(
+                value=1e9
+            ),
+            "series_points_invalid",
+            (BOUNDED_MEMBER, SERIES_POINTS_MEMBER),
+        ),
     ],
     ids=[
         "normal-states-warning-count",
@@ -817,6 +837,7 @@ def _skew_shares(summary: dict[str, Any]) -> None:
         "series-points-without-their-list",
         "series-points-miss-an-entry",
         "series-points-period-not-a-string",
+        "series-points-highest-past-the-largest-shown",
     ],
 )
 def test_a_summary_off_the_rule_is_refused_at_its_member(
