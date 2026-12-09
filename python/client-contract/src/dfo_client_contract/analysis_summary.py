@@ -154,13 +154,17 @@ those bounds pass.
 Count measure: a `growth` states `measure_is_count` (`MEASURE_IS_COUNT_MEMBER`) whole,
 beside `resolved_unit`. It says whether the measure the growth read, the one whose
 values `resolved_unit` names and whose first and last values the growth compares, is a
-count: true when every StatVar the input reads has `measuredProperty` `count`,
-`statType` `measuredValue` and no `measurementDenominator`, as Data Commons states a
-count; false when any StatVar has another property, another `statType` or a
-denominator; null when no root of the input states it. The fact describes the input's
-measure; the growth rate itself is no count. A reader that compounds a change
-over a window reads a measure with no unit (`resolved_unit` null) as a count only when
-`measure_is_count` is true.
+count. The fact covers every StatVar whose rows reach the growth: true when each has
+`measuredProperty` `count`, `statType` `measuredValue` and no `measurementDenominator`,
+as Data Commons states a count, a denominator the graph cannot resolve counting as one;
+false when any StatVar is not a count; null when any lacks a classification and none is
+known not to be a count. A step that narrows a frame to some of its StatVars, such as a
+filter that keeps one variable of a join, classifies only the StatVars that remain. The
+fact describes the input's measure; the growth rate itself is no count. A reader that
+compounds a change over a window reads a measure with no unit (`resolved_unit` null) as
+a count only when `measure_is_count` is true. A frame's move facts (the summary's
+`move_facts`) state the same fact for the result frame, left out when null, and may
+state one `growth` call per change, the preferred change first.
 
 `check_wire_summary` accepts a growth with or without `measure_is_count`, so a summary
 from a producer that predates it stays valid. A checker that predates it refuses every
