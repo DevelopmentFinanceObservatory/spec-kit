@@ -1845,6 +1845,8 @@ def _check_normal(summary: Mapping[str, Any]) -> None:
         raise _MalformedError(("verb",), f"no bounded form for the kind {kind!r}")
     try:
         _check_fields(bounded, table)
+        if kind == "growth":
+            _check_measure_is_count(bounded)
         if kind == "rank":
             parameters = summary.get("parameters")
             partition_by = (
@@ -1855,6 +1857,15 @@ def _check_normal(summary: Mapping[str, Any]) -> None:
         raise _MalformedError(
             (BOUNDED_MEMBER, *exc.loc), exc.message, exc.code
         ) from None
+
+
+def _check_measure_is_count(bounded: Mapping[str, Any]) -> None:
+    """Refuse a growth's `measure_is_count` other than true, false or null."""
+    value = bounded.get(MEASURE_IS_COUNT_MEMBER)
+    if value is not None and not isinstance(value, bool):
+        raise _MalformedError(
+            (MEASURE_IS_COUNT_MEMBER,), "measure_is_count is a boolean or null"
+        )
 
 
 def _check_fields(bounded: Mapping[str, Any], table: Sequence[FieldBound]) -> None:
