@@ -151,6 +151,26 @@ period and be the point. A cut list other than a keyed `share_of`'s hides how ma
 entries each key holds beyond those it shows, so counts moved between keys within
 those bounds pass.
 
+Count measure: a `growth` states `measure_is_count` (`MEASURE_IS_COUNT_MEMBER`) whole,
+beside `resolved_unit`. It says whether the measure the growth read, the one whose
+values `resolved_unit` names and whose first and last values the growth compares, is a
+count. The fact covers every StatVar whose rows reach the growth: true when each has
+`measuredProperty` `count`, `statType` `measuredValue` and no `measurementDenominator`,
+as Data Commons states a count, a denominator the graph cannot resolve counting as one;
+false when any StatVar is not a count; null when any lacks a classification and none is
+known not to be a count. A step that narrows a frame to some of its StatVars, such as a
+filter that keeps one variable of a join, classifies only the StatVars that remain. The
+fact describes the input's measure; the growth rate itself is no count. A reader that
+compounds a change over a window reads a measure with no unit (`resolved_unit` null) as
+a count only when `measure_is_count` is true. A frame's move facts (the summary's
+`move_facts`) state the same fact for the result frame, left out when null, and may
+state one `growth` call per change, the preferred change first.
+
+`check_wire_summary` accepts a growth with or without `measure_is_count`, so a summary
+from a producer that predates it stays valid. A checker that predates it refuses every
+growth stating it (`field_undeclared`), so a consumer that runs `check_wire_summary`
+takes this rule before any producer it reads states the fact.
+
 A `compare` or `sum_of`, paired or not, states `same_stat_var_cell_count` whole: the
 number of the result's cells whose left row and right row carry the same StatVar. A cell
 is one result row, a period of an un-keyed call or a (member, period) of a paired one, so
@@ -222,6 +242,7 @@ __all__ = [
     "DETAIL_OMITTED_MEMBER",
     "FULL_MEMBER",
     "LIST_CAP",
+    "MEASURE_IS_COUNT_MEMBER",
     "MINIMAL_HEADER_MEMBERS",
     "NAMED_CAP",
     "OVER_BUDGET_CODE",
@@ -269,6 +290,10 @@ BOUNDED_MEMBER = "bounded"
 # The member of a full rank result that says whether its ranked values add up, from
 # which each rank block's totals are stated (see "Rank totals" in the module docstring).
 SUMMABLE_MEMBER = "entities_summable"
+
+# The member of a growth result stating whether the measure it read is a count (see
+# "Count measure" in the module docstring).
+MEASURE_IS_COUNT_MEMBER = "measure_is_count"
 
 # The member stating the series points of a per-period list (see "Series points" in
 # the module docstring), and the four entries each point names.
@@ -481,7 +506,7 @@ _AGGREGATE = (
 )
 
 _GROWTH = (
-    *_whole("resolved_unit"),
+    *_whole("resolved_unit", MEASURE_IS_COUNT_MEMBER),
     _head("facet_selections"),
     _WARNINGS,
     *_whole("window_start", "window_end"),
@@ -1824,6 +1849,8 @@ def _check_normal(summary: Mapping[str, Any]) -> None:
         raise _MalformedError(("verb",), f"no bounded form for the kind {kind!r}")
     try:
         _check_fields(bounded, table)
+        if kind == "growth":
+            _check_measure_is_count(bounded)
         if kind == "rank":
             parameters = summary.get("parameters")
             partition_by = (
@@ -1834,6 +1861,15 @@ def _check_normal(summary: Mapping[str, Any]) -> None:
         raise _MalformedError(
             (BOUNDED_MEMBER, *exc.loc), exc.message, exc.code
         ) from None
+
+
+def _check_measure_is_count(bounded: Mapping[str, Any]) -> None:
+    """Refuse a growth's `measure_is_count` other than true, false or null."""
+    value = bounded.get(MEASURE_IS_COUNT_MEMBER)
+    if value is not None and not isinstance(value, bool):
+        raise _MalformedError(
+            (MEASURE_IS_COUNT_MEMBER,), "measure_is_count is a boolean or null"
+        )
 
 
 def _check_fields(bounded: Mapping[str, Any], table: Sequence[FieldBound]) -> None:
