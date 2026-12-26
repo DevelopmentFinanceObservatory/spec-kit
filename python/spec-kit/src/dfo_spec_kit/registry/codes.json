@@ -3355,6 +3355,75 @@
       "lifecycle": "active"
     },
     {
+      "code": "left_out_group_without_members",
+      "classification": "refusal",
+      "definition": "A sum is asked to leave out a group whose members are not known.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "left_out_member_absent",
+      "classification": "refusal",
+      "definition": "A sum is asked to leave out a member that has no row of its own among those it adds.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
+      "code": "left_out_member_held",
+      "classification": "refusal",
+      "definition": "A sum is asked to leave out a member whose amounts another row it adds may include.",
+      "owning_contract": "datasets",
+      "owner": "platform",
+      "introduced_in": "v1",
+      "mappings": [
+        {
+          "endpoint": "datasets.analysis",
+          "operations": [
+            "POST /api/datasets/analysis"
+          ],
+          "channel": "problem_details",
+          "http_status": 422
+        },
+        {
+          "endpoint": "mcp.tools",
+          "channel": "mcp_refusal"
+        }
+      ],
+      "lifecycle": "active"
+    },
+    {
       "code": "licence_not_redistributable",
       "classification": "refusal",
       "definition": "The licence of a source behind the requested frame forbids redistribution, so no export file is served.",
